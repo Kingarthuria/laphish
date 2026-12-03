@@ -75,7 +75,7 @@ require __DIR__ . '/includes/layout_publik_atas.php';
         <div class="card p-4 mb-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3" role="status">
                 <div><div class="small text-muted-lp mb-1">Kode tiket</div><span class="lp-ticket lp-ticket-sm"><?= e($report['ticket_code']) ?></span></div>
-                <div class="text-sm-end"><div class="small text-muted-lp mb-1">Status saat ini</div><?= status_badge($report['status']) ?></div>
+                <div class="text-sm-end"><div class="small text-muted-lp mb-1">Status saat ini</div><span class="lp-st-besar"><?= status_badge($report['status']) ?></span></div>
             </div>
             <div class="row g-3">
                 <div class="col-sm-4"><div class="small text-muted-lp">Kategori</div><div class="fw-semibold"><?= e($report['category']) ?></div></div>

@@ -25,9 +25,11 @@
   /* Warna status */
   --lp-red: #DC2626;    --lp-red-bg: #FEF2F2;    --lp-red-text: #991B1B;
   --lp-orange: #B45309; --lp-orange-bg: #FFF7ED; --lp-orange-text: #92400E;
-  --lp-green: #15803D;  --lp-green-bg: #F0FDF4;  --lp-green-text: #166534;  /* #15803D: teks putih di lencana naik dari 3,3:1 ke 5,0:1 */
+  --lp-green: #15803D;  --lp-green-bg: #F0FDF4;  --lp-green-text: #166534;  /* #15803D: bingkai lencana dan kotak hasil cukup kontras (5,0:1 terhadap putih) */
   --lp-grey: #6B7280;   --lp-grey-bg: #F3F4F6;   --lp-grey-text: #374151;
-  --lp-blue: #1D4ED8;   /* status Baru: sengaja bukan ungu agar tidak mirip tombol */
+  --lp-blue: #1D4ED8;   --lp-blue-text: #1E40AF;  /* status Baru: sengaja bukan ungu agar tidak mirip tombol */
+  /* Latar lencana status: sedikit lebih pekat dari latar kotak pesan agar lencana tetap terlihat tanpa bingkai */
+  --lp-red-tag: #FEE2E2; --lp-orange-tag: #FFEDD5; --lp-green-tag: #DCFCE7; --lp-grey-tag: #E5E7EB; --lp-blue-tag: #DBEAFE;
 
   /* Sambungan ke variabel Bootstrap */
   --bs-body-font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -73,13 +75,17 @@
 .table { --bs-table-color: var(--lp-dark); margin-bottom: 0; }
 .table thead th { font-size: .85rem; color: var(--lp-muted); font-weight: 600; background: #F3F0F9; border-top: 1px solid var(--lp-border); }
 
-/* ---------- Badge status (pemetaan warna: 02b bagian 0) ---------- */
-.st { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; padding: .22rem .6rem; border-radius: 999px; color: #fff; white-space: nowrap; }
-.st-red { background: var(--lp-red); }
-.st-orange { background: var(--lp-orange); }
-.st-green { background: var(--lp-green); }
-.st-grey { background: var(--lp-grey); }
-.st-blue { background: var(--lp-blue); }
+/* ---------- Badge status (pemetaan warna: 02b bagian 0) ----------
+   Teks gelap di atas latar muda, tanpa bingkai, sudut kecil (4 px). Bukan kapsul berwarna penuh dan bukan kotak
+   berbingkai: keduanya mirip tombol, sehingga pengguna mencoba mengkliknya (GOV.UK, 2023). */
+.st { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; padding: .2rem .5rem; border-radius: .25rem; white-space: nowrap; }
+.st-red { background: var(--lp-red-tag); color: var(--lp-red-text); }
+.st-orange { background: var(--lp-orange-tag); color: var(--lp-orange-text); }
+.st-green { background: var(--lp-green-tag); color: var(--lp-green-text); }
+.st-grey { background: var(--lp-grey-tag); color: var(--lp-grey-text); }
+.st-blue { background: var(--lp-blue-tag); color: var(--lp-blue-text); }
+/* Status utama satu laporan (Lacak dan judul detail admin) dibuat lebih besar: itu jawaban yang dicari pengguna */
+.lp-st-besar .st { font-size: .95rem; padding: .3rem .7rem; }
 
 /* ---------- Pesan (alert) ---------- */
 .alert-ok, .alert-err, .alert-info-lp, .alert-warn { border: 1.5px solid; }
@@ -105,7 +111,8 @@
 .timeline .item-ditinjau { --c: var(--lp-orange); }
 .timeline .item-valid { --c: var(--lp-red); }
 .timeline .item-tidak_valid { --c: var(--lp-grey); }
-.lp-tag { font-size: .75rem; font-weight: 700; padding: .1rem .55rem; border: 1.5px solid var(--lp-dark); border-radius: 999px; color: var(--lp-dark); white-space: nowrap; }
+/* Penanda "terkini" di riwayat Lacak: teks tebal saja, tanpa bingkai, agar tidak mirip tombol dan tidak lebih menonjol dari lencana status */
+.lp-tag { font-size: .75rem; font-weight: 700; color: var(--lp-dark); white-space: nowrap; }
 
 /* =====================================================================
    HALAMAN PUBLIK
@@ -213,7 +220,13 @@ body.lp-public { min-height: 100vh; display: flex; flex-direction: column; }
 .page-head h1 { font-weight: 800; letter-spacing: -.035em; font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.1; }
 
 /* Kartu status dashboard: lencana status (atau teks "Total laporan") di atas, angka besar di bawah */
-.stat .lab { display: flex; align-items: center; font-weight: 600; font-size: .92rem; color: var(--lp-dark); min-height: 1.6rem; }
+.stat .lab { display: flex; align-items: center; gap: .45rem; font-weight: 600; font-size: .92rem; color: var(--lp-dark); min-height: 1.6rem; }
+/* Kartu status di dashboard: teks dengan titik warna status, bukan lencana. Lencana dipakai untuk status satu laporan atau indikator. */
+.lp-titik { width: .7rem; height: .7rem; border-radius: 50%; flex: none; background: var(--c); }
+.lp-titik-baru { --c: var(--lp-blue); }
+.lp-titik-ditinjau { --c: var(--lp-orange); }
+.lp-titik-valid { --c: var(--lp-red); }
+.lp-titik-tidak_valid { --c: var(--lp-grey); }
 .stat .num { font-size: 2.6rem; font-weight: 800; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--lp-dark); margin-top: .3rem; }
 a:hover > .stat { background: #F7F3FC; }
 /* Blok isi laporan yang bisa dibuka di halaman Lacak */

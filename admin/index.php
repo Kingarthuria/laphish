@@ -71,7 +71,7 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
     <?php foreach ($cards as [$label, $n, $href, $statusKey]): ?>
         <div class="col">
             <a href="<?= url($href) ?>" class="text-decoration-none">
-                <div class="card stat p-3 h-100"><div class="lab"><?= $statusKey ? status_badge($statusKey) : e($label) ?></div><div class="num"><?= $n ?></div></div>
+                <div class="card stat p-3 h-100"><div class="lab"><?php if ($statusKey): ?><span class="lp-titik lp-titik-<?= e($statusKey) ?>" aria-hidden="true"></span><?php endif; ?><?= e($label) ?></div><div class="num"><?= $n ?></div></div>
             </a>
         </div>
     <?php endforeach; ?>
