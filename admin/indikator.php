@@ -94,7 +94,7 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <div class="card">
     <div class="table-responsive">
         <table class="table align-middle">
-            <thead><tr><th class="ps-3">Jenis</th><th>Nilai</th><th>Verifikasi</th><th class="text-center">Laporan</th><th>Catatan</th><th class="pe-3 lp-kol-aksi"></th></tr></thead>
+            <thead><tr><th class="ps-3">Jenis</th><th>Nilai</th><th>Verifikasi</th><th class="text-center">Laporan</th><th>Catatan</th><th class="pe-3 lp-kol-pas"></th></tr></thead>
             <tbody>
             <?php if (!$indicators): ?><tr><td colspan="6" class="text-center text-muted-lp py-4">Tidak ada indikator yang cocok.</td></tr><?php endif; ?>
             <?php foreach ($indicators as $i): $used = (int) $i['report_count'] > 0; ?>
@@ -104,7 +104,7 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
                     <td><?= verification_badge($i['verification_status']) ?></td>
                     <td class="text-center"><?= (int) $i['report_count'] ?></td>
                     <td class="small<?= $i['note'] ? '' : ' text-muted-lp' ?>"><?= $i['note'] ? e($i['note']) : '' ?></td>
-                    <?php // Rata kiri dengan lebar tetap: Edit selalu di posisi yang sama, Hapus menyusul hanya jika boleh. ?>
+                    <?php // Rata kiri, kolom selebar isinya: Edit selalu di posisi yang sama, Hapus menyusul hanya jika boleh. ?>
                     <td class="pe-3 text-nowrap">
                         <a class="btn btn-sm btn-outline-primary" href="<?= url('admin/indikator_form.php?id=' . (int) $i['indicator_id']) ?>">Edit</a>
                         <?php if (!$used): ?>

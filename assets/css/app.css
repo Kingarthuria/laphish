@@ -45,6 +45,9 @@
 /* Daftar master (Kategori, Kanal): kolom jumlah dan kolom aksi berlebar tetap, supaya tabel penuh selebar halaman tetap rapi di layar lebar */
 .lp-kol-angka { width: 9rem; }
 .lp-kol-aksi { width: 13rem; }
+/* Kolom aksi Indikator: selebar isinya saja (width 1% + tombol tidak dibungkus), tanpa ruang sisa di kanan.
+   Isinya berbeda per baris (Edit saja, atau Edit dan Hapus), jadi lebar tetap 13rem menyisakan ruang kosong. */
+.lp-kol-pas { width: 1%; }
 /* Kolom nilai di tabel: lebar minimum agar tidak menyusut jadi beberapa huruf per baris (break-all membuat lebar minimumnya sangat kecil). Di layar sempit tabel bisa digeser. */
 .lp-nilai { min-width: 13rem; }
 
