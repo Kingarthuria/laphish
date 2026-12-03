@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-105.
+ * TC-101 sampai TC-106.
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -689,6 +689,32 @@ $r = $admin->post($det88, ['action' => 'status', 'status' => 'tidak_valid', 'not
 uji('TC-88', 'Kotak centang hanya berlaku untuk status Valid atau Tidak valid',
     $tetap && $vsDari('bb-uji-a5b.example/y') === 'bukan_phishing' && ada(teks($r['isi']), '1 indikator ditandai "Bukan phishing"'),
     json_encode([$tetap, $vsDari('bb-uji-a5b.example/y')]));
+
+// TC-106: laporan Valid dibalik ke Tidak valid. Indikatornya yang sudah "Phishing" tidak diubah otomatis, tetapi admin
+// diberi pengingat beserta jumlah indikator yang juga dipakai laporan Valid lain. Pengingat hilang setelah indikator diubah.
+$r = $anon->post('lapor.php', bentuk_lapor(['ind_type' => ['url', 'url'], 'ind_value' => ['bb-uji-106a.example/x', 'bb-uji-106b.example/y']]));
+$det106 = 'admin/laporan_detail.php?id=' . $idLaporan(tiket_di($r['isi'])[0] ?? '');
+$admin->post($det106, ['action' => 'status', 'status' => 'valid', 'note' => '', 'ikut_indikator' => '1']);
+$r = $anon->post('lapor.php', bentuk_lapor(['ind_value' => ['bb-uji-106a.example/x']]));
+$det106b = 'admin/laporan_detail.php?id=' . $idLaporan(tiket_di($r['isi'])[0] ?? '');
+$admin->post($det106b, ['action' => 'status', 'status' => 'valid', 'note' => '']);
+// Laporan ketiga memakai indikator b tetapi tetap Baru, jadi tidak boleh ikut dihitung sebagai "laporan lain yang Valid"
+$anon->post('lapor.php', bentuk_lapor(['ind_value' => ['bb-uji-106b.example/y']]));
+$pengingat106 = fn(string $isi) => preg_match('/tetapi (\d+) indikatornya masih "Phishing"/', teks($isi), $m) ? (int) $m[1] : 0;
+$lain106 = fn(string $isi) => preg_match('/(\d+) di antaranya juga dipakai laporan lain yang berstatus Valid/', teks($isi), $m) ? (int) $m[1] : 0;
+$idInd = fn(string $v) => (int) $satu("SELECT indicator_id FROM indicators WHERE type = 'url' AND value = ?", [$v]);
+$r = $admin->post($det106, ['action' => 'status', 'status' => 'tidak_valid', 'note' => '']);
+$langkah106 = ['balik' => [$pengingat106($r['isi']), $lain106($r['isi'])]];
+$tetap106 = $vsDari('bb-uji-106a.example/x') === 'phishing' && $vsDari('bb-uji-106b.example/y') === 'phishing'
+    && $judul($cek('url', 'bb-uji-106b.example/y')['isi']) === 'Terverifikasi phishing';
+$r = $admin->post($det106, ['action' => 'verify', 'indicator_id' => $idInd('bb-uji-106b.example/y'), 'verification_status' => 'bukan_phishing']);
+$langkah106['b aman'] = [$pengingat106($r['isi']), $lain106($r['isi'])];
+$r = $admin->post($det106, ['action' => 'verify', 'indicator_id' => $idInd('bb-uji-106a.example/x'), 'verification_status' => 'bukan_phishing']);
+$langkah106['a aman'] = [$pengingat106($r['isi']), $lain106($r['isi'])];
+$langkah106['laporan valid lain'] = $pengingat106($admin->get($det106b)['isi']);
+uji('TC-106', 'Laporan Valid dibalik ke Tidak valid memberi pengingat untuk indikator yang masih Phishing',
+    $tetap106 && $langkah106 === ['balik' => [2, 1], 'b aman' => [1, 1], 'a aman' => [0, 0], 'laporan valid lain' => 0],
+    json_encode($langkah106) . ($tetap106 ? '' : ' | indikator ikut berubah'));
 
 /* ================================================================== status kembar, status Baru (TC-89 .. TC-90) */
 // TC-89: laporan TC-88 sudah "Tidak valid". Simpan status yang sama tanpa catatan, lalu dengan catatan.

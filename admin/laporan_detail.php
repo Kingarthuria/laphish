@@ -121,6 +121,25 @@ $indicators = $ind->fetchAll();
 // Laporan sudah berstatus akhir tetapi indikatornya belum diverifikasi: Cek masih menampilkan "masih ditinjau"
 $belumDiverifikasi = count(array_filter($indicators, fn($i) => $i['verification_status'] === 'belum'));
 $perluPengingat = in_array($report['status'], ['valid', 'tidak_valid'], true) && $belumDiverifikasi > 0;
+// Laporan Tidak valid (misalnya dibalik dari Valid) yang indikatornya masih "Phishing": Cek tetap menampilkan
+// "Terverifikasi phishing". Indikator tidak diubah otomatis, karena bisa jadi bukti laporan lain yang Valid;
+// pengingat menyebut berapa yang dipakai laporan Valid lain agar admin memeriksanya dulu.
+$phishingTidakValid = 0;
+$dipakaiValidLain = 0;
+if ($report['status'] === 'tidak_valid') {
+    $idPhishing = array_column(array_filter($indicators, fn($i) => $i['verification_status'] === 'phishing'), 'indicator_id');
+    $phishingTidakValid = count($idPhishing);
+    if ($idPhishing) {
+        $lain = $pdo->prepare(
+            "SELECT COUNT(DISTINCT ri.indicator_id)
+             FROM report_indicators ri JOIN v_report_status s ON s.report_id = ri.report_id
+             WHERE ri.report_id <> ? AND s.status = 'valid'
+               AND ri.indicator_id IN (" . implode(',', array_fill(0, count($idPhishing), '?')) . ')'
+        );
+        $lain->execute(array_merge([$id], $idPhishing));
+        $dipakaiValidLain = (int) $lain->fetchColumn();
+    }
+}
 
 $hist = $pdo->prepare(
     'SELECT h.status, h.note, h.changed_at, a.full_name
@@ -162,6 +181,11 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <?php if ($perluPengingat): ?>
     <div class="alert alert-warn small" role="status">
         Laporan ini berstatus <?= e(REPORT_STATUSES[$report['status']]['label']) ?>, tetapi <?= $belumDiverifikasi ?> indikatornya masih "Belum". Halaman Cek masih menampilkannya sebagai "Tercatat, masih ditinjau". Verifikasi di tabel Indikator di bawah.
+    </div>
+<?php endif; ?>
+<?php if ($phishingTidakValid > 0): ?>
+    <div class="alert alert-warn small" role="status">
+        Laporan ini berstatus Tidak valid, tetapi <?= $phishingTidakValid ?> indikatornya masih "Phishing". Halaman Cek menampilkannya sebagai "Terverifikasi phishing". Jika memang bukan phishing, ubah di tabel Indikator di bawah.<?php if ($dipakaiValidLain > 0): ?> <?= $dipakaiValidLain ?> di antaranya juga dipakai laporan lain yang berstatus Valid.<?php endif; ?>
     </div>
 <?php endif; ?>
 

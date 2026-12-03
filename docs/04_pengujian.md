@@ -3,7 +3,7 @@
 Proyek: **LaPhish: Lapor dan Cek Phishing di Kampus**
 Dasar: kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 di `01_analisis_kebutuhan.md`.
 
-Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP, tabel detail laporan admin yang rusak di layar sempit, dan klik ganda yang membuat dua laporan (bagian 11). Ditambah TC-96 sampai TC-100. Terakhir, simulasi tanya jawab penguji menghasilkan perubahan tampilan, termasuk grafik di dashboard (bagian 12). Ditambah TC-101 sampai TC-103, dan TC-44 serta TC-45 diperluas. Tinjauan QA ketiga menemukan kode tiket yang ditempel dengan spasi terpotong di kolom Lacak (bagian 13), dan pencocokan path URL yang tidak membedakan huruf besar-kecil (bagian 14). Ditambah TC-104 dan TC-105. **Total 105 kasus tercatat, 1 dicabut (TC-36), 104 berlaku, 104 lulus.** Data awal diperbesar menjadi 116 laporan (bagian 12). Hasil aktual di bagian 2 sampai 11 tetap dicatat seperti saat diuji pada data lama (42 laporan). Skrip otomatis `tests/uji_blackbox.php` (90 kasus HTTP) terakhir dijalankan 2026-12-03 pada data baru, setelah perbaikan pencocokan path URL: **90 dari 90 lulus**.
+Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP, tabel detail laporan admin yang rusak di layar sempit, dan klik ganda yang membuat dua laporan (bagian 11). Ditambah TC-96 sampai TC-100. Terakhir, simulasi tanya jawab penguji menghasilkan perubahan tampilan, termasuk grafik di dashboard (bagian 12). Ditambah TC-101 sampai TC-103, dan TC-44 serta TC-45 diperluas. Tinjauan QA ketiga menemukan kode tiket yang ditempel dengan spasi terpotong di kolom Lacak (bagian 13), pencocokan path URL yang tidak membedakan huruf besar-kecil (bagian 14), dan laporan Tidak valid berindikator Phishing tanpa pengingat (bagian 15). Ditambah TC-104 sampai TC-106. **Total 106 kasus tercatat, 1 dicabut (TC-36), 105 berlaku, 105 lulus.** Data awal diperbesar menjadi 116 laporan (bagian 12). Hasil aktual di bagian 2 sampai 11 tetap dicatat seperti saat diuji pada data lama (42 laporan). Skrip otomatis `tests/uji_blackbox.php` (91 kasus HTTP) terakhir dijalankan 2026-12-03 pada data baru, setelah pengingat laporan Tidak valid: **91 dari 91 lulus**.
 
 ## 1. Metode
 
@@ -107,7 +107,8 @@ Status: **Lulus** jika hasil aktual sama dengan hasil yang diharapkan.
 | Simulasi penguji, TC-101 sampai TC-103 (bagian 12) | 3 | 0 | 3 | 3 |
 | Kolom kode tiket Lacak, TC-104 (bagian 13) | 1 | 0 | 1 | 1 |
 | Pencocokan path URL, TC-105 (bagian 14) | 1 | 0 | 1 | 1 |
-| **Total** | **105** | **1** | **104** | **104** |
+| Pengingat laporan Tidak valid, TC-106 (bagian 15) | 1 | 0 | 1 | 1 |
+| **Total** | **106** | **1** | **105** | **105** |
 
 Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8 dan 9. Sebelum 2026-12-03 baris bagian 8 di tabel ini tertulis 15 kasus (TC-59 sampai TC-73) dan belum menghitung TC-74, sehingga totalnya tidak sama dengan keterangan di awal dokumen. Angkanya sudah dibetulkan.
 
@@ -420,3 +421,26 @@ Database yang sudah berjalan bisa diubah tanpa impor ulang dengan `ALTER TABLE i
   - `COLLATE utf8mb4_unicode_ci` dihapus dari pencarian admin. TC-105 gagal (89 dari 90) karena pencarian "xy9k" tidak menemukan apa pun.
 - Domain dan email tetap dicocokkan tanpa peduli huruf, karena keduanya dikecilkan saat normalisasi sebelum dicocokkan. TC-20 (domain ditulis dengan huruf besar dan `www.`) tetap lulus.
 - `utf8mb4_bin` juga membedakan huruf beraksen dan spasi di akhir. Untuk nilai yang sudah dinormalisasi, perilaku ini sesuai, karena dua alamat itu memang berbeda.
+
+## 15. Uji setelah pengingat laporan Tidak valid berindikator Phishing (2026-12-03)
+
+Tinjauan QA ketiga menemukan celah di pengingat detail laporan. Pengingat hanya muncul untuk indikator yang masih "Belum". Jika laporan Valid yang indikatornya sudah ditandai Phishing dibalik menjadi Tidak valid, indikator itu tetap Phishing tanpa pengingat, sehingga Cek terus menampilkan "Terverifikasi phishing". Di data awal tidak ada pasangan seperti ini (semua laporan Tidak valid berindikator Bukan phishing).
+
+| Berkas | Perubahan |
+|---|---|
+| `admin/laporan_detail.php` | Pengingat kedua untuk laporan Tidak valid yang masih punya indikator Phishing. Isinya jumlah indikator itu, akibatnya di Cek, dan jumlah yang juga dipakai laporan lain berstatus Valid (kalimat ini hanya muncul jika jumlahnya lebih dari 0). Indikator tidak diubah otomatis, karena bisa menjadi bukti laporan lain. Kotak centang tetap hanya untuk indikator "Belum" |
+
+Kebalikannya (laporan Valid dengan indikator Bukan phishing) sengaja tidak diberi pengingat, karena bisa wajar: laporan phishing kadang mencantumkan alamat resmi kampus sebagai pembanding.
+
+| ID | Kebutuhan | Skenario | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|---|---|
+| TC-106 | FR-09, FR-10 | Laporan Valid dibalik ke Tidak valid, indikatornya sudah Phishing | Laporan A dengan `bb-uji-106a.example/x` dan `bb-uji-106b.example/y`, diberi Valid dengan kotak centang (keduanya Phishing). Laporan B (Valid) memakai `106a`. Laporan C (tetap Baru) memakai `106b`. A diubah menjadi Tidak valid, lalu `106b` dan `106a` diubah menjadi Bukan phishing satu per satu | Setelah dibalik: pengingat "2 indikatornya masih Phishing", "1 di antaranya juga dipakai laporan lain yang berstatus Valid" (C tidak dihitung karena Baru), indikator tidak berubah, dan Cek `106b` tetap Terverifikasi phishing. Setelah `106b` diubah: 1 dan 1. Setelah `106a` diubah: pengingat hilang. Detail laporan B tanpa pengingat ini | Sesuai harapan: `{"balik":[2,1],"b aman":[1,1],"a aman":[0,0],"laporan valid lain":0}` | Lulus |
+
+**Hasil:** skrip 91 dari 91 lulus pada data awal, lalu database diimpor ulang. **Total 106 tercatat, 1 dicabut, 105 berlaku, 105 lulus.**
+
+### Catatan
+
+- **Uji kepekaan:** dua kerusakan dipasang satu per satu, lalu dipulihkan.
+  - Pengingat tidak pernah ditampilkan: TC-106 gagal (90 dari 91), semua langkah bernilai 0.
+  - Syarat `status = 'valid'` dibuang dari hitungan laporan lain: TC-106 gagal (90 dari 91), karena laporan C yang masih Baru ikut dihitung (`"balik":[2,2]`).
+- **Pemeriksaan di Chromium:** laporan LP-23DUUMDZ (Valid, 2 indikator Phishing, 1 dipakai laporan Valid lain) dibuat Tidak valid sementara lewat database. Pengingat menampilkan "2 indikatornya masih Phishing" dan "1 di antaranya juga dipakai laporan lain yang berstatus Valid". Di lebar 498 px halaman tidak melebar, dan konsol tanpa galat. Database diimpor ulang setelahnya.
