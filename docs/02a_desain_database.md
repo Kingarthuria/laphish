@@ -300,8 +300,14 @@ Aturan ini diterapkan di PHP sebelum data disimpan ke `indicators.value` dan seb
 
 | Jenis | Aturan | Contoh |
 |---|---|---|
-| url | Hapus spasi di tepi, hapus `http://`/`https://` dan `www.`, ubah nama domain menjadi huruf kecil, hapus `/` di akhir | `HTTPS://WWW.Sso-Kampus-Verify.example/login/` → `sso-kampus-verify.example/login` |
-| email | Hapus spasi di tepi, ubah menjadi huruf kecil | `Admin.SSO@Kampus-Verify.example` → `admin.sso@kampus-verify.example` |
+| url | Hapus spasi di tepi. Kembalikan bentuk defanged (`[.]` menjadi `.`, `hxxp` di awal menjadi `http`). Hapus `http://`/`https://`. Nama domain berakhir di `/`, `?`, atau `#` pertama; bagian sebelum `@` di nama domain dibuang, lalu `www.` dibuang. Domain berhuruf non-Latin diubah ke punycode (`xn--...`, butuh ekstensi PHP `intl`). Nama domain menjadi huruf kecil, dan `/`, `?`, atau `#` di akhir dibuang | `HTTPS://WWW.Sso-Kampus-Verify.example/login/` → `sso-kampus-verify.example/login`; `hxxps://sso.kampus.ac.id@situs-palsu[.]example/masuk` → `situs-palsu.example/masuk`; `situs-palsu.example?ref=wa` tetap; `kаmpus.ac.id` (huruf "а" Kiril) → `xn--kmpus-4ve.ac.id` |
+| email | Hapus spasi di tepi, kembalikan `[.]` menjadi `.`, ubah menjadi huruf kecil | `Admin.SSO@Kampus-Verify.example` → `admin.sso@kampus-verify.example`; `info@kampus-verify[.]example` → `info@kampus-verify.example` |
 | phone | Hapus semua karakter selain angka, awalan `0` diganti `62`, dan `0` yang tepat setelah `62` dibuang. Nomor valid bila berbentuk `62` diikuti 7 sampai 13 angka (hanya nomor Indonesia) | `0812-0000-1111` → `6281200001111`; `+62 0812-0000-1111` → `6281200001111` |
 
 Path URL tidak diubah menjadi huruf kecil, karena pada sebagian server path membedakan huruf besar dan kecil.
+
+Alasan aturan tambahan (2026-12-03):
+- **Bentuk defanged:** peringatan phishing, dan aplikasi ini sendiri (halaman Lacak dan admin), menulis alamat dalam bentuk `hxxp` dan `[.]`. Nilai yang disalin dari sana harus tetap bisa dicek dan dilaporkan.
+- **Bagian sebelum `@`:** pada `https://kampus.ac.id@situs-palsu.example`, peramban membuka `situs-palsu.example` dan mengabaikan `kampus.ac.id`. Yang disimpan dan dicocokkan adalah situs tujuan sebenarnya. Teks asli dari pelapor tetap tersimpan di `report_indicators.raw_value`.
+- **Punycode:** domain tiruan dengan huruf mirip (homoglyph) terlihat sama dengan aslinya. Dalam bentuk punycode, perbedaannya terlihat. Tanpa ekstensi `intl`, nilai seperti itu ditolak dengan pesan format biasa.
+- Aturan yang sama dipakai alat bedah alamat di beranda (`assets/js/bedah_alamat.js`), yang memakai pengubah punycode bawaan peramban.

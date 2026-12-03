@@ -9,7 +9,7 @@ Peringatan phishing di kampus biasanya hanya beredar di grup chat, cepat tenggel
 **Pengunjung (tanpa login)**
 - **Lapor**: kirim laporan dengan 1–5 indikator (URL, email, atau nomor). Identitas boleh dikosongkan.
 - **Kode tiket**: setiap laporan mendapat kode acak `LP-XXXXXXXX` yang tidak bisa ditebak.
-- **Cek**: periksa tautan, email, atau nomor. Hasilnya salah satu dari *Terverifikasi phishing*, *Tercatat, masih ditinjau*, *Sudah diperiksa, tidak terbukti phishing*, atau *Belum ada data*. Tautan selalu ditampilkan dalam bentuk *defanged* (tidak bisa diklik).
+- **Cek**: periksa tautan, email, atau nomor. Hasilnya salah satu dari *Terverifikasi phishing*, *Tercatat, masih ditinjau*, *Sudah diperiksa, tidak terbukti phishing*, atau *Belum ada data*. Tautan selalu ditampilkan dalam bentuk *defanged* (tidak bisa diklik). Nilai yang disalin dari peringatan dalam bentuk defanged (`hxxps://situs[.]com`) juga diterima, begitu pula alamat yang menyisipkan nama kampus sebelum `@`.
 - **Lacak**: lihat status dan riwayat penanganan laporan dengan kode tiket.
 
 **Admin (unit TI)**
@@ -33,7 +33,8 @@ Peringatan phishing di kampus biasanya hanya beredar di grup chat, cepat tenggel
 3. **Impor database**: buka phpMyAdmin (`http://localhost/phpmyadmin`), pilih tab **Import**, lalu pilih file `database/laphish.sql`. File ini otomatis membuat database `laphish` beserta data contohnya.
    Alternatif lewat terminal: `mysql -u root < database/laphish.sql`
 4. **Buat file konfigurasi**: salin `includes/config.example.php` menjadi `includes/config.php`. Nilai bawaannya sudah sesuai XAMPP (user `root` tanpa password). Jika file ini belum dibuat, aplikasi akan menampilkan petunjuk.
-5. **Buka aplikasi** di `http://localhost/laphish/`.
+5. **Aktifkan ekstensi `intl`** (dianjurkan): buka `php.ini` lewat tombol **Config** di baris Apache pada XAMPP Control Panel, ubah baris `;extension=intl` menjadi `extension=intl`, lalu **Stop** dan **Start** Apache. Ekstensi ini mengubah domain berhuruf non-Latin (misalnya `kаmpus.ac.id` dengan huruf "а" Kiril yang mirip "a") ke bentuk punycode `xn--...` agar alamat tiruan bisa dicek dan dilaporkan. Tanpa `intl`, aplikasi tetap berjalan, tetapi alamat seperti itu ditolak.
+6. **Buka aplikasi** di `http://localhost/laphish/`.
 
 **Akun admin demo** (hanya untuk penggunaan lokal):
 
@@ -78,8 +79,8 @@ Semua data di `database/laphish.sql` **fiktif**: 42 laporan (Juni–November 202
 | [docs/02a_desain_database.md](docs/02a_desain_database.md) | ERD, kamus data, normalisasi, aturan relasi |
 | [docs/02b_mockup.md](docs/02b_mockup.md) | Panduan visual, peta halaman, wireframe dan mockup (`docs/mockup/`) |
 | [docs/03_implementasi.md](docs/03_implementasi.md) | Struktur kode, mekanisme koneksi database, progres implementasi |
-| [docs/04_pengujian.md](docs/04_pengujian.md) | Tabel pengujian Black-Box (74 kasus tercatat, 73 berlaku) |
-| [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (63 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
+| [docs/04_pengujian.md](docs/04_pengujian.md) | Tabel pengujian Black-Box (81 kasus tercatat, 80 berlaku) |
+| [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (69 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
 | [docs/05_deploy_pemeliharaan.md](docs/05_deploy_pemeliharaan.md) | Rencana deploy online, pemeliharaan, dan pengembangan |
 | [docs/laporan/laporan.pdf](docs/laporan/laporan.pdf) | Laporan proyek akhir lengkap (PDF). Sumbernya `docs/laporan/laporan.html` |
 

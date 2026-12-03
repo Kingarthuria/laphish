@@ -3,7 +3,7 @@
 Proyek: **LaPhish: Lapor dan Cek Phishing di Kampus**
 Dasar: kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 di `01_analisis_kebutuhan.md`.
 
-Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. **Total 74 kasus tercatat, 1 dicabut (TC-36), 73 berlaku, 73 lulus.** TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Skrip otomatis `tests/uji_blackbox.php` (63 kasus HTTP) dijalankan 2026-11-21 pada data awal: **63 dari 63 lulus**.
+Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 aturan masukan indikator diperbaiki setelah tinjauan QA (bagian 9) dan ditambah TC-75 sampai TC-81. **Total 81 kasus tercatat, 1 dicabut (TC-36), 80 berlaku, 80 lulus.** Skrip otomatis `tests/uji_blackbox.php` (69 kasus HTTP) dijalankan 2026-12-03 pada data awal: **69 dari 69 lulus**.
 
 ## 1. Metode
 
@@ -100,10 +100,11 @@ Status: **Lulus** jika hasil aktual sama dengan hasil yang diharapkan.
 | Halaman publik (bagian 2) | 27 | 0 | 27 | 27 |
 | Halaman admin (bagian 3) | 24 | 1 (TC-36) | 23 | 23 |
 | Keamanan, konfigurasi, dan tampilan (bagian 4) | 7 | 0 | 7 | 7 |
-| Kasus tambahan, TC-59 sampai TC-73 (bagian 8) | 15 | 0 | 15 | 15 |
-| **Total** | **73** | **1** | **72** | **72** |
+| Kasus tambahan, TC-59 sampai TC-74 (bagian 8) | 16 | 0 | 16 | 16 |
+| Perbaikan masukan indikator, TC-75 sampai TC-81 (bagian 9) | 7 | 0 | 7 | 7 |
+| **Total** | **81** | **1** | **80** | **80** |
 
-Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8.
+Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8 dan 9. Sebelum 2026-12-03 baris bagian 8 di tabel ini tertulis 15 kasus (TC-59 sampai TC-73) dan belum menghitung TC-74, sehingga totalnya tidak sama dengan keterangan di awal dokumen. Angkanya sudah dibetulkan.
 
 Semua FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 punya minimal satu kasus uji.
 
@@ -118,6 +119,7 @@ Semua FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 punya minimal satu kasus uji.
 | Temuan | Perbaikan | Hasil uji ulang |
 |---|---|---|
 | Saat TC-58, di layar ponsel kode tiket pada tabel daftar laporan admin terpotong menjadi dua baris (`LP-` dan sisanya). Fungsi tidak terganggu | Kelas `text-nowrap` ditambahkan pada sel kode tiket di `admin/laporan.php` | Kode tiket tampil dalam satu baris. Halaman tetap selebar 375 px, dan tabel bisa digeser ke samping di dalam kotaknya |
+| Tinjauan QA 2026-12-03: Cek dan Lapor menolak bentuk alamat yang sering dipakai dalam kasus phishing, yaitu bentuk defanged (`hxxps://situs[.]example`, yang juga ditampilkan aplikasi ini di Lacak dan admin), alamat dengan nama kampus sebelum `@`, parameter tanpa jalur (`situs.example?x=1`), dan domain berhuruf mirip (huruf Kiril). Padahal alat bedah alamat di beranda menjelaskan trik `@`. Ke-73 kasus yang ada tidak memuat masukan seperti ini | Normalisasi di `includes/helpers.php` disamakan dengan bedah alamat di beranda: `refang()` baru, bagian sebelum `@` dibuang, domain berakhir di `/`, `?`, atau `#`, dan domain non-Latin diubah ke punycode lewat ekstensi `intl`. Bedah alamat di beranda juga mengubah domain non-Latin ke punycode | TC-75 sampai TC-81 lulus (bagian 9). Seluruh 69 kasus skrip lulus |
 
 ## 8. Uji ulang setelah perubahan tampilan (2026-11-21)
 
@@ -181,3 +183,33 @@ Kasus baru untuk perilaku yang ditambahkan setelah pengujian awal. Data uji: dat
 - **TC-59 sampai TC-67:** dijalankan lewat satu sesi admin di Chromium, dengan permintaan HTTP dari halaman dan pemicu JavaScript, TC-59 sampai TC-62 kini juga ada di `tests/uji_blackbox.php`, sedangkan TC-63 sampai TC-67 dan TC-74 tetap uji peramban manual. TC-62 hanya menguji pencarian `zzzzzzzz` untuk hasil kosong dan dua filter status; kombinasi filter lain belum diuji di halaman berbeda. TC-67 menilai kesamaan sifat (glyph, ukuran, warna), bukan penampilan visual di setiap peramban.
 - **Pembagian halaman dan kasus lama:** TC-33, TC-34, dan TC-52 menghitung baris pada halaman pertama. Ketiganya tetap sah karena hasilnya di bawah 10 baris, jadi semuanya tampil di halaman 1.
 - Batasan di bagian 6 (satu peramban, tanpa uji beban dan uji keamanan menyeluruh) tetap berlaku.
+
+## 9. Uji setelah perbaikan masukan indikator (2026-12-03)
+
+Tinjauan QA menemukan bahwa Cek dan Lapor menolak beberapa bentuk alamat yang sering dipakai dalam kasus phishing (bagian 7). Aturan normalisasi diperbaiki di `includes/helpers.php` dan `assets/js/bedah_alamat.js`, dan aturannya dicatat di `02a_desain_database.md` bagian 8. Struktur database tidak berubah.
+
+| Bagian | Keterangan |
+|---|---|
+| Lingkungan | Sama seperti bagian 1, dengan ekstensi PHP `intl` diaktifkan di `php.ini` XAMPP lalu Apache dimulai ulang |
+| Data awal | Impor `database/laphish.sql` (42 laporan, 31 indikator, 16 pelapor, 117 riwayat status, 6 kategori, 6 kanal) |
+| Kasus HTTP | `tests/uji_blackbox.php`: seluruh 63 kasus lama ditambah TC-75 sampai TC-80 |
+| Kasus browser | TC-81 di Chromium, dengan mengetik di kolom bedah alamat beranda |
+| Setelah uji | Database dikembalikan dengan mengimpor ulang `database/laphish.sql`. Jumlah baris enam tabel sama dengan data awal |
+
+**Hasil: skrip 69 dari 69 lulus pada putaran pertama, dan TC-81 lulus. Total 81 kasus tercatat, 1 dicabut, 80 berlaku, 80 lulus.** Sebelum perbaikan, masukan TC-75 sampai TC-80 ditolak dengan pesan "Format URL tidak dikenali" (diperiksa lewat fungsi `normalize_indicator()` dan `validate_indicator()` di PHP CLI).
+
+| ID | Kebutuhan | Skenario | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|---|---|
+| TC-75 | FR-05, NFR-07 | Cek URL dalam bentuk defanged | `hxxps://portal-mahasiswa-update[.]example/verifikasi` | Dikenali sebagai indikator yang sama dengan bentuk biasa | "Terverifikasi phishing" | Lulus |
+| TC-76 | FR-05 | Cek URL dengan nama kampus sebelum `@` | `https://sso.kampus.ac.id@portal-mahasiswa-update.example/verifikasi` | Bagian sebelum `@` diabaikan. Hasil sama dengan alamat tujuan sebenarnya, dan bedah alamat menunjuk domain tujuan | "Terverifikasi phishing". Domain pemilik situs `portal-mahasiswa-update[.]example`. Teks `kampus[.]ac[.]id@` tidak tampil di hasil | Lulus |
+| TC-77 | FR-05, NFR-07 | Cek URL dengan parameter tanpa jalur | `https://bb-uji-param.example?ref=wa` | Diterima, tidak galat format | "Belum ada data". `?ref=wa` tampil sebagai jalur | Lulus |
+| TC-78 | FR-05, NFR-07 | Cek email dalam bentuk defanged | `keuangan@pembayaran-ukt-online[.]example` | Dikenali sebagai email yang sama | "Terverifikasi phishing" | Lulus |
+| TC-79 | FR-05, NFR-07 | Cek URL berhuruf mirip | `https://kаmpus.ac.id/` (huruf "а" Kiril) | Diterima dan ditampilkan dalam punycode sehingga terlihat berbeda dari `kampus.ac.id` | "Belum ada data". Domain tampil `xn--kmpus-4ve[.]ac[.]id` | Lulus |
+| TC-80 | FR-02 | Lapor dengan URL defanged, dengan `@`, dan berhuruf mirip | Dua indikator URL: `hxxps://sso.kampus.ac.id@bb-uji-a1[.]example/masuk` dan `https://bb-uji-kаmpus.example/` (huruf "а" Kiril) | Laporan tersimpan. Nilai indikator dinormalisasi, dan teks asli pelapor tetap ada di `raw_value` | Laporan terkirim. `indicators.value`: `bb-uji-a1.example/masuk` dan `xn--bb-uji-kmpus-49j.example`. `raw_value` memuat teks asli, termasuk `sso.kampus.ac.id@` dan huruf Kiril | Lulus |
+| TC-81 | FR-01 | Bedah alamat di beranda untuk alamat berhuruf mirip dengan `@` | `https://sso.kаmpus.ac.id@login.kаmpus.ac.id/masuk` (huruf "а" Kiril) | Bagian sebelum `@` ditandai diabaikan, domain pemilik situs dalam punycode, tanpa galat di konsol | `sso[.]kаmpus[.]ac[.]id@` berlabel "sebelum @: diabaikan", subdomain `login[.]`, domain pemilik situs `xn--kmpus-4ve[.]ac[.]id`, jalur `/masuk`. Konsol tanpa galat | Lulus |
+
+### Catatan dan batasan
+
+- **Bergantung pada `intl`:** TC-79 dan TC-80 butuh ekstensi `intl` di PHP yang dipakai Apache. Tanpa `intl`, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa `intl`).
+- **Masukan dari terminal:** saat diuji dengan curl dari Git Bash, huruf Kiril rusak sebelum terkirim sehingga sempat ditolak. Masalahnya ada di terminal, bukan di aplikasi. Skrip uji mengirim huruf itu dalam bentuk UTF-8 yang benar.
+- **Pencocokan tetap persis:** perbaikan ini tidak mengubah batasan di `01_analisis_kebutuhan.md` bagian 8. Misalnya `pembayaran-ukt-online.example?tagihan=1` tetap "Belum ada data" walaupun `pembayaran-ukt-online.example/tagihan` terverifikasi phishing.

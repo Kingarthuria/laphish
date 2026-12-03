@@ -11,7 +11,7 @@ Deploy online yang direncanakan adalah **demo publik dengan data dummy**, untuk 
 
 ## 2. Skema yang dipilih
 
-**Shared hosting berbayar** yang menyediakan Apache, PHP 8.1 atau lebih baru, dan MySQL/MariaDB dengan hak membuat view.
+**Shared hosting berbayar** yang menyediakan Apache, PHP 8.1 atau lebih baru (dengan ekstensi `intl` aktif, untuk mengubah domain berhuruf non-Latin ke punycode), dan MySQL/MariaDB dengan hak membuat view.
 
 Rencana awal memakai hosting PHP gratis. Uji langsung di bagian 3 menunjukkan hosting gratis mendukung InnoDB, foreign key, RESTRICT, CASCADE, dan PHP 8.3, tetapi **menolak pembuatan view** (`#1142 - CREATE VIEW command denied`). Padahal LaPhish membaca status terakhir setiap laporan lewat view `v_report_status`. Sesuai aturan keputusan di bagian 3, skema deploy dipindah ke shared hosting berbayar.
 

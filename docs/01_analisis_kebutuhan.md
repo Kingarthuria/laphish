@@ -96,7 +96,7 @@ Perbandingan cara manual saat ini (peringatan lewat grup chat) dengan LaPhish:
 | Komponen | Spesifikasi |
 |---|---|
 | Sistem operasi | Windows 11 |
-| Web server | XAMPP: Apache, PHP 8.2.12, MariaDB 10.4.32 |
+| Web server | XAMPP: Apache, PHP 8.2.12 (ekstensi `pdo_mysql`, `mbstring`, dan `intl`), MariaDB 10.4.32 |
 | Pengelola database | phpMyAdmin (bawaan XAMPP) |
 | Front-end | Bootstrap 5 |
 | Browser | Google Chrome atau Microsoft Edge versi terbaru |
@@ -127,5 +127,5 @@ Perbandingan cara manual saat ini (peringatan lewat grup chat) dengan LaPhish:
 
 - Aplikasi hanya berjalan di localhost untuk keperluan demo.
 - Hanya ada satu peran admin, tanpa pembagian hak akses yang lebih rinci. Akun admin dibuat lewat file `.sql`.
-- Pengecekan indikator memakai pencocokan persis setelah normalisasi (huruf kecil, tanpa `http://`/`https://`/`www.`, tanpa garis miring di akhir, nomor `08…` diubah menjadi `628…`). Variasi tautan yang sedikit berbeda tidak akan terdeteksi.
+- Pengecekan indikator memakai pencocokan persis setelah normalisasi (huruf kecil, tanpa `http://`/`https://`/`www.`, tanpa garis miring di akhir, nomor `08…` diubah menjadi `628…`; bentuk defanged dikembalikan, bagian sebelum `@` dibuang, dan domain berhuruf non-Latin diubah ke punycode, lihat `02a_desain_database.md` bagian 8). Variasi tautan yang sedikit berbeda tidak akan terdeteksi.
 - Hasil "Belum ada data" dan "Tidak terbukti phishing" tidak berarti tautan itu pasti aman.
