@@ -90,10 +90,23 @@ function normalize_indicator(string $type, string $raw): string
         case 'email':
             return strtolower(str_replace('[.]', '.', $raw));
         case 'phone':
+            // Awalan + atau 00 berarti nomor ditulis lengkap dengan kode negara
+            $international = str_starts_with($raw, '+') || str_starts_with($raw, '00');
             $digits = preg_replace('/\D/', '', $raw);
-            $digits = str_starts_with($digits, '0') ? '62' . substr($digits, 1) : $digits;
-            // Nomor bentuk "+62 0812..." menulis 0 trunk setelah kode negara; buang agar sama dengan "0812..."
-            return preg_replace('/^620+/', '62', $digits);
+            if (str_starts_with($raw, '00')) {
+                $digits = substr($digits, 2);
+            } elseif (!$international && str_starts_with($digits, '0')) {
+                $digits = '62' . substr($digits, 1);
+            }
+            if (str_starts_with($digits, '62')) {
+                // Nomor Indonesia disimpan "62..." (tanpa +). Bentuk "+62 0812..." menulis 0 setelah kode negara;
+                // nol itu dibuang agar sama dengan "0812..."
+                return preg_replace('/^620+/', '62', $digits);
+            }
+            // Nomor luar negeri disimpan dengan + (format E.164). Nomor tanpa +, 00, 0, atau 62 di depan
+            // (misalnya "812-3456-7890") dibiarkan tanpa + agar ditolak validate_indicator():
+            // kode negaranya tidak bisa dipastikan.
+            return $international ? '+' . $digits : $digits;
     }
     return $raw;
 }
@@ -114,7 +127,9 @@ function validate_indicator(string $type, string $normalized): ?string
         case 'email':
             return filter_var($normalized, FILTER_VALIDATE_EMAIL) ? null : 'Format email tidak valid.';
         case 'phone':
-            return preg_match('/^62\d{7,13}$/', $normalized) ? null : 'Nomor telepon tidak valid. Contoh: 0812-3456-7890';
+            // Indonesia: 62 + 7 sampai 13 angka. Luar negeri: + lalu kode negara dan nomor, total 8 sampai 15 angka.
+            return preg_match('/^62\d{7,13}$/', $normalized) || preg_match('/^\+[1-9]\d{7,14}$/', $normalized)
+                ? null : 'Nomor telepon tidak valid. Contoh: 0812-3456-7890, atau nomor luar negeri dengan tanda + seperti +1 202 555 0143';
     }
     return 'Jenis indikator tidak dikenal.';
 }

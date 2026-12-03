@@ -16,7 +16,7 @@ $result = null; // ['kind' => phishing|belum|bukan_phishing|none, 'value' => ...
 $cekPetunjuk = [
     'url'   => ['hint' => 'Jangan klik tautannya. Salin, lalu tempel di sini.', 'placeholder' => 'Contoh: https://contoh.example/login'],
     'email' => ['hint' => 'Jangan klik tautan atau lampiran di emailnya. Salin alamat pengirimnya, lalu tempel di sini.', 'placeholder' => 'Contoh: penipu@contoh.example'],
-    'phone' => ['hint' => 'Jangan balas atau telepon nomornya. Salin nomornya, lalu tempel di sini.', 'placeholder' => 'Contoh: 0812-3456-7890'],
+    'phone' => ['hint' => 'Jangan balas atau telepon nomornya. Salin nomornya, lalu tempel di sini. Nomor luar negeri ditulis lengkap dengan tanda +.', 'placeholder' => 'Contoh: 0812-3456-7890'],
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
