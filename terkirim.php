@@ -2,11 +2,24 @@
 /**
  * P3: Laporan terkirim (FR-03)
  * Menampilkan kode tiket laporan terakhir yang dikirim dari browser ini.
+ * Kode hanya bisa dibuka ulang selama TIKET_TAMPIL_DETIK sejak laporan dikirim, lalu dihapus dari session.
+ * Tujuannya: di komputer bersama (misalnya lab), pengguna berikutnya tidak bisa membuka halaman ini
+ * lalu memakai kodenya di Lacak untuk membaca kronologi laporan orang lain.
  */
 require __DIR__ . '/includes/init.php';
 
-$ticket = $_SESSION['last_ticket'] ?? null;
-if (!$ticket) {
+const TIKET_TAMPIL_DETIK = 600; // 10 menit
+
+$last = $_SESSION['last_ticket'] ?? null;
+$ticket = is_array($last) ? (string) ($last['code'] ?? '') : '';
+$sentAt = is_array($last) ? (int) ($last['at'] ?? 0) : 0;
+
+if ($ticket === '' || time() - $sentAt > TIKET_TAMPIL_DETIK) {
+    $expired = $last !== null;
+    unset($_SESSION['last_ticket']);
+    if ($expired) {
+        flash('info', 'Halaman kode tiket hanya bisa dibuka 10 menit setelah laporan dikirim. Gunakan kode yang sudah Anda simpan di halaman Lacak.');
+    }
     redirect('lapor.php');
 }
 
@@ -20,7 +33,7 @@ require __DIR__ . '/includes/layout_publik_atas.php';
         <p class="text-muted-lp">Terima kasih. Simpan kode tiket berikut untuk melacak tindak lanjut laporan Anda.</p>
         <div><span class="lp-ticket"><?= e($ticket) ?></span></div>
         <div class="alert alert-warn text-start small mt-4 mb-4">
-            <strong>Penting:</strong> kode tiket tidak bisa dipulihkan jika hilang. Salin atau screenshot halaman ini.
+            <strong>Penting:</strong> kode tiket tidak bisa dipulihkan jika hilang. Salin atau screenshot halaman ini. Halaman ini hanya bisa dibuka ulang selama 10 menit.
         </div>
         <div class="d-flex gap-2 justify-content-center flex-wrap">
             <form method="post" action="<?= url('lacak.php') ?>">

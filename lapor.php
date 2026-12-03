@@ -160,7 +160,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
             $pdo->prepare("INSERT INTO status_histories (report_id, status, note) VALUES (?, 'baru', NULL)")->execute([$reportId]);
 
             $pdo->commit();
-            $_SESSION['last_ticket'] = $ticket;
+            // Waktu kirim dicatat agar halaman tiket hanya bisa dibuka ulang sebentar (lihat terkirim.php)
+            $_SESSION['last_ticket'] = ['code' => $ticket, 'at' => time()];
             redirect('terkirim.php');
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
