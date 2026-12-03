@@ -122,6 +122,7 @@ Semua FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 punya minimal satu kasus uji.
 
 - Pengujian hanya di XAMPP (MariaDB 10.4) dan satu browser (Chromium). Kecocokan dengan MySQL 8 dan browser lain belum diuji.
 - Tidak mencakup uji beban (banyak pengguna sekaligus) dan uji keamanan menyeluruh (penetration test).
+- Temuan tinjauan QA ketiga bahwa MariaDB menerima koneksi di semua alamat (`0.0.0.0:3306`) dengan `root` tanpa password ditutup sebagai di luar cakupan MVP (2026-12-04): itu pengaturan bawaan XAMPP di komputer pengembang, bukan kode aplikasi, dan akun `root` hanya bisa dipakai dari `localhost`; untuk server, lihat P5 (user database khusus) di `05_deploy_pemeliharaan.md`.
 - NFR-01 dan NFR-04 sebagian juga dibuktikan lewat pemeriksaan kode (semua kueri memakai prepared statement, password memakai `password_hash`), karena Black-Box hanya melihat perilaku dari luar.
 
 ## 7. Temuan dan perbaikan
