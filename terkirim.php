@@ -31,7 +31,12 @@ require __DIR__ . '/includes/layout_publik_atas.php';
     <div class="card mx-auto p-4 p-md-5" style="max-width: 620px">
         <h1 class="h3 fw-bold">Laporan berhasil dikirim</h1>
         <p class="text-muted-lp">Terima kasih. Simpan kode tiket berikut untuk melacak tindak lanjut laporan Anda.</p>
-        <div><span class="lp-ticket"><?= e($ticket) ?></span></div>
+        <?php // Tombol Salin disembunyikan secara bawaan dan dimunculkan app.js. Tanpa JavaScript, kode disalin manual. ?>
+        <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+            <span class="lp-ticket" id="kodeTiket"><?= e($ticket) ?></span>
+            <button class="btn btn-outline-primary" type="button" data-salin="kodeTiket" data-salin-status="salinStatus" hidden>Salin kode</button>
+        </div>
+        <div class="small text-muted-lp mt-2" id="salinStatus" role="status"></div>
         <div class="alert alert-warn text-start small mt-4 mb-4">
             <strong>Penting:</strong> kode tiket tidak bisa dipulihkan jika hilang. Salin atau screenshot halaman ini. Halaman ini hanya bisa dibuka ulang selama 10 menit.
         </div>

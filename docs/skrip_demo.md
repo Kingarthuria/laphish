@@ -29,7 +29,7 @@ Durasi sasaran sekitar 15 menit: bagian 1 (2 menit), bagian 2 (5 menit), bagian 
 | 1. Planning dan analisis kebutuhan | Ruang lingkup, 13 kebutuhan fungsional, 10 non-fungsional | Bab 2 |
 | 2. System dan database design | Mockup, ERD 8 tabel, relasi PK/FK, normalisasi sampai 3NF | Bab 3 |
 | 3. Implementation | Struktur folder, PHP native + PDO, koneksi di `includes/db.php`, kredensial di `config.php` | Bab 4 |
-| 4. Testing | Tabel Black-Box: 106 kasus tercatat, 1 dicabut, 105 berlaku, 105 lulus. Skrip otomatis 91 kasus HTTP, 91 lulus. Termasuk perbaikan hasil tinjauan QA (Bab 5.5) | Bab 5 |
+| 4. Testing | Tabel Black-Box: 107 kasus tercatat, 1 dicabut, 106 berlaku, 106 lulus. Skrip otomatis 92 kasus HTTP, 92 lulus. Termasuk perbaikan hasil tinjauan QA (Bab 5.5) | Bab 5 |
 | 5. Deployment dan maintenance | Rencana shared hosting berbayar. Hosting gratis diuji dan gagal karena hak CREATE VIEW ditolak | Bab 6 |
 
 ## Bagian 3: Live demo (8 menit)
@@ -54,7 +54,7 @@ Dari tombol "Laporkan nilai ini", formulir terisi indikator pertama. Lengkapi:
 - Tambah satu indikator: jenis Nomor, `0812-0000-5555`.
 - Nama dan email **dikosongkan** (laporan anonim).
 
-Setelah kirim, **catat kode tiket** yang tampil. Pindah ke phpMyAdmin dan jalankan satu per satu:
+Setelah kirim, klik **Salin kode** (atau catat kode tiket yang tampil). Pindah ke phpMyAdmin dan jalankan satu per satu:
 
 ```sql
 SELECT * FROM reports ORDER BY report_id DESC LIMIT 1;

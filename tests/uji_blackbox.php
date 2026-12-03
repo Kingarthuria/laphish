@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-106.
+ * TC-101 sampai TC-107 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -400,6 +400,18 @@ $r = $anon->post('lacak.php', ['ticket' => 'LP-ZZZZZZZZ']);
 uji('TC-18', 'Kode tiket tidak terdaftar', ada($r['isi'], 'Kode tiket tidak ditemukan'));
 $r = $anon->post('lacak.php', ['ticket' => $T03]);
 uji('TC-19', 'Melacak laporan yang mencantumkan email pelapor', ada($r['isi'], $T03) && !ada(strtolower($r['isi']), 'putri@kampus.example'));
+
+// TC-107 tombol Salin di halaman Laporan terkirim. Skrip hanya memeriksa markup: tombol tersembunyi tanpa JavaScript,
+// menunjuk ke elemen yang berisi kode tiket persis, dan ada wadah status untuk pembaca layar.
+// Perilaku saat diklik (clipboard, cara lama, dan pilihan otomatis) diuji di peramban, lihat docs/04_pengujian.md bagian 16.
+$r = $anon->post('lapor.php', bentuk_lapor(['ind_value' => ['bb-uji-107.example/a']]));
+$t107 = tiket_di($r['isi'])[0] ?? '';
+$tombol107 = preg_match('/<button[^>]*data-salin="([^"]+)"[^>]*>/', $r['isi'], $m) ? $m[0] : '';
+$sumber107 = $tombol107 && preg_match('/id="' . preg_quote($m[1], '/') . '"[^>]*>([^<]*)</', $r['isi'], $s) ? trim($s[1]) : '';
+$status107 = preg_match('/data-salin-status="([^"]+)"/', $tombol107, $st) && preg_match('/id="' . preg_quote($st[1], '/') . '"[^>]*role="status"/', $r['isi']);
+uji('TC-107', 'Halaman kode tiket punya tombol Salin yang menunjuk ke kode tiket',
+    $t107 !== '' && $sumber107 === $t107 && str_contains($tombol107, ' hidden') && str_contains($tombol107, 'type="button"') && $status107,
+    json_encode(['tiket' => $t107, 'sumber' => $sumber107, 'tombol' => $tombol107]));
 
 // TC-104 kode tiket ditempel dengan spasi di tepi (umum saat disalin dari chat atau catatan).
 // Peramban memotong isian sepanjang maxlength kolom, jadi skrip meniru itu: batasnya dibaca dari halaman Lacak,

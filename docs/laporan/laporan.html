@@ -125,7 +125,7 @@
     <tbody>
       <tr><td>FR-01</td><td>Melihat beranda</td><td>Berisi penjelasan singkat aplikasi dan tombol menuju Lapor, Cek, dan Lacak.</td></tr>
       <tr><td>FR-02</td><td>Mengirim laporan phishing</td><td>Isian: kanal, kategori, tanggal kejadian, kronologi, dan 1–5 indikator (jenis + nilai). Identitas pelapor (nama, email) boleh dikosongkan.</td></tr>
-      <tr><td>FR-03</td><td>Menerima kode tiket</td><td>Setelah laporan terkirim, sistem menampilkan kode unik acak yang tidak bisa ditebak, misalnya <code>LP-7F3K9QX2</code>. Halaman kode tiket bisa dibuka ulang selama 10 menit, lalu kodenya dihapus dari sesi agar tidak terbaca pengguna berikutnya di komputer bersama.</td></tr>
+      <tr><td>FR-03</td><td>Menerima kode tiket</td><td>Setelah laporan terkirim, sistem menampilkan kode unik acak yang tidak bisa ditebak, misalnya <code>LP-7F3K9QX2</code>. Halaman kode tiket bisa dibuka ulang selama 10 menit, lalu kodenya dihapus dari sesi agar tidak terbaca pengguna berikutnya di komputer bersama. Kode bisa disalin dengan satu tombol (butuh JavaScript; tanpa itu, kode disalin manual).</td></tr>
       <tr><td>FR-04</td><td>Melacak status laporan</td><td>Memasukkan kode tiket untuk melihat status terakhir dan riwayatnya. Tombol "Lihat laporan saya" membuka kronologi dan indikator yang dikirim pelapor (nilai indikator dalam bentuk <em>defanged</em>). Identitas pelapor tidak ditampilkan.</td></tr>
       <tr><td>FR-05</td><td>Mengecek indikator</td><td>Memilih jenis (URL, Email, atau Nomor) lalu memasukkan nilainya. Nilai dinormalisasi sesuai jenisnya lalu dicocokkan dengan data indikator. Hasil ditentukan oleh status verifikasi indikator: <strong>Terverifikasi phishing</strong>, <strong>Tercatat, masih ditinjau</strong>, <strong>Sudah diperiksa, tidak terbukti phishing</strong>, atau <strong>Belum ada data</strong>. Tiga hasil terakhir disertai imbauan untuk tetap waspada. Untuk URL, hasil Belum ada data dan Tercatat, masih ditinjau diberi peringatan tambahan jika alamat lain dengan domain pemilik yang sama sudah terverifikasi phishing, kecuali domain layanan bersama seperti pemendek tautan.</td></tr>
     </tbody>
@@ -849,8 +849,8 @@ try {
       <tr><td>Perbaikan sebelum pengumpulan, TC-89 sampai TC-95 (bagian 5.5)</td><td>7</td><td>0</td><td>7</td><td>7</td></tr>
       <tr><td>Tinjauan QA kedua, TC-96 sampai TC-100 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
       <tr><td>Simulasi penguji, TC-101 sampai TC-103 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
-      <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-106 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>106</strong></td><td><strong>1</strong></td><td><strong>105</strong></td><td><strong>105</strong></td></tr>
+      <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-107 (bagian 5.5)</td><td>4</td><td>0</td><td>4</td><td>4</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>107</strong></td><td><strong>1</strong></td><td><strong>106</strong></td><td><strong>106</strong></td></tr>
     </tbody>
   </table>
   <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, dan setelah tinjauan QA ketiga. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
@@ -876,6 +876,7 @@ try {
       <tr><td>Tinjauan QA ketiga 2026-12-03: kode tiket yang ditempel dengan spasi di tepi terpotong oleh batas kolom Lacak (11 karakter), sehingga kode yang benar ditolak sebagai format salah</td><td>Batas kolom di <code>lacak.php</code> dinaikkan menjadi 20 karakter. Spasi tetap dibuang di server</td><td>TC-104 lulus</td></tr>
       <tr><td>Tinjauan QA ketiga 2026-12-03: path URL dicocokkan tanpa membedakan huruf besar-kecil karena collation kolom <code>value</code> <code>utf8mb4_unicode_ci</code>. Cek <code>tautan-pendek.example/XY9K</code> ikut "Terverifikasi phishing" karena data awal memuat <code>.../xY9k</code>, dan laporannya ditautkan ke indikator itu</td><td>Kolom <code>indicators.value</code> memakai <code>utf8mb4_bin</code> di <code>database/laphish.sql</code>. Pencarian daftar indikator admin tetap tidak peka huruf</td><td>TC-105 lulus</td></tr>
       <tr><td>Tinjauan QA ketiga 2026-12-03: laporan Valid yang indikatornya sudah Phishing bisa dibalik menjadi Tidak valid tanpa pengingat, sehingga Cek tetap menampilkan "Terverifikasi phishing"</td><td>Pengingat kedua di <code>admin/laporan_detail.php</code>, beserta jumlah indikator yang juga dipakai laporan Valid lain. Indikator tidak diubah otomatis</td><td>TC-106 lulus</td></tr>
+      <tr><td>Tinjauan QA ketiga 2026-12-03: halaman kode tiket meminta pengguna menyalin kode, tetapi tidak ada tombol salin. Di ponsel, memilih kode berjarak huruf lebar secara manual merepotkan</td><td>Tombol "Salin kode" di <code>terkirim.php</code> dan <code>assets/js/app.js</code>, dengan cara lama untuk HTTP biasa dan pilihan otomatis jika gagal. Tanpa JavaScript tombol tersembunyi</td><td>TC-107 lulus</td></tr>
     </tbody>
   </table>
   <h3>Batasan pengujian</h3>
@@ -1004,7 +1005,16 @@ try {
       <tr><td>TC-106</td><td>FR-09, FR-10</td><td>Laporan Valid dibalik ke Tidak valid, indikatornya sudah Phishing</td><td>Laporan A dengan dua URL Phishing, laporan B (Valid) memakai salah satunya, laporan C (Baru) memakai yang lain. A dibuat Tidak valid, lalu kedua indikator diubah menjadi Bukan phishing satu per satu</td><td>Pengingat menyebut 2 indikator dan 1 yang dipakai laporan Valid lain (C tidak dihitung). Indikator tidak berubah. Pengingat berkurang lalu hilang setelah indikator diubah</td><td>2 dan 1, lalu 1 dan 1, lalu hilang. Detail laporan B tanpa pengingat ini</td><td>Lulus</td></tr>
     </tbody>
   </table>
-  <p><strong>Hasil: skrip 91 dari 91 lulus. Total 106 kasus tercatat, 1 dicabut, 105 berlaku, 105 lulus.</strong> Pengingat yang tidak pernah ditampilkan, dan hitungan laporan lain tanpa syarat status Valid, masing-masing membuat TC-106 gagal. Pengingat juga diperiksa di Chromium pada laporan LP-23DUUMDZ yang dibuat Tidak valid sementara.</p>
+  <p><strong>Hasil: skrip 91 dari 91 lulus.</strong> Pengingat yang tidak pernah ditampilkan, dan hitungan laporan lain tanpa syarat status Valid, masing-masing membuat TC-106 gagal. Pengingat juga diperiksa di Chromium pada laporan LP-23DUUMDZ yang dibuat Tidak valid sementara.</p>
+  <h3>Tinjauan QA ketiga: tombol Salin kode tiket</h3>
+  <p>Halaman Laporan terkirim meminta pengguna menyalin kode tiket, tetapi tidak menyediakan tombolnya, padahal kode yang hilang tidak bisa dipulihkan. Kini ada tombol "Salin kode" di samping kode. Tombol memakai <code>navigator.clipboard</code> jika halaman aman (HTTPS atau localhost), cara lama (<code>execCommand</code>) di HTTP biasa, dan memilih kode secara otomatis jika keduanya gagal. Tanpa JavaScript tombol tersembunyi dan kode disalin manual seperti sebelumnya.</p>
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:8%">Kebutuhan</th><th style="width:14%">Skenario</th><th style="width:16%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:7%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>TC-107</td><td>FR-03, NFR-08</td><td>Tombol Salin di halaman kode tiket</td><td>Laporan uji baru. Skrip memeriksa markup, klik diuji di Chromium</td><td>Tanpa JavaScript tombol tersembunyi. Teks yang disalin sama dengan kode tiket di jalur clipboard dan cara lama; jika gagal, kode dipilih otomatis</td><td>Clipboard dan cara lama menerima <code>LP-BB45HC6U</code>, tombol menjadi "Tersalin". Jalur gagal memilih kode dan menampilkan petunjuk Ctrl+C</td><td>Lulus</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hasil: skrip 92 dari 92 lulus. Total 107 kasus tercatat, 1 dicabut, 106 berlaku, 106 lulus.</strong> Bagian skrip hanya memeriksa markup, karena skrip tidak menjalankan peramban. Isi clipboard tidak bisa dibaca dari halaman, jadi teks yang dikirim ke clipboard disadap lewat konsol Chromium. Tombol tanpa atribut <code>hidden</code>, atau yang menunjuk ke elemen selain kode tiket, membuat TC-107 gagal.</p>
   <h3>Catatan dan batasan</h3>
   <ul>
     <li><strong>Bergantung pada <code>intl</code>:</strong> TC-79 dan TC-80 butuh ekstensi <code>intl</code> di PHP yang dipakai Apache. Tanpa <code>intl</code>, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa <code>intl</code>).</li>
@@ -1153,7 +1163,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 106 kasus uji, 1 dicabut, dan 105 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, dan tinjauan QA ketiga sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (91 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 107 kasus uji, 1 dicabut, dan 106 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, dan tinjauan QA ketiga sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (92 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 

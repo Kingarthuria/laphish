@@ -38,6 +38,57 @@ window.addEventListener('pageshow', function (event) {
   });
 });
 
+// Tombol salin kode tiket di halaman Laporan terkirim. Pemakaian: <button data-salin="id-sumber" data-salin-status="id-status" hidden>
+// navigator.clipboard hanya ada di HTTPS atau localhost; di HTTP biasa dipakai cara lama (execCommand).
+// Jika keduanya gagal, kode dipilih otomatis agar tinggal ditekan Ctrl+C.
+document.querySelectorAll('[data-salin]').forEach(function (tombol) {
+  var sumber = document.getElementById(tombol.getAttribute('data-salin'));
+  var status = document.getElementById(tombol.getAttribute('data-salin-status'));
+  if (!sumber) return;
+  var teksAwal = tombol.textContent;
+  tombol.hidden = false;
+
+  function lapor(pesan) {
+    if (status) status.textContent = pesan;
+  }
+  function caraLama(teks) {
+    var area = document.createElement('textarea');
+    area.value = teks;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    area.remove();
+    return ok;
+  }
+  tombol.addEventListener('click', function () {
+    var teks = sumber.textContent.trim();
+    function berhasil() {
+      tombol.textContent = 'Tersalin';
+      lapor('Kode tiket sudah disalin.');
+      setTimeout(function () { tombol.textContent = teksAwal; }, 2000);
+    }
+    function gagal() {
+      var pilihan = window.getSelection();
+      var rentang = document.createRange();
+      rentang.selectNodeContents(sumber);
+      pilihan.removeAllRanges();
+      pilihan.addRange(rentang);
+      lapor('Kode tidak bisa disalin otomatis. Kode sudah dipilih: tekan Ctrl+C, atau tahan lalu pilih Salin di ponsel.');
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(teks).then(berhasil, function () { if (caraLama(teks)) { berhasil(); } else { gagal(); } });
+    } else if (caraLama(teks)) {
+      berhasil();
+    } else {
+      gagal();
+    }
+  });
+});
+
 // Teks bantuan yang mengikuti pilihan dropdown (deskripsi kategori di formulir lapor).
 document.querySelectorAll('select[data-help-target]').forEach(function (select) {
   var target = document.getElementById(select.getAttribute('data-help-target'));
