@@ -236,8 +236,8 @@ if ($awal) {
 
     // TC-101 grafik per bulan sesuai database: dua belas bulan penuh terakhir (termasuk bulan tanpa laporan), bulan berjalan
     // tidak digambar. Dihitung ulang dengan rentang tanggal, bukan DATE_FORMAT seperti di aplikasi, agar caranya berbeda.
-    // Kalimat ringkasan di bawah grafik juga diperiksa: jumlah bulan terakhir, perbandingan dengan bulan sebelumnya,
-    // tanda "tertinggi", jumlah Valid, dan jumlah yang masih diproses (Baru atau Ditinjau).
+    // Bulan yang masih punya laporan Baru atau Ditinjau harus bertanda "belum final": jumlah titik Valid bertanda sama
+    // dengan jumlah bulan seperti itu, dan keterangan di bawah grafik menyebut bulan dan jumlahnya (atau tidak muncul sama sekali).
     $dh = $admin->get('admin/index.php')['isi'];
     $namaBulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     $namaPenuh = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -256,25 +256,28 @@ if ($awal) {
         if ($i === 0) {
             $cocok = $cocok && !ada($dh, $label . ': ');
         } else {
-            $cocok = $cocok && ada($dh, $label . ': ' . $m['masuk'] . ' laporan masuk, ' . $m['valid'] . ' terbukti phishing.');
+            $cocok = $cocok && ada($dh, $label . ': ' . $m['masuk'] . ' laporan masuk, ' . $m['valid'] . ' terbukti phishing'
+                . ($m['proses'] > 0 ? ', ' . $m['proses'] . ' masih diproses' : '') . '.');
             $nol += (int) $m['masuk'] === 0 ? 1 : 0;
             $ringkas[] = $m['masuk'] . '/' . $m['valid'];
             $bulanUji[] = ['nama' => $namaPenuh[(int) $awal->format('n')], 'tahun' => $awal->format('Y')] + array_map('intval', $m);
         }
     }
-    [$sebelum, $terakhir] = array_slice($bulanUji, -2);
-    if ($terakhir['masuk'] === 0) {
-        $harap = "{$terakhir['nama']} {$terakhir['tahun']}: tidak ada laporan masuk.";
+    $belum = array_values(array_filter($bulanUji, fn($b) => $b['proses'] > 0));
+    $tanda = substr_count($dh, 'titik titik-valid sementara');
+    $cocok = $cocok && $tanda === count($belum);
+    if (!$belum) {
+        $harap = '(tanpa keterangan belum final)';
+        $cocok = $cocok && !ada(teks($dh), 'Belum final');
     } else {
-        $banding = $terakhir['masuk'] <=> $sebelum['masuk'];
-        $harap = "{$terakhir['nama']} {$terakhir['tahun']}: {$terakhir['masuk']} laporan masuk, "
-            . [-1 => "turun dari {$sebelum['masuk']} di {$sebelum['nama']}", 0 => "sama dengan {$sebelum['nama']}", 1 => "naik dari {$sebelum['masuk']} di {$sebelum['nama']}"][$banding]
-            . ($terakhir['masuk'] > max(array_column(array_slice($bulanUji, 0, -1), 'masuk')) ? ', tertinggi dalam 12 bulan terakhir' : '')
-            . ". {$terakhir['valid']} terbukti phishing"
-            . ($terakhir['proses'] > 0 ? ", {$terakhir['proses']} masih diproses" : '') . '.';
+        $sebut = array_map(fn($b) => "{$b['nama']} {$b['tahun']} ({$b['proses']})", $belum);
+        $harap = count($belum) === 1
+            ? "Belum final: {$belum[0]['proses']} laporan {$belum[0]['nama']} {$belum[0]['tahun']} masih diproses, jadi angka terbukti phishing di bulan itu bisa bertambah."
+            : 'Belum final: masih ada laporan yang diproses di ' . implode(', ', array_slice($sebut, 0, -1)) . ' dan ' . end($sebut)
+                . ', jadi angka terbukti phishing di bulan tersebut bisa bertambah.';
+        $cocok = $cocok && ada(teks($dh), $harap);
     }
-    $cocok = $cocok && ada(teks($dh), $harap);
-    uji('TC-101', 'Grafik per bulan dan kalimat ringkasannya sesuai database', $cocok, implode(' ', $ringkas) . " (bulan tanpa laporan: $nol). Ringkasan: $harap");
+    uji('TC-101', 'Grafik per bulan dan tanda angka belum final sesuai database', $cocok, implode(' ', $ringkas) . " (bulan tanpa laporan: $nol). Titik belum final: $tanda. Keterangan: $harap");
 
     // TC-102 batang per kategori dan kanal: nama dan angka sesuai database, urut dari terbesar
     $cocok = true;

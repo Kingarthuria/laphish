@@ -242,12 +242,13 @@ a:hover > .stat { background: #F7F3FC; }
 .lp-pager a:focus-visible { outline: 3px solid var(--lp-primary); outline-offset: 2px; }
 .lp-pager .sekarang { background: var(--lp-dark); color: #fff; border: 1.5px solid var(--lp-dark); }
 .lp-pager .mati { color: var(--lp-muted); border: 1.5px solid transparent; }
-/* Dashboard: grafik garis per bulan. Garis dan kisi digambar SVG yang melar mengikuti kartu (preserveAspectRatio none),
-   tebal garisnya tetap (non-scaling-stroke). Titik, angka, dan label sumbu berupa teks HTML berukuran tetap,
+/* Dashboard: grafik garis per bulan. Garis dan garis dasar digambar SVG yang melar mengikuti kartu (preserveAspectRatio none),
+   tebal garisnya tetap (non-scaling-stroke). Titik, angka, dan label berupa teks HTML berukuran tetap,
    jadi tidak ikut membesar atau mengecil seperti teks di dalam SVG. Garis masuk utuh berwarna tinta, garis Valid merah
-   putus-putus dengan titik berlubang, jadi keduanya tidak dibedakan oleh warna saja. */
+   putus-putus dengan titik berlubang, jadi keduanya tidak dibedakan oleh warna saja.
+   Ruang kanan (8.5rem) untuk nama seri di ujung garis; di layar HP nama seri disembunyikan dan diganti legenda. */
 .lp-grafik { position: relative; height: clamp(240px, 22vw, 340px); }   /* lebih tinggi di layar lebar agar naik-turun tetap terlihat */
-.lp-grafik .bidang { position: absolute; top: 1.75rem; right: .75rem; bottom: 3.25rem; left: 2rem; }
+.lp-grafik .bidang { position: absolute; top: 1.75rem; right: 8.5rem; bottom: 3.25rem; left: .75rem; }
 .lp-grafik svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .lp-grafik .kisi { stroke: var(--lp-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .lp-grafik polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -256,15 +257,32 @@ a:hover > .stat { background: #F7F3FC; }
 .lp-grafik .titik { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%); }
 .lp-grafik .titik-masuk { background: var(--lp-dark); }
 .lp-grafik .titik-valid { background: #fff; border: 2px solid var(--lp-red); }
-.lp-grafik .nilai, .lp-grafik .label-x, .lp-grafik .label-y { position: absolute; font-size: .8125rem; line-height: 1; white-space: nowrap; }
+.lp-grafik .titik.akhir { width: 11px; height: 11px; }   /* bulan terakhir sedikit lebih besar: titik baca pertama */
+/* Valid belum final (bulan itu masih punya laporan Baru atau Ditinjau): belah ketupat abu-abu, jadi bedanya
+   terlihat dari bentuk, bukan dari warna saja. Angkanya ikut abu-abu. */
+.lp-grafik .titik-valid.sementara,
+.lp-ket-sementara .tanda { border: 2px solid var(--lp-muted); border-radius: 1px; background: #fff; }
+.lp-grafik .titik-valid.sementara { transform: translate(-50%, -50%) rotate(45deg); }
+.lp-grafik .nilai, .lp-grafik .label-x, .lp-grafik .nama-seri { position: absolute; font-size: .8125rem; line-height: 1; white-space: nowrap; }
 .lp-grafik .nilai { font-weight: 700; font-variant-numeric: tabular-nums; }
 .lp-grafik .nilai-masuk { color: var(--lp-dark); transform: translate(-50%, calc(-100% - 8px)); }
 .lp-grafik .nilai-valid { color: var(--lp-red-text); transform: translate(-50%, 8px); }
+.lp-grafik .nilai-valid.sementara { color: var(--lp-muted); }
 .lp-grafik .label-x { top: calc(100% + 1.9rem); transform: translateX(-50%); color: var(--lp-muted); }
-.lp-grafik .label-y { right: calc(100% + .6rem); transform: translateY(-50%); color: var(--lp-muted); }
-/* Di layar HP 12 bulan hanya sekitar 22 px per bulan: angka hanya untuk bulan terakhir, label setiap dua bulan. */
+.lp-grafik .nama-seri { transform: translateY(-50%); font-weight: 600; color: var(--lp-dark); }
+.lp-ket-sementara { display: flex; align-items: flex-start; gap: .6rem; }
+.lp-ket-sementara .tanda { flex: none; width: 9px; height: 9px; margin: .45em 0 0 2px; transform: rotate(45deg); }
+/* Di layar HP 12 bulan hanya sekitar 22 px per bulan: angka hanya untuk bulan terakhir, label setiap dua bulan,
+   dan nama seri pindah ke legenda di atas grafik. */
 @media (max-width: 575.98px) {
-    .lp-grafik .nilai:not(.akhir), .lp-grafik .label-x.jarang { display: none; }
+    .lp-grafik .bidang { right: .75rem; }
+    .lp-grafik .nilai:not(.akhir), .lp-grafik .label-x.jarang, .lp-grafik .nama-seri { display: none; }
+}
+/* Tablet dengan sidebar (sekitar 768 sampai 790 px): grafik masih memuat nama seri, tetapi tiap bulan hanya sekitar
+   22 px sehingga nama bulan bersentuhan. Diukur dari lebar grafik itu sendiri (container query), bukan lebar layar. */
+.lp-grafik { container-type: inline-size; }
+@container (max-width: 450px) {
+    .lp-grafik .label-x.jarang { display: none; }
 }
 .lp-legenda { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-bottom: .25rem; }
 .lp-legenda span { display: inline-flex; align-items: center; gap: .45rem; }
