@@ -187,7 +187,8 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
                                     <select class="form-select" name="verification_status" aria-label="Status verifikasi">
                                         <?php foreach (VERIFICATION_STATUSES as $key => $v): ?><option value="<?= $key ?>"<?= $i['verification_status'] === $key ? ' selected' : '' ?>><?= e($v['label']) ?></option><?php endforeach; ?>
                                     </select>
-                                    <button class="btn btn-primary" type="submit">Simpan</button>
+                                    <?php // Tombol garis: satu-satunya tombol ungu penuh di halaman ini adalah "Simpan status". ?>
+                                    <button class="btn btn-outline-primary" type="submit">Simpan</button>
                                 </form>
                             </td>
                         </tr>
