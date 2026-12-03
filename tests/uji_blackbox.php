@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-108 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
+ * TC-101 sampai TC-109 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -382,6 +382,26 @@ uji('TC-09', 'Indikator ganda dalam satu laporan dan indikator yang sudah tercat
     && (int) $satu("SELECT COUNT(*) FROM indicators WHERE type = 'url' AND value = 'bb-uji-tiga.example/x'") === 1);
 $r = $anon->post('lapor.php', bentuk_lapor(['name' => 'Uji', 'email' => 'bukan-email']));
 uji('TC-10', 'Format email pelapor salah', ada($r['isi'], 'Format email pelapor tidak valid'));
+
+// TC-109 kolom yang salah ditandai di form Lapor, dan nomor indikator mengikuti baris di form.
+// Kanal kosong, baris indikator 1 kosong, baris 2 salah. Yang ditandai harus tepat dua: select kanal dan input baris 2.
+$n109 = $hitung('reports');
+$r = $anon->post('lapor.php', bentuk_lapor(['channel_id' => '', 'ind_type' => ['url', 'url'], 'ind_value' => ['', 'bukan url sama sekali']]));
+$dom = new DOMDocument();
+@$dom->loadHTML('<?xml encoding="UTF-8">' . $r['isi']);
+$xp = new DOMXPath($dom);
+$bertanda = [];
+foreach ($xp->query('//*[contains(concat(" ", normalize-space(@class), " "), " is-invalid ")]') as $el) {
+    $pesan = $xp->query('//*[@id="' . $el->getAttribute('aria-describedby') . '"]')->item(0);
+    $bertanda[] = [$el->getAttribute('name'), $el->getAttribute('aria-invalid'), $pesan ? trim($pesan->textContent) : ''];
+}
+$nilai109 = $xp->query('//input[@name="ind_value[]"]');
+$baris1Bersih = $nilai109->length === 2 && !str_contains($nilai109->item(0)->getAttribute('class'), 'is-invalid');
+uji('TC-109', 'Kolom yang salah di form Lapor ditandai dan nomor indikator mengikuti baris',
+    count($bertanda) === 2 && $bertanda[0] === ['channel_id', 'true', 'Pilih kanal.']
+    && $bertanda[1][0] === 'ind_value[]' && $bertanda[1][1] === 'true' && str_starts_with($bertanda[1][2], 'Indikator 2: ')
+    && $baris1Bersih && !ada($r['isi'], 'Indikator 1:') && $hitung('reports') === $n109,
+    json_encode($bertanda, JSON_UNESCAPED_UNICODE));
 
 // TC-13 .. TC-14
 uji('TC-13', 'Kode tiket setelah laporan terkirim', (bool) preg_match('/^LP-[A-HJ-NP-Z2-9]{8}$/', $T02) && $id02 > 0);

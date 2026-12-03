@@ -194,6 +194,13 @@ document.querySelectorAll('.lp-url').forEach(function (box) {
     var all = rows.querySelectorAll('.indicator-row');
     if (all.length >= max) return;
     var clone = all[0].cloneNode(true);
+    // Baris pertama bisa sedang ditandai salah oleh server: tanda dan pesannya jangan ikut tersalin.
+    clone.querySelectorAll('.invalid-feedback').forEach(function (el) { el.remove(); });
+    clone.querySelectorAll('.is-invalid').forEach(function (el) {
+      el.classList.remove('is-invalid');
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+    });
     clone.querySelector('input').value = '';
     clone.querySelector('select').selectedIndex = 0;
     updatePlaceholder(clone);

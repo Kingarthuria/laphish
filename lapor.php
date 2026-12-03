@@ -54,43 +54,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
     }
 
     // ---------- Validasi (NFR-07) ----------
+    // Kunci $errors = nama kolom, agar kolom yang salah bisa ditandai di form (indikator: ind_<nomor baris>).
     $channelIds = array_column($channels, 'channel_id');
     $categoryIds = array_column($categories, 'category_id');
     if (!in_array((int) $old['channel_id'], array_map('intval', $channelIds), true)) {
-        $errors[] = 'Pilih kanal.';
+        $errors['channel_id'] = 'Pilih kanal.';
     }
     if (!in_array((int) $old['category_id'], array_map('intval', $categoryIds), true)) {
-        $errors[] = 'Pilih kategori.';
+        $errors['category_id'] = 'Pilih kategori.';
     }
     $date = DateTime::createFromFormat('!Y-m-d', $old['incident_date']);
     if (!$date || $date->format('Y-m-d') !== $old['incident_date']) {
-        $errors[] = 'Tanggal kejadian wajib diisi dengan format yang benar.';
+        $errors['incident_date'] = 'Tanggal kejadian wajib diisi dengan format yang benar.';
     } elseif ($date > new DateTime('today')) {
-        $errors[] = 'Tanggal kejadian tidak boleh di masa depan.';
+        $errors['incident_date'] = 'Tanggal kejadian tidak boleh di masa depan.';
     }
     $chronoLen = mb_strlen($old['chronology']);
     if ($chronoLen < 10) {
-        $errors[] = 'Kronologi wajib diisi (minimal 10 karakter).';
+        $errors['chronology'] = 'Kronologi wajib diisi (minimal 10 karakter).';
     } elseif ($chronoLen > 3000) {
-        $errors[] = 'Kronologi terlalu panjang (maksimal 3.000 karakter).';
+        $errors['chronology'] = 'Kronologi terlalu panjang (maksimal 3.000 karakter).';
     }
 
-    // Indikator: buang baris kosong, normalisasi, validasi, dan hilangkan duplikat
+    // Indikator: buang baris kosong, normalisasi, validasi, dan hilangkan duplikat.
+    // Indeks asli baris dipertahankan, jadi "Indikator 2" berarti baris kedua di form walau baris pertama kosong.
     $cleanIndicators = [];
-    $filled = array_values(array_filter($old['indicators'], fn($r) => $r['value'] !== ''));
+    $filled = array_filter($old['indicators'], fn($r) => $r['value'] !== '');
     if (count($filled) < 1) {
-        $errors[] = 'Isi minimal 1 indikator (tautan, email, atau nomor).';
+        $errors['ind_0'] = 'Isi minimal 1 indikator (tautan, email, atau nomor).';
     } elseif (count($filled) > MAX_INDICATORS) {
-        $errors[] = 'Maksimal ' . MAX_INDICATORS . ' indikator per laporan.';
+        $errors['indicators'] = 'Maksimal ' . MAX_INDICATORS . ' indikator per laporan.';
     } else {
         foreach ($filled as $n => $row) {
             if (!isset(INDICATOR_TYPES[$row['type']])) {
-                $errors[] = 'Indikator ' . ($n + 1) . ': jenis tidak dikenal.';
+                $errors['ind_' . $n] = 'Indikator ' . ($n + 1) . ': jenis tidak dikenal.';
                 continue;
             }
             $normalized = normalize_indicator($row['type'], $row['value']);
             if ($msg = validate_indicator($row['type'], $normalized)) {
-                $errors[] = 'Indikator ' . ($n + 1) . ': ' . $msg;
+                $errors['ind_' . $n] = 'Indikator ' . ($n + 1) . ': ' . $msg;
                 continue;
             }
             $key = $row['type'] . '|' . $normalized;
@@ -100,11 +102,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
     }
 
     if (mb_strlen($old['name']) > 100) {
-        $errors[] = 'Nama terlalu panjang (maksimal 100 karakter).';
+        $errors['name'] = 'Nama terlalu panjang (maksimal 100 karakter).';
     }
     $emailNorm = mb_strtolower($old['email']);
     if ($emailNorm !== '' && (!filter_var($emailNorm, FILTER_VALIDATE_EMAIL) || mb_strlen($emailNorm) > 150)) {
-        $errors[] = 'Format email pelapor tidak valid.';
+        $errors['email'] = 'Format email pelapor tidak valid.';
     }
 
     // ---------- Simpan dalam satu transaksi ----------
@@ -169,10 +171,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
                 $pdo->rollBack();
             }
             error_log('[LaPhish] Gagal menyimpan laporan: ' . $e->getMessage());
-            $errors[] = 'Laporan gagal disimpan karena gangguan sistem. Silakan coba lagi.';
+            $errors['sistem'] = 'Laporan gagal disimpan karena gangguan sistem. Silakan coba lagi.';
         }
     }
 }
+
+// Penanda kolom yang salah (pola is-invalid Bootstrap, sama dengan Cek dan Lacak).
+// $kolom selalu nama tetap dari kode ini, bukan masukan pengguna, jadi aman dipakai sebagai id.
+$kelasGalat = fn(string $kolom): string => isset($errors[$kolom]) ? ' is-invalid' : '';
+$ariaGalat = fn(string $kolom): string => isset($errors[$kolom]) ? ' aria-invalid="true" aria-describedby="galat_' . $kolom . '"' : '';
+$pesanGalat = fn(string $kolom): string => isset($errors[$kolom]) ? '<div class="invalid-feedback" id="galat_' . $kolom . '">' . e($errors[$kolom]) . '</div>' : '';
 
 $pageTitle = 'Laporkan Phishing';
 $activeNav = 'lapor';
@@ -197,31 +205,35 @@ require __DIR__ . '/includes/layout_publik_atas.php';
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label" for="channel_id">Kanal <span class="req">*</span></label>
-                    <select class="form-select" id="channel_id" name="channel_id" required>
+                    <select class="form-select<?= $kelasGalat('channel_id') ?>" id="channel_id" name="channel_id" required<?= $ariaGalat('channel_id') ?>>
                         <option value="">Pilih kanal</option>
                         <?php foreach ($channels as $ch): ?>
                             <option value="<?= (int) $ch['channel_id'] ?>"<?= (string) $ch['channel_id'] === $old['channel_id'] ? ' selected' : '' ?>><?= e($ch['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
+                    <?= $pesanGalat('channel_id') ?>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="incident_date">Tanggal kejadian <span class="req">*</span></label>
-                    <input type="date" class="form-control" id="incident_date" name="incident_date" max="<?= date('Y-m-d') ?>" value="<?= e($old['incident_date']) ?>" required>
+                    <input type="date" class="form-control<?= $kelasGalat('incident_date') ?>" id="incident_date" name="incident_date" max="<?= date('Y-m-d') ?>" value="<?= e($old['incident_date']) ?>" required<?= $ariaGalat('incident_date') ?>>
+                    <?= $pesanGalat('incident_date') ?>
                     <div class="form-text">Tidak boleh tanggal di masa depan.</div>
                 </div>
                 <div class="col-12">
                     <label class="form-label" for="category_id">Kategori <span class="req">*</span></label>
-                    <select class="form-select" id="category_id" name="category_id" required data-help-target="categoryHelp">
+                    <select class="form-select<?= $kelasGalat('category_id') ?>" id="category_id" name="category_id" required data-help-target="categoryHelp"<?= $ariaGalat('category_id') ?>>
                         <option value="" data-desc="Pilih jenis phishing yang paling sesuai.">Pilih kategori</option>
                         <?php foreach ($categories as $cat): ?>
                             <option value="<?= (int) $cat['category_id'] ?>" data-desc="<?= e($cat['description']) ?>"<?= (string) $cat['category_id'] === $old['category_id'] ? ' selected' : '' ?>><?= e($cat['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
+                    <?= $pesanGalat('category_id') ?>
                     <div class="form-text"><span id="categoryHelp">Pilih jenis phishing yang paling sesuai.</span></div>
                 </div>
                 <div class="col-12">
                     <label class="form-label" for="chronology">Kronologi <span class="req">*</span></label>
-                    <textarea class="form-control" id="chronology" name="chronology" rows="3" maxlength="3000" required placeholder="Ceritakan singkat: pesan apa yang diterima, dari siapa, dan apa yang diminta."><?= e($old['chronology']) ?></textarea>
+                    <textarea class="form-control<?= $kelasGalat('chronology') ?>" id="chronology" name="chronology" rows="3" maxlength="3000" required<?= $ariaGalat('chronology') ?> placeholder="Ceritakan singkat: pesan apa yang diterima, dari siapa, dan apa yang diminta."><?= e($old['chronology']) ?></textarea>
+                    <?= $pesanGalat('chronology') ?>
                 </div>
             </div>
         </div>
@@ -231,7 +243,7 @@ require __DIR__ . '/includes/layout_publik_atas.php';
             <p class="small text-muted-lp">Tempel tautan, email, atau nomor dari pesan tersebut. Minimal 1, maksimal <?= MAX_INDICATORS ?>.</p>
             <div id="indicatorRows" data-max="<?= MAX_INDICATORS ?>">
                 <?php foreach (array_slice($old['indicators'], 0, MAX_INDICATORS) as $i => $row): ?>
-                    <div class="row g-2 mb-2 align-items-center indicator-row">
+                    <div class="row g-2 mb-2 align-items-start indicator-row">
                         <div class="col-4 col-md-3">
                             <select class="form-select" name="ind_type[]" aria-label="Jenis indikator">
                                 <?php foreach (INDICATOR_TYPES as $val => $label): ?>
@@ -239,7 +251,7 @@ require __DIR__ . '/includes/layout_publik_atas.php';
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col"><input class="form-control" name="ind_value[]" maxlength="500" value="<?= e($row['value']) ?>" placeholder="<?= e(CONTOH_INDIKATOR[$row['type']] ?? CONTOH_INDIKATOR['url']) ?>" aria-label="Nilai indikator"></div>
+                        <div class="col"><input class="form-control<?= $kelasGalat('ind_' . $i) ?>" name="ind_value[]" maxlength="500" value="<?= e($row['value']) ?>" placeholder="<?= e(CONTOH_INDIKATOR[$row['type']] ?? CONTOH_INDIKATOR['url']) ?>" aria-label="Nilai indikator"<?= $ariaGalat('ind_' . $i) ?>><?= $pesanGalat('ind_' . $i) ?></div>
                         <div class="col-auto" style="width: 52px">
                             <button type="button" class="btn btn-outline-secondary remove-indicator<?= $i === 0 ? ' invisible' : '' ?>" title="Hapus baris" aria-label="Hapus baris"><i class="bi bi-trash"></i></button>
                         </div>
@@ -256,8 +268,8 @@ require __DIR__ . '/includes/layout_publik_atas.php';
             <h2 class="lp-sec mb-1"><span class="lp-no">3</span>Identitas pelapor <span class="fw-normal text-muted-lp fs-6">(opsional)</span></h2>
             <p class="small text-muted-lp">Hanya dipakai unit TI untuk menghubungi Anda. Tidak ditampilkan di halaman publik.</p>
             <div class="row g-3">
-                <div class="col-md-6"><label class="form-label" for="name">Nama</label><input class="form-control" id="name" name="name" maxlength="100" value="<?= e($old['name']) ?>" placeholder="Boleh dikosongkan"></div>
-                <div class="col-md-6"><label class="form-label" for="email">Email</label><input type="email" class="form-control" id="email" name="email" maxlength="150" value="<?= e($old['email']) ?>" placeholder="Boleh dikosongkan"></div>
+                <div class="col-md-6"><label class="form-label" for="name">Nama</label><input class="form-control<?= $kelasGalat('name') ?>" id="name" name="name" maxlength="100" value="<?= e($old['name']) ?>" placeholder="Boleh dikosongkan"<?= $ariaGalat('name') ?>><?= $pesanGalat('name') ?></div>
+                <div class="col-md-6"><label class="form-label" for="email">Email</label><input type="email" class="form-control<?= $kelasGalat('email') ?>" id="email" name="email" maxlength="150" value="<?= e($old['email']) ?>" placeholder="Boleh dikosongkan"<?= $ariaGalat('email') ?>><?= $pesanGalat('email') ?></div>
             </div>
         </div>
 

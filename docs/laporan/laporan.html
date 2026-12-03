@@ -717,7 +717,7 @@ try {
         $pdo-&gt;rollBack();
     }
     error_log('[LaPhish] Gagal menyimpan laporan: ' . $e-&gt;getMessage());
-    $errors[] = 'Laporan gagal disimpan karena gangguan sistem. Silakan coba lagi.';
+    $errors['sistem'] = 'Laporan gagal disimpan karena gangguan sistem. Silakan coba lagi.';
 }</code></pre>
   <p>Kode lengkap ada di <code>includes/db.php</code>, <code>includes/auth.php</code>, dan <code>lapor.php</code> pada repositori.</p>
 
@@ -863,8 +863,8 @@ try {
       <tr><td>Perbaikan sebelum pengumpulan, TC-89 sampai TC-95 (bagian 5.5)</td><td>7</td><td>0</td><td>7</td><td>7</td></tr>
       <tr><td>Tinjauan QA kedua, TC-96 sampai TC-100 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
       <tr><td>Simulasi penguji, TC-101 sampai TC-103 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
-      <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-108 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>108</strong></td><td><strong>1</strong></td><td><strong>107</strong></td><td><strong>107</strong></td></tr>
+      <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-109 (bagian 5.5)</td><td>6</td><td>0</td><td>6</td><td>6</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>109</strong></td><td><strong>1</strong></td><td><strong>108</strong></td><td><strong>108</strong></td></tr>
     </tbody>
   </table>
   <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, dan setelah tinjauan QA ketiga. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
@@ -892,6 +892,7 @@ try {
       <tr><td>Tinjauan QA ketiga 2026-12-03: laporan Valid yang indikatornya sudah Phishing bisa dibalik menjadi Tidak valid tanpa pengingat, sehingga Cek tetap menampilkan "Terverifikasi phishing"</td><td>Pengingat kedua di <code>admin/laporan_detail.php</code>, beserta jumlah indikator yang juga dipakai laporan Valid lain. Indikator tidak diubah otomatis</td><td>TC-106 lulus</td></tr>
       <tr><td>Tinjauan QA ketiga 2026-12-03: halaman kode tiket meminta pengguna menyalin kode, tetapi tidak ada tombol salin. Di ponsel, memilih kode berjarak huruf lebar secara manual merepotkan</td><td>Tombol "Salin kode" di <code>terkirim.php</code> dan <code>assets/js/app.js</code>, dengan cara lama untuk HTTP biasa dan pilihan otomatis jika gagal. Tanpa JavaScript tombol tersembunyi</td><td>TC-107 lulus</td></tr>
       <tr><td>Tinjauan QA ketiga 2026-12-03: teks asli pelapor (<code>raw_value</code>) tidak pernah ditampilkan, sehingga admin tidak melihat bentuk tautan yang menipu, misalnya bagian sebelum <code>@</code></td><td>Baris "Ditulis pelapor" di detail laporan admin, hanya jika teks asli berbeda bermakna dari nilai tersimpan (<code>teks_asli_bermakna()</code>)</td><td>TC-108 lulus</td></tr>
+      <tr><td>Tinjauan QA ketiga 2026-12-03: form Lapor hanya menampilkan daftar galat di atas form tanpa menandai kolomnya. Nomor indikator di pesan juga dihitung setelah baris kosong dibuang, sehingga baris 2 yang salah disebut "Indikator 1"</td><td>Kolom yang salah diberi garis merah dan pesan di bawahnya (<code>is-invalid</code>, <code>aria-invalid</code>, <code>aria-describedby</code>). Nomor indikator mengikuti baris di form, dan baris salinan dari "Tambah indikator" tidak ikut bertanda</td><td>TC-109 lulus</td></tr>
     </tbody>
   </table>
   <h3>Batasan pengujian</h3>
@@ -1038,7 +1039,16 @@ try {
       <tr><td>TC-108</td><td>FR-08, NFR-03</td><td>Teks asli pelapor di detail laporan admin</td><td>Tiga URL: dengan <code>@</code> dan <code>utm_source</code>; hanya beda <code>HTTPS://WWW.</code> dan huruf besar; ditulis <em>defanged</em> dengan <code>@</code></td><td>Baris "Ditulis pelapor" untuk URL pertama dan ketiga saja, tampil <em>defanged</em> tanpa <code>[[.]]</code></td><td>2 baris, sesuai harapan</td><td>Lulus</td></tr>
     </tbody>
   </table>
-  <p><strong>Hasil: skrip 93 dari 93 lulus. Total 108 kasus tercatat, 1 dicabut, 107 berlaku, 107 lulus.</strong> Teks asli yang selalu ditampilkan, yang di-defang tanpa refang, atau yang tidak pernah ditampilkan, masing-masing membuat TC-108 gagal. Di data awal tidak ada teks asli yang tampil. Alamat 114 karakter diperiksa di Chromium pada 375 dan 1280 px dan tetap terlipat di dalam kartu.</p>
+  <p><strong>Hasil: skrip 93 dari 93 lulus.</strong> Teks asli yang selalu ditampilkan, yang di-defang tanpa refang, atau yang tidak pernah ditampilkan, masing-masing membuat TC-108 gagal. Di data awal tidak ada teks asli yang tampil. Alamat 114 karakter diperiksa di Chromium pada 375 dan 1280 px dan tetap terlipat di dalam kartu.</p>
+  <h3>Tinjauan QA ketiga: penanda kolom salah di form Lapor</h3>
+  <p>Form Lapor hanya menampilkan daftar pesan galat di atas form, tanpa menandai kolomnya, padahal Cek, Lacak, form kategori, dan form kanal sudah memakai penanda <code>is-invalid</code> dari Bootstrap. Nomor indikator di pesan juga salah: nomor dihitung setelah baris kosong dibuang, jadi jika baris 1 kosong dan baris 2 salah, pesannya "Indikator 1". Kini galat disimpan per nama kolom. Kolom yang salah diberi garis merah, <code>aria-invalid</code>, dan pesan di bawahnya yang ditunjuk <code>aria-describedby</code>, sedangkan daftar ringkasan tetap ada. Nomor indikator mengikuti baris di form. Baris baru dari tombol "Tambah indikator" menyalin baris pertama, jadi tanda merah dan pesannya dibuang dari salinan.</p>
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:8%">Kebutuhan</th><th style="width:14%">Skenario</th><th style="width:16%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:7%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>TC-109</td><td>FR-02, NFR-07, NFR-08</td><td>Kolom yang salah di form Lapor ditandai dan nomor indikator mengikuti baris</td><td>Kanal kosong, baris indikator 1 kosong, baris 2 <code>bukan url sama sekali</code></td><td>Tepat dua kolom ditandai: kanal ("Pilih kanal.") dan baris 2 ("Indikator 2: ..."). Baris 1 tidak ditandai, laporan tidak tersimpan</td><td>Dua kolom ditandai sesuai harapan, keduanya dengan <code>aria-invalid</code> dan pesan yang ditunjuk <code>aria-describedby</code></td><td>Lulus</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hasil: skrip 94 dari 94 lulus. Total 109 kasus tercatat, 1 dicabut, 108 berlaku, 108 lulus.</strong> <code>lapor.php</code> versi lama dan penomoran cara lama masing-masing membuat TC-109 gagal. Di Chromium (1200 dan 375 px), baris salinan dari "Tambah indikator" tidak ikut bertanda. Di 375 px, contoh URL panjang di pesan sempat membuat input baris 1 turun ke bawah pilihan jenis, sehingga pesan di baris indikator diberi <code>overflow-wrap: anywhere</code>.</p>
   <h3>Catatan dan batasan</h3>
   <ul>
     <li><strong>Bergantung pada <code>intl</code>:</strong> TC-79 dan TC-80 butuh ekstensi <code>intl</code> di PHP yang dipakai Apache. Tanpa <code>intl</code>, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa <code>intl</code>).</li>
@@ -1187,7 +1197,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 108 kasus uji, 1 dicabut, dan 107 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, dan tinjauan QA ketiga sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (93 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 109 kasus uji, 1 dicabut, dan 108 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, dan tinjauan QA ketiga sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (94 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 

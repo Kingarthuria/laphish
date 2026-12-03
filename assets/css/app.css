@@ -341,6 +341,9 @@ body.lp-public { min-height: 100vh; display: flex; flex-direction: column; }
 .lp-ind-tabel .lp-defang { word-break: normal; overflow-wrap: anywhere; }
 /* Label "Ditulis pelapor:" memakai huruf biasa, hanya teks aslinya yang monospace seperti nilai di atasnya. */
 .lp-label-asli { font-family: var(--bs-body-font-family); }
+/* Pesan galat di baris indikator form Lapor memuat contoh URL panjang. Tanpa ini, di layar 375 px kolom nilai
+   melebar mengikuti URL itu dan turun ke baris sendiri, terpisah dari pilihan jenisnya. */
+.indicator-row .invalid-feedback { overflow-wrap: anywhere; }
 @container (max-width: 640px) {
   .lp-ind-tabel thead { display: none; }
   .lp-ind-tabel tr { display: grid; grid-template-columns: auto 1fr; gap: .4rem .75rem; padding: .7rem 1rem; border-top: 1px solid var(--lp-border); }
