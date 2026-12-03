@@ -156,7 +156,7 @@ body.lp-public { min-height: 100vh; display: flex; flex-direction: column; }
   @keyframes lp-sorot { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 }
 /* Layar sempit: alamat tetap satu baris yang bisa digeser, bukan tertumpuk */
-@media (max-width: 575.98px) {
+@media (max-width: 479.98px) {
   .lp-url { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .5rem; }
   .lp-seg code { word-break: normal; white-space: nowrap; }
 }
@@ -242,8 +242,32 @@ a:hover > .stat { background: #F7F3FC; }
 .lp-pager a:focus-visible { outline: 3px solid var(--lp-primary); outline-offset: 2px; }
 .lp-pager .sekarang { background: var(--lp-dark); color: #fff; border: 1.5px solid var(--lp-dark); }
 .lp-pager .mati { color: var(--lp-muted); border: 1.5px solid transparent; }
-/* Penanda jumlah terbanyak di tabel rekap (selalu disertai teks "terbanyak" untuk pembaca layar) */
-.lp-top { background: var(--lp-accent); padding: .05rem .5rem; border-radius: .25rem; }
+/* Dashboard: grafik garis per bulan (SVG dari PHP). Garis masuk utuh berwarna tinta, garis Valid merah putus-putus,
+   jadi keduanya tidak dibedakan oleh warna saja. */
+.lp-grafik { display: block; width: 100%; height: auto; max-height: 320px; font-family: inherit; }
+.lp-grafik .kisi { stroke: var(--lp-border); stroke-width: 1; }
+.lp-grafik .sumbu { font-size: 13px; fill: var(--lp-muted); }
+.lp-grafik polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.lp-grafik .garis-masuk { stroke: var(--lp-dark); }
+.lp-grafik .garis-valid { stroke: var(--lp-red); stroke-dasharray: 6 4; }
+.lp-grafik .titik-masuk { fill: var(--lp-dark); }
+.lp-grafik .titik-valid { fill: #fff; stroke: var(--lp-red); stroke-width: 2; }
+.lp-grafik .angka-masuk { font-size: 13px; font-weight: 700; fill: var(--lp-dark); }
+.lp-grafik .angka-valid { font-size: 13px; font-weight: 700; fill: var(--lp-red-text); }
+/* Di layar HP (di bawah 480 px) grafik mengecil sampai sekitar 0,7 kali; huruf diperbesar agar tetap sekitar 12 px. */
+@media (max-width: 479.98px) {
+    .lp-grafik .sumbu, .lp-grafik .angka-masuk, .lp-grafik .angka-valid { font-size: 17px; }
+}
+.lp-legenda { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-bottom: .25rem; }
+.lp-legenda span { display: inline-flex; align-items: center; gap: .45rem; }
+.lp-legenda span::before { content: ""; width: 1.4rem; border-top: 2.5px solid var(--lp-dark); }
+.lp-legenda .valid::before { border-top: 2.5px dashed var(--lp-red); }
+/* Dashboard: batang mendatar per kategori dan kanal. Nama dan angka berupa teks; batang hanya penanda besar-kecilnya. */
+.lp-batang { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.lp-batang .baris { display: flex; justify-content: space-between; gap: .75rem; font-size: .92rem; }
+.lp-batang .angka { font-weight: 700; font-variant-numeric: tabular-nums; }
+.lp-batang .trek { height: .45rem; margin-top: .25rem; background: var(--lp-primary-tint); border-radius: .25rem; }
+.lp-batang .isi { height: 100%; background: var(--lp-dark); border-radius: .25rem; }
 
 /* Detail laporan admin: data pelengkap satu baris di bawah judul, kronologi sebagai isi utama.
    Teks panjang tanpa spasi (tautan di kronologi, email pelapor) dilipat di dalam kartu (TC-99). */

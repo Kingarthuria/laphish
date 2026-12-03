@@ -3,7 +3,8 @@
  * Uji Black-Box otomatis lewat HTTP untuk LaPhish.
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
- * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, dan TC-82 sampai TC-97.
+ * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
+ * TC-101, dan TC-102.
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -219,8 +220,49 @@ if ($awal) {
         $cocok = $cocok && ada($d, $lbl . ' ' . ($st[$k] ?? 0));
     }
     uji('TC-32', 'Angka di dashboard sesuai database', $cocok, $d);
+
+    // TC-101 grafik per bulan sesuai database: enam bulan penuh terakhir (termasuk bulan tanpa laporan), bulan berjalan
+    // tidak digambar. Dihitung ulang dengan rentang tanggal, bukan DATE_FORMAT seperti di aplikasi, agar caranya berbeda.
+    $dh = $admin->get('admin/index.php')['isi'];
+    $namaBulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    $zona = new DateTimeZone($cfg['app']['timezone'] ?? 'Asia/Jakarta');
+    $q = $pdo->prepare("SELECT COUNT(*) AS masuk, COALESCE(SUM(v.status = 'valid'), 0) AS valid
+                        FROM reports r JOIN v_report_status v ON v.report_id = r.report_id
+                        WHERE r.created_at >= ? AND r.created_at < ?");
+    $cocok = true; $nol = 0; $ringkas = [];
+    for ($i = 6; $i >= 0; $i--) {
+        $awal = (new DateTime('first day of this month', $zona))->setTime(0, 0)->modify("-$i months");
+        $akhir = (clone $awal)->modify('+1 month');
+        $q->execute([$awal->format('Y-m-d H:i:s'), $akhir->format('Y-m-d H:i:s')]);
+        $m = $q->fetch();
+        $kalimat = $namaBulan[(int) $awal->format('n')] . ' ' . $awal->format('Y') . ': ' . $m['masuk'] . ' laporan masuk, ' . $m['valid'] . ' terbukti phishing.';
+        if ($i === 0) {
+            $cocok = $cocok && !ada($dh, $namaBulan[(int) $awal->format('n')] . ' ' . $awal->format('Y') . ': ')
+                && ada(teks($dh), 'Bulan berjalan (' . $namaBulan[(int) $awal->format('n')] . ' ' . $awal->format('Y') . '): ' . $m['masuk'] . ' laporan masuk');
+        } else {
+            $cocok = $cocok && ada($dh, $kalimat);
+            $nol += (int) $m['masuk'] === 0 ? 1 : 0;
+            $ringkas[] = $m['masuk'] . '/' . $m['valid'];
+        }
+    }
+    uji('TC-101', 'Grafik per bulan sesuai database', $cocok, implode(' ', $ringkas) . " (bulan tanpa laporan: $nol)");
+
+    // TC-102 batang per kategori dan kanal: nama dan angka sesuai database, urut dari terbesar
+    $cocok = true;
+    foreach (['SELECT c.name, COUNT(r.report_id) n FROM categories c LEFT JOIN reports r ON r.category_id = c.category_id GROUP BY c.category_id, c.name',
+              'SELECT ch.name, COUNT(r.report_id) n FROM channels ch LEFT JOIN reports r ON r.channel_id = ch.channel_id GROUP BY ch.channel_id, ch.name'] as $sql) {
+        $data = $pdo->query($sql)->fetchAll();
+        usort($data, fn($a, $b) => [$b['n'], $a['name']] <=> [$a['n'], $b['name']]);
+        $posisi = -1;
+        foreach ($data as $r) {
+            $p = strpos($dh, '<span>' . htmlspecialchars($r['name'], ENT_QUOTES) . '</span><span class="angka">' . $r['n'] . '</span>');
+            $cocok = $cocok && $p !== false && $p > $posisi;
+            $posisi = $p === false ? $posisi : $p;
+        }
+    }
+    uji('TC-102', 'Batang per kategori dan kanal sesuai database', $cocok);
 } else {
-    foreach (['TC-32', 'TC-59', 'TC-60', 'TC-61', 'TC-62'] as $id) {
+    foreach (['TC-32', 'TC-101', 'TC-102', 'TC-59', 'TC-60', 'TC-61', 'TC-62'] as $id) {
         echo "[LEWAT] $id (butuh data awal)\n";
     }
 }
