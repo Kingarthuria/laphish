@@ -48,7 +48,7 @@ Halaman admin: `http://localhost/laphish/admin/`
 
 ## Data contoh
 
-Semua data di `database/laphish.sql` **fiktif**: 42 laporan (Juni–November 2026), 31 indikator, 6 kategori, dan 6 kanal. Domain memakai akhiran `.example` yang memang dicadangkan untuk contoh (RFC 2606), dan nomor telepon memakai pola fiktif `08xx-0000-xxxx`. Tidak ada nama, email, atau nomor milik orang sungguhan.
+Semua data di `database/laphish.sql` **fiktif**: 116 laporan (Desember 2025 sampai November 2026), 77 indikator, 38 pelapor, 6 kategori, dan 6 kanal. 42 laporan pertama ditulis tangan; 74 sisanya dibuat dengan skrip berseed tetap agar grafik dashboard punya data 12 bulan. Jumlah laporan per bulan sengaja dibuat naik untuk demo, jadi bukan temuan. Domain memakai akhiran `.example` yang memang dicadangkan untuk contoh (RFC 2606), dan nomor telepon memakai pola fiktif `08xx-0000-xxxx`. Tidak ada nama, email, atau nomor milik orang sungguhan.
 
 ## Struktur folder
 

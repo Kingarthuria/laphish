@@ -33,6 +33,7 @@ Daftar masalah yang ditemukan saat simulasi tanya jawab dengan penguji. Setiap b
 - **Disarankan:** (a) dengan SVG buatan PHP jika ingin tanpa library, atau Chart.js lokal jika ingin cepat dan interaktif. Pie chart tidak disarankan untuk 6 kategori karena sulit dibandingkan.
 - **Dampak:** mengubah batasan di dokumen 01, mockup A2 di 02b, laporan Bab 3 dan 4, gambar 4.5, dan menambah kasus uji.
 - **Keputusan (2026-12-03):** grafik garis dua seri (laporan masuk dan laporan Valid menurut bulan masuk), batang mendatar CSS untuk kategori dan kanal, kartu atas tetap. SVG dibuat PHP tanpa library. Tabel angka tidak dipertahankan di bawah grafik: angka sudah tertulis di setiap titik dan batang, dan seluruh data grafik ada di `<desc>` untuk pembaca layar. Bulan berjalan tidak digambar karena di awal bulan garisnya akan terlihat anjlok. Diuji dengan TC-101 dan TC-102.
+- **Lanjutan (2026-12-03), setelah hasilnya ditinjau:** (A) grafik dibuat satu baris penuh, kategori dan kanal di baris kedua; judul kartu menyebut isinya; subjudul dan catatan abu-abu diganti satu kalimat ringkasan bulan terakhir yang dihitung dari database. (B) Data contoh diperbesar menjadi 116 laporan (Desember 2025 sampai November 2026) dengan jumlah per bulan yang naik, dan grafik menjadi 12 bulan. Hasil uji di `04_pengujian.md` bagian 12.
 
 ## PP-04 Indikator yang tidak bisa dihapus
 
