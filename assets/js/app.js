@@ -10,6 +10,34 @@ document.addEventListener('submit', function (event) {
   }
 });
 
+// Form POST hanya dikirim sekali. Klik ganda saat jawaban server belum datang (koneksi lambat)
+// sebelumnya membuat dua laporan atau dua baris riwayat status. Kiriman kedua dibatalkan dan tombolnya
+// diredupkan. Dipasang setelah dialog konfirmasi, jadi form yang batal dihapus tetap bisa dikirim lagi.
+document.addEventListener('submit', function (event) {
+  var form = event.target;
+  if (event.defaultPrevented || (form.getAttribute('method') || '').toLowerCase() !== 'post') return;
+  if (form.hasAttribute('data-terkirim')) {
+    event.preventDefault();
+    return;
+  }
+  form.setAttribute('data-terkirim', '');
+  form.querySelectorAll('[type="submit"]').forEach(function (tombol) {
+    tombol.classList.add('disabled');
+    tombol.setAttribute('aria-disabled', 'true');
+  });
+});
+// Halaman yang dibuka lagi lewat tombol Kembali bisa diambil dari cache peramban: buka lagi kuncinya.
+window.addEventListener('pageshow', function (event) {
+  if (!event.persisted) return;
+  document.querySelectorAll('form[data-terkirim]').forEach(function (form) {
+    form.removeAttribute('data-terkirim');
+    form.querySelectorAll('[type="submit"]').forEach(function (tombol) {
+      tombol.classList.remove('disabled');
+      tombol.removeAttribute('aria-disabled');
+    });
+  });
+});
+
 // Teks bantuan yang mengikuti pilihan dropdown (deskripsi kategori di formulir lapor).
 document.querySelectorAll('select[data-help-target]').forEach(function (select) {
   var target = document.getElementById(select.getAttribute('data-help-target'));
