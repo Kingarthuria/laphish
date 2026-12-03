@@ -37,6 +37,12 @@
     var port = pm ? pm[0] : '';
     host = host.replace(/:\d+$/, '');
 
+    // Huruf non-Latin (misalnya "а" Kiril yang mirip "a") diubah ke punycode (xn--...) oleh peramban sendiri,
+    // sama seperti normalize_indicator() di PHP, sehingga alamat tiruan terlihat berbeda dari aslinya.
+    if (/[^\x00-\x7F]/.test(host)) {
+      try { host = new URL('http://' + host).hostname; } catch (e) { return null; }
+    }
+
     if (!/^[a-z0-9.-]+$/i.test(host) || host.indexOf('.') === -1) return null;
     var labels = host.split('.');
     if (labels.some(function (l) { return l === ''; })) return null;

@@ -80,6 +80,12 @@ function normalize_indicator(string $type, string $raw): string
                 $host = substr($host, $at + 1);
             }
             $host = preg_replace('#^www\.#i', '', $host);
+            // Domain berhuruf non-Latin (misalnya "а" Kiril yang mirip "a" Latin) diubah ke punycode (xn--...),
+            // bentuk yang juga dipakai peramban, sehingga alamat tiruan terlihat berbeda dari aslinya.
+            // Butuh ekstensi intl; tanpa ekstensi itu nilainya dibiarkan dan ditolak oleh validate_indicator().
+            if (preg_match('/[^\x00-\x7F]/', $host) && function_exists('idn_to_ascii')) {
+                $host = idn_to_ascii($host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46) ?: $host;
+            }
             return rtrim(strtolower($host) . $rest, '/?#');
         case 'email':
             return strtolower(str_replace('[.]', '.', $raw));
