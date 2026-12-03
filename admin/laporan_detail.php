@@ -155,7 +155,7 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card p-3 mb-3">
-            <table class="table table-sm table-borderless mb-0">
+            <table class="table table-sm table-borderless mb-0 lp-kv">
                 <tr><td class="text-muted-lp" style="width: 150px">Tanggal masuk</td><td><?= e(format_datetime($report['created_at'])) ?></td></tr>
                 <tr><td class="text-muted-lp">Terakhir diedit</td><td><?= $report['updated_at'] ? e(format_datetime($report['updated_at'])) : '<span class="text-muted-lp">Belum pernah diedit</span>' ?></td></tr>
                 <tr><td class="text-muted-lp">Tanggal kejadian</td><td><?= e(format_date($report['incident_date'])) ?></td></tr>
@@ -170,10 +170,10 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
             </table>
         </div>
 
-        <div class="card">
+        <div class="card lp-ind-kartu">
             <div class="p-3 pb-2 fw-bold">Indikator (<?= count($indicators) ?>)</div>
             <div class="table-responsive">
-                <table class="table align-middle">
+                <table class="table align-middle lp-ind-tabel">
                     <thead><tr><th class="ps-3">Jenis</th><th>Nilai</th><th class="pe-3" style="width: 250px">Verifikasi cepat</th></tr></thead>
                     <tbody>
                     <?php foreach ($indicators as $i): ?>

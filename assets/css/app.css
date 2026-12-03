@@ -232,6 +232,22 @@ a:hover > .stat { background: #F7F3FC; }
 /* Penanda jumlah terbanyak di tabel rekap (selalu disertai teks "terbanyak" untuk pembaca layar) */
 .lp-top { background: var(--lp-accent); padding: .05rem .5rem; border-radius: .25rem; }
 
+/* Tabel keterangan (detail laporan admin): teks panjang tanpa spasi, misalnya tautan di kronologi, dipatahkan
+   agar tabel tidak melebar dan terpotong oleh tepi kartu. "anywhere" ikut mengecilkan lebar minimum kolom, "break-word" tidak. */
+.lp-kv td:last-child { overflow-wrap: anywhere; }
+
+/* Tabel indikator di detail laporan admin. Jika kartunya sempit (ponsel, tablet, dan laptop 1024 px yang
+   memakai dua kolom), tiap baris menjadi susunan dua tingkat: jenis dan nilai di atas, form verifikasi di bawah.
+   Tanpa ini kolom nilai menyempit sampai 3 huruf per baris. Patokannya lebar kartu (container query), bukan lebar layar,
+   karena lebar kartu bergantung pada sidebar dan tata letak dua kolom. */
+.lp-ind-kartu { container-type: inline-size; }
+@container (max-width: 520px) {
+  .lp-ind-tabel thead { display: none; }
+  .lp-ind-tabel tr { display: grid; grid-template-columns: auto 1fr; gap: .4rem .75rem; padding: .7rem 1rem; border-top: 1px solid var(--lp-border); }
+  .lp-ind-tabel td { display: block; padding: 0 !important; border: 0; }
+  .lp-ind-tabel td:last-child { grid-column: 1 / -1; }
+}
+
 /* Layar besar: bar atas, tombol menu, dan latar laci disembunyikan */
 .lp-topbar, .lp-backdrop, .lp-side-tutup { display: none; }
 
