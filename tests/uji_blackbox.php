@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101, dan TC-102.
+ * TC-101 sampai TC-103.
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -293,8 +293,22 @@ if ($awal) {
         }
     }
     uji('TC-102', 'Batang per kategori dan kanal sesuai database', $cocok);
+
+    // TC-103 kartu "Perlu tindakan": jumlah Baru + Ditinjau, umur laporan tertua yang belum diputuskan, dan dua pil
+    // yang menuju daftar laporan Baru dan Ditinjau. Umur dihitung dengan selisih detik dibagi 86.400 (cara berbeda dari aplikasi).
+    $belumPutus = $pdo->query("SELECT COUNT(*) n, MIN(r.created_at) tertua FROM reports r JOIN v_report_status v ON v.report_id = r.report_id
+                               WHERE v.status IN ('baru', 'ditinjau')")->fetch();
+    $hari = $belumPutus['tertua'] ? intdiv(time() - (new DateTime($belumPutus['tertua'], $zona))->getTimestamp(), 86400) : null;
+    $harapKet = $hari === null ? 'Semua laporan sudah diputuskan.'
+        : ($hari === 0 ? 'Yang tertua masuk kurang dari sehari lalu.' : "Yang tertua sudah $hari hari belum diputuskan.");
+    $kartu = preg_match('/lp-kartu-tindakan(.*?)Total laporan/s', $dh, $mk) ? $mk[1] : '';
+    $cocok = ada(teks($kartu), "Perlu tindakan {$belumPutus['n']} $harapKet")
+        && ($belumPutus['n'] == 0 ? !ada($kartu, 'lp-pil')
+            : ada($kartu, 'laporan.php?status=baru"') && ada($kartu, 'laporan.php?status=ditinjau"')
+              && ada(teks($kartu), 'Baru ' . ($st['baru'] ?? 0)) && ada(teks($kartu), 'Ditinjau ' . ($st['ditinjau'] ?? 0)));
+    uji('TC-103', 'Kartu Perlu tindakan sesuai database', $cocok, teks($kartu));
 } else {
-    foreach (['TC-32', 'TC-101', 'TC-102', 'TC-59', 'TC-60', 'TC-61', 'TC-62'] as $id) {
+    foreach (['TC-32', 'TC-101', 'TC-102', 'TC-103', 'TC-59', 'TC-60', 'TC-61', 'TC-62'] as $id) {
         echo "[LEWAT] $id (butuh data awal)\n";
     }
 }

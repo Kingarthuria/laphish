@@ -1,7 +1,7 @@
 <?php
 /**
  * A2: Dashboard rekap (FR-07)
- * Kartu jumlah laporan per status, grafik garis per bulan beserta keterangan angka yang belum final, dan batang per kategori
+ * Kartu "Perlu tindakan" dan "Total laporan" beserta komposisi statusnya, grafik garis per bulan beserta keterangan angka yang belum final, dan batang per kategori
  * serta kanal. Semua angka dihitung langsung dengan kueri GROUP BY, tanpa tabel tambahan.
  * Grafik dibuat sendiri (SVG, HTML, dan CSS) tanpa library, dan angkanya tetap tertulis sebagai teks.
  */
@@ -61,14 +61,29 @@ for ($i = BULAN_GRAFIK; $i >= 1; $i--) {
     ];
 }
 
-// [label, jumlah, tautan, kunci status]. Kartu status memakai titik warna status; kartu total hanya teks.
-$cards = [
-    ['Total laporan', $total, 'admin/laporan.php', null],
-    ['Baru', $byStatus['baru'], 'admin/laporan.php?status=baru', 'baru'],
-    ['Ditinjau', $byStatus['ditinjau'], 'admin/laporan.php?status=ditinjau', 'ditinjau'],
-    ['Valid', $byStatus['valid'], 'admin/laporan.php?status=valid', 'valid'],
-    ['Tidak valid', $byStatus['tidak_valid'], 'admin/laporan.php?status=tidak_valid', 'tidak_valid'],
-];
+// Kartu "Perlu tindakan": laporan yang belum diputuskan (Baru atau Ditinjau), itu pekerjaan utama admin.
+// Umur laporan tertua di antaranya menunjukkan berapa lama laporan sudah menunggu keputusan.
+$perluTindakan = $byStatus['baru'] + $byStatus['ditinjau'];
+$tertua = $pdo->query(
+    "SELECT MIN(r.created_at) FROM reports r JOIN v_report_status v ON v.report_id = r.report_id
+     WHERE v.status IN ('baru', 'ditinjau')"
+)->fetchColumn();
+if (!$tertua) {
+    $ketTindakan = 'Semua laporan sudah diputuskan.';
+} else {
+    $hariTunggu = (new DateTime($tertua))->diff(new DateTime())->days;
+    $ketTindakan = $hariTunggu === 0
+        ? 'Yang tertua masuk kurang dari sehari lalu.'
+        : 'Yang tertua sudah ' . $hariTunggu . ' hari belum diputuskan.';
+}
+
+/** Tautan berbentuk pil ke daftar laporan dengan satu status: titik warna, nama status, jumlah, dan tanda panah. */
+function pil_status(string $kunci, int $n): string
+{
+    return '<a class="lp-pil" href="' . url('admin/laporan.php?status=' . $kunci) . '">'
+        . '<span class="lp-titik lp-titik-' . e($kunci) . '" aria-hidden="true"></span>'
+        . e(REPORT_STATUSES[$kunci]['label']) . ' <strong>' . $n . '</strong><span class="panah" aria-hidden="true">&rsaquo;</span></a>';
+}
 
 /**
  * Grafik garis per bulan: laporan masuk (tinta, utuh) dan laporan Valid (merah, putus-putus).
@@ -173,14 +188,30 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 ?>
 <div class="page-head"><h1 class="h4 fw-bold mb-0">Dashboard</h1><span class="small text-muted-lp">Data per <?= e(date('d/m/Y H.i')) ?></span></div>
 
-<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
-    <?php foreach ($cards as [$label, $n, $href, $statusKey]): ?>
-        <div class="col">
-            <a href="<?= url($href) ?>" class="text-decoration-none">
-                <div class="card stat p-3 h-100"><div class="lab"><?php if ($statusKey): ?><span class="lp-titik lp-titik-<?= e($statusKey) ?>" aria-hidden="true"></span><?php endif; ?><?= e($label) ?></div><div class="num"><?= $n ?></div></div>
-            </a>
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <div class="card stat lp-kartu-tindakan p-3 h-100">
+            <h2 class="lab">Perlu tindakan</h2>
+            <div class="num"><?= $perluTindakan ?></div>
+            <p class="ket"><?= e($ketTindakan) ?></p>
+            <?php if ($perluTindakan > 0): ?>
+                <div class="lp-pil-baris"><?= pil_status('baru', $byStatus['baru']) ?><?= pil_status('ditinjau', $byStatus['ditinjau']) ?></div>
+            <?php endif; ?>
         </div>
-    <?php endforeach; ?>
+    </div>
+    <div class="col-lg-7">
+        <div class="card stat p-3 h-100">
+            <h2 class="lab">Total laporan</h2>
+            <div class="num"><?= $total ?></div>
+            <?php // Batang komposisi hanya gambaran; jumlah tiap status ditulis di pil di bawahnya. ?>
+            <div class="lp-komposisi" aria-hidden="true">
+                <?php foreach ($byStatus as $kunci => $n): if ($n > 0): ?>
+                    <span class="lp-titik-<?= e($kunci) ?>" style="flex-grow: <?= $n ?>"></span>
+                <?php endif; endforeach; ?>
+            </div>
+            <div class="lp-pil-baris"><?php foreach ($byStatus as $kunci => $n): ?><?= pil_status($kunci, $n) ?><?php endforeach; ?></div>
+        </div>
+    </div>
 </div>
 
 <div class="card p-3 mb-3">
