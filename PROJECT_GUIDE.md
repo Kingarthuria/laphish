@@ -89,7 +89,7 @@ Peringatan phishing di kampus biasanya hanya beredar di grup chat, cepat tenggel
 - [ ] Pengumpulan: kirim tiga tautan ke platform tugas. Repo: https://github.com/Kingarthuria/laphish. PDF: https://github.com/Kingarthuria/laphish/blob/main/docs/laporan/laporan.pdf. SQL: https://github.com/Kingarthuria/laphish/blob/main/database/laphish.sql
 
 ## Belum diputuskan
-- [ ] Tenggat pengumpulan dan jadwal presentasi.
+- [ ] Tenggat pengumpulan dan tanggal pasti presentasi. Presentasi dipastikan Desember 2026 (dikonfirmasi 2026-12-03), jadi grafik dashboard dengan data contoh Juni sampai November 2026 tetap tampil penuh. Jika presentasi mundur ke 2027, tanggal data contoh perlu digeser agar grafik tidak berakhir di 0.
 - [x] Mockup hi-fi, gambar mockup, tangkapan layar aplikasi, dan PDF laporan dibuat ulang mengikuti tampilan akhir (2026-11-21). `laporan.html` ditambah bagian 5.4 (uji ulang) dan kebijakan penghapusan data (6.4). Skrip uji otomatis baru `tests/uji_blackbox.php` (63 kasus HTTP) dijalankan setelah perubahan terakhir: 63 dari 63 lulus. Wireframe lo-fi (`publik.html`, `admin.html`) dan dua gambar wireframe di laporan tetap rancangan awal (A5 masih bertuliskan Edit laporan).
 - [x] Folder `eksperimen_desain/` (prototipe A, B, C dan cadangan berkas sebelum perubahan) **tidak** dimasukkan ke repo: sudah ada di `.gitignore` (2026-11-21). Folder itu bukan bagian aplikasi dan hanya ada di komputer ini.
 - [ ] Apakah file Figma diperbarui ke tampilan akhir atau dibiarkan sebagai rancangan awal.
