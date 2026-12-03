@@ -25,7 +25,7 @@
   /* Warna status */
   --lp-red: #DC2626;    --lp-red-bg: #FEF2F2;    --lp-red-text: #991B1B;
   --lp-orange: #B45309; --lp-orange-bg: #FFF7ED; --lp-orange-text: #92400E;
-  --lp-green: #15803D;  --lp-green-bg: #F0FDF4;  --lp-green-text: #166534;  /* #15803D: bingkai lencana dan kotak hasil cukup kontras (5,0:1 terhadap putih) */
+  --lp-green: #15803D;  --lp-green-bg: #F0FDF4;  --lp-green-text: #166534;  /* #15803D: bingkai kotak hasil dan pesan cukup kontras (5,0:1 terhadap putih) */
   --lp-grey: #6B7280;   --lp-grey-bg: #F3F4F6;   --lp-grey-text: #374151;
   --lp-blue: #1D4ED8;   --lp-blue-text: #1E40AF;  /* status Baru: sengaja bukan ungu agar tidak mirip tombol */
   /* Latar lencana status: sedikit lebih pekat dari latar kotak pesan agar lencana tetap terlihat tanpa bingkai */
