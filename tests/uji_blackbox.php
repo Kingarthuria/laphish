@@ -3,7 +3,7 @@
  * Uji Black-Box otomatis lewat HTTP untuk LaPhish.
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
- * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, dan TC-82 sampai TC-84.
+ * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, dan TC-82 sampai TC-88.
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -504,6 +504,47 @@ if ($berkas !== '' && is_file($berkas)) {
 } else {
     echo "[LEWAT] TC-84 (berkas session tidak ditemukan: $berkas)\n";
 }
+
+/* ================================================================== pemilik domain, parameter pelacak, status dan indikator (TC-85 .. TC-88) */
+$a = $cek('url', 'https://login.evil.co.uk/a');
+$b = $cek('url', 'https://akun-kampus.github.io/login');
+$beranda = $anon->get('index.php')['isi'];
+uji('TC-85', 'Pemilik domain untuk akhiran bertingkat luar negeri dan layanan hosting',
+    ada($a['isi'], '<code>evil[.]co[.]uk</code><small>domain: pemilik situs') && ada($a['isi'], '<code>login[.]</code>')
+    && ada($b['isi'], '<code>akun-kampus[.]github[.]io</code><small>domain: akun hosting, bebas didaftar')
+    && ada($beranda, 'data-akhiran=') && ada(html_entity_decode($beranda), '"github.io"'));
+
+$r = $cek('url', 'https://portal-mahasiswa-update.example/verifikasi?utm_source=wa&fbclid=XYZ#atas');
+$r2 = $cek('url', 'https://bb-uji-a6.example/masuk?ref=wa&utm_medium=chat');
+uji('TC-86', 'Cek URL dengan #bagian dan parameter pelacak',
+    $judul($r['isi']) === 'Terverifikasi phishing' && ada($r2['isi'], '<code>/masuk?ref=wa</code>') && !preg_match('#<code>[^<]*utm_#', $r2['isi']),
+    // (kolom isian dan tombol "Laporkan nilai ini" sengaja tetap memuat teks asli, jadi hanya bagian hasil yang diperiksa)
+    $judul($r['isi']));
+
+// TC-87: status Valid tanpa dan dengan kotak centang. Indikator yang sudah "Bukan phishing" tidak boleh tertimpa.
+$vsDari = fn(string $nilai) => (string) $satu("SELECT verification_status FROM indicators WHERE type = 'url' AND value = ?", [$nilai]);
+$r = $anon->post('lapor.php', bentuk_lapor(['ind_type' => ['url', 'url'], 'ind_value' => ['bb-uji-a5.example/x', $amanUrl]]));
+$t87 = tiket_di($r['isi'])[0] ?? '';
+$det87 = 'admin/laporan_detail.php?id=' . $idLaporan($t87);
+$r = $admin->post($det87, ['action' => 'status', 'status' => 'valid', 'note' => '']);
+$ingat = ada(teks($r['isi']), 'tetapi 1 indikatornya masih "Belum"');
+$vsSebelum = $vsDari('bb-uji-a5.example/x');
+$r = $admin->post($det87, ['action' => 'status', 'status' => 'valid', 'note' => '', 'ikut_indikator' => '1']);
+uji('TC-87', 'Status Valid dengan kotak centang menandai indikator yang masih Belum',
+    $t87 !== '' && $ingat && $vsSebelum === 'belum' && $vsDari('bb-uji-a5.example/x') === 'phishing' && $vsDari($amanUrl) === 'bukan_phishing'
+    && ada(teks($r['isi']), '1 indikator ditandai "Phishing"') && !ada(teks($r['isi']), 'indikatornya masih "Belum"')
+    && $judul($cek('url', 'bb-uji-a5.example/x')['isi']) === 'Terverifikasi phishing',
+    json_encode([$ingat, $vsSebelum, $vsDari('bb-uji-a5.example/x'), $vsDari($amanUrl)]));
+
+// TC-88: kotak centang dengan status Ditinjau tidak mengubah indikator; dengan Tidak valid menjadi Bukan phishing
+$r = $anon->post('lapor.php', bentuk_lapor(['ind_value' => ['bb-uji-a5b.example/y']]));
+$det88 = 'admin/laporan_detail.php?id=' . $idLaporan(tiket_di($r['isi'])[0] ?? '');
+$r = $admin->post($det88, ['action' => 'status', 'status' => 'ditinjau', 'note' => '', 'ikut_indikator' => '1']);
+$tetap = $vsDari('bb-uji-a5b.example/y') === 'belum' && ada(teks($r['isi']), 'Indikator tidak diubah');
+$r = $admin->post($det88, ['action' => 'status', 'status' => 'tidak_valid', 'note' => '', 'ikut_indikator' => '1']);
+uji('TC-88', 'Kotak centang hanya berlaku untuk status Valid atau Tidak valid',
+    $tetap && $vsDari('bb-uji-a5b.example/y') === 'bukan_phishing' && ada(teks($r['isi']), '1 indikator ditandai "Bukan phishing"'),
+    json_encode([$tetap, $vsDari('bb-uji-a5b.example/y')]));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
