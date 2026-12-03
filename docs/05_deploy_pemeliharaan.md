@@ -125,6 +125,7 @@ Laporan yang salah atau tidak terbukti tidak dihapus, tetapi diberi status **Tid
 
 **Akibat menghapus laporan:**
 - Penghubung ke indikator dan riwayat statusnya ikut terhapus (`ON DELETE CASCADE`). Indikatornya tetap ada.
+- Nama dan email pelapor ikut dihapus jika pelapor itu tidak punya laporan lain. Jika masih punya, data pelapornya tetap ada.
 - Kode tiketnya hilang. Halaman Lacak menjawab "Kode tiket tidak ditemukan", tanpa membedakan tiket yang dihapus dari tiket yang salah ketik.
 - Hasil fitur Cek tidak berubah, karena Cek membaca tabel `indicators`. Hanya jumlah laporan terkaitnya yang berkurang.
 

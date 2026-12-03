@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-109 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
+ * TC-101 sampai TC-110 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -29,6 +29,10 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli') {
     exit("Jalankan lewat baris perintah.\n");
 }
+
+// Samakan zona waktu dengan aplikasi (includes/init.php, bawaan Asia/Jakarta). php.ini CLI bisa memakai zona lain
+// (misalnya Europe/Berlin), sehingga "besok" di TC-05 masih "hari ini" bagi aplikasi antara pukul 00.00 dan 06.00 WIB.
+date_default_timezone_set('Asia/Jakarta');
 
 $ROOT = dirname(__DIR__);
 $BASE = rtrim($argv[1] ?? 'http://127.0.0.1/laphish/', '/') . '/';
@@ -567,6 +571,29 @@ uji('TC-37', 'Menghapus laporan',
     ada($r['isi'], 'berhasil dihapus') && $idLaporan($T02) === 0
     && (int) $satu('SELECT COUNT(*) FROM report_indicators WHERE report_id = ?', [$id02]) === 0
     && (int) $satu('SELECT COUNT(*) FROM status_histories WHERE report_id = ?', [$id02]) === 0 && $hitung('indicators') === $ni);
+
+// TC-110 data pelapor ikut dihapus bersama laporan terakhirnya, tetapi tetap ada selama masih punya laporan lain.
+// Dua laporan baru memakai email yang sama (satu baris pelapor). Hapus pertama: pelapor tetap dan laporan kedua tidak
+// berubah jadi anonim. Hapus kedua: baris pelapor hilang.
+$email110 = 'bb-uji-110@kampus.example';
+$T110 = [];
+foreach (['bb-uji-110a.example/x', 'bb-uji-110b.example/x'] as $nilai110) {
+    $r = $anon->post('lapor.php', bentuk_lapor(['name' => 'Uji 110', 'email' => $email110, 'ind_value' => [$nilai110]]));
+    $T110[] = tiket_di($r['isi'])[0] ?? '';
+}
+$id110 = array_map($idLaporan, $T110);
+$idPelapor110 = (int) $satu('SELECT reporter_id FROM reporters WHERE email = ?', [$email110]);
+$adaPelapor110 = fn(): int => (int) $satu('SELECT COUNT(*) FROM reporters WHERE reporter_id = ?', [$idPelapor110]);
+$siap110 = $idPelapor110 > 0 && $id110[0] > 0 && $id110[1] > 0
+    && (int) $satu('SELECT COUNT(*) FROM reports WHERE reporter_id = ?', [$idPelapor110]) === 2;
+$r1 = $siap110 ? $admin->post("admin/laporan_detail.php?id={$id110[0]}", ['action' => 'delete']) : ['isi' => ''];
+$tahap1 = $idLaporan($T110[0]) === 0 && $adaPelapor110() === 1
+    && (int) $satu('SELECT reporter_id FROM reports WHERE report_id = ?', [$id110[1]]) === $idPelapor110
+    && ada($r1['isi'], 'berhasil dihapus') && !ada($r1['isi'], 'dan data pelapornya');
+$r2 = $siap110 ? $admin->post("admin/laporan_detail.php?id={$id110[1]}", ['action' => 'delete']) : ['isi' => ''];
+$tahap2 = $idLaporan($T110[1]) === 0 && $adaPelapor110() === 0 && ada($r2['isi'], 'dan data pelapornya');
+uji('TC-110', 'Data pelapor ikut dihapus bersama laporan terakhirnya',
+    $siap110 && $tahap1 && $tahap2, json_encode(['siap' => $siap110, 'tahap1' => $tahap1, 'tahap2' => $tahap2]));
 
 // TC-46 .. TC-51 kategori dan kanal
 $r = $admin->post('admin/kategori_form.php', ['name' => 'BB Kategori', 'description' => 'uji']);

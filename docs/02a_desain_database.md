@@ -196,7 +196,7 @@ Mengubah status cukup dengan satu `INSERT` baris baru. Baris lama tidak pernah d
 | Relasi | Aturan | Alasan |
 |---|---|---|
 | categories/channels → reports | RESTRICT | Data induk yang masih dipakai tidak boleh hilang (FR-13). |
-| reporters → reports | SET NULL | Jika data pelapor dihapus (misalnya atas permintaan privasi), laporannya tetap ada sebagai laporan anonim. Di fase 1 tidak ada halaman untuk menghapus pelapor; penghapusan dilakukan lewat phpMyAdmin dan bisa dipakai untuk demo aturan ini. |
+| reporters → reports | SET NULL | Jika data pelapor dihapus (misalnya atas permintaan privasi), laporannya tetap ada sebagai laporan anonim. Di fase 1 tidak ada halaman untuk menghapus pelapor; penghapusan dilakukan lewat phpMyAdmin dan bisa dipakai untuk demo aturan ini. Pelapor yang tidak punya laporan lagi dihapus saat admin menghapus laporan terakhirnya (aturan 9 di bagian 7). |
 | reports → report_indicators, status_histories | CASCADE | Penghubung dan riwayat tidak bermakna tanpa laporannya. |
 | indicators → report_indicators | RESTRICT | Indikator yang masih menjadi bukti laporan tidak boleh dihapus, agar setiap laporan tetap punya minimal satu indikator. Jika ternyata aman, cukup ditandai `bukan_phishing`. Indikator yang tidak terkait laporan boleh dihapus (FR-13). |
 | admins → status_histories, indicators | SET NULL | Riwayat tetap tersimpan walaupun akun admin dihapus. |
@@ -270,6 +270,7 @@ Dipakai oleh daftar laporan admin (filter status, FR-08), dashboard rekap per st
 | 6 | **Edit laporan dibatasi** pada `category_id` dan `channel_id`. `incident_date` dan `chronology` tidak bisa diubah admin, dan nilai kiriman untuk keduanya diabaikan di server. Indikator tidak diubah dari halaman ini, melainkan dikelola di halaman indikator. | Tanggal dan kronologi adalah keterangan pelapor. Admin hanya mengoreksi klasifikasi (kategori dan kanal), sehingga isi laporan tidak bisa dimanipulasi. Jika sebuah laporan tidak layak, admin menghapusnya atau mengubah statusnya. |
 | 7 | **Hapus data hanya lewat form POST dengan konfirmasi.** | Mencegah data terhapus karena satu klik link yang tidak disengaja. |
 | 8 | **Edit indikator dibatasi** pada `verification_status` dan `note`. `type` dan `value` tidak bisa diubah; jika salah, admin menambah indikator baru. Saat admin menambah indikator yang `(type, value)`-nya sudah ada, sistem menampilkan pesan "sudah tercatat" beserta tautan ke data yang ada. | Mengubah nilai bisa bentrok dengan UNIQUE `(type, value)` dan mengubah bukti laporan yang sudah masuk. |
+| 9 | **Pelapor ikut dihapus bersama laporan terakhirnya.** Hapus laporan dijalankan dalam satu transaksi: laporan dihapus, lalu baris `reporters`-nya dihapus hanya jika tidak ada laporan lain yang memakainya (`NOT EXISTS`). Laporan anonim melewati langkah ini. | Nama dan email pelapor tidak disimpan lebih lama dari yang diperlukan (NFR-09). Pemeriksaan laporan lain wajib karena satu email bisa punya beberapa laporan (aturan 3); tanpa itu, laporan lain diam-diam menjadi anonim lewat `SET NULL`. |
 
 ### Alasan edit laporan hanya untuk kategori dan kanal
 

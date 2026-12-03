@@ -384,7 +384,7 @@
     <tbody>
       <tr><td><code>reports.category_id</code></td><td><code>categories.category_id</code></td><td>1 kategori : 0..n laporan</td><td>RESTRICT</td><td>Kategori yang masih dipakai tidak boleh hilang (FR-13).</td></tr>
       <tr><td><code>reports.channel_id</code></td><td><code>channels.channel_id</code></td><td>1 kanal : 0..n laporan</td><td>RESTRICT</td><td>Kanal yang masih dipakai tidak boleh hilang (FR-13).</td></tr>
-      <tr><td><code>reports.reporter_id</code> (boleh NULL)</td><td><code>reporters.reporter_id</code></td><td>0..1 pelapor : 0..n laporan</td><td>SET NULL</td><td>Jika data pelapor dihapus (misalnya atas permintaan privasi), laporannya tetap ada sebagai laporan anonim.</td></tr>
+      <tr><td><code>reports.reporter_id</code> (boleh NULL)</td><td><code>reporters.reporter_id</code></td><td>0..1 pelapor : 0..n laporan</td><td>SET NULL</td><td>Jika data pelapor dihapus (misalnya atas permintaan privasi), laporannya tetap ada sebagai laporan anonim. Sebaliknya, pelapor yang tidak punya laporan lagi dihapus saat admin menghapus laporan terakhirnya.</td></tr>
       <tr><td><code>report_indicators.report_id</code></td><td><code>reports.report_id</code></td><td>1 laporan : 1..5 indikator</td><td>CASCADE</td><td>Penghubung tidak bermakna tanpa laporannya.</td></tr>
       <tr><td><code>report_indicators.indicator_id</code></td><td><code>indicators.indicator_id</code></td><td>1 indikator : 0..n laporan</td><td>RESTRICT</td><td>Indikator yang masih menjadi bukti laporan tidak boleh dihapus. Jika ternyata aman, cukup ditandai Bukan phishing.</td></tr>
       <tr><td><code>status_histories.report_id</code></td><td><code>reports.report_id</code></td><td>1 laporan : 1..n riwayat</td><td>CASCADE</td><td>Riwayat tidak bermakna tanpa laporannya.</td></tr>
@@ -553,6 +553,7 @@ WHERE h.history_id = (
       <tr><td>6</td><td><strong>Edit laporan dibatasi</strong> pada kategori dan kanal. Tanggal kejadian dan kronologi tidak bisa diubah admin, dan nilai kiriman untuk keduanya diabaikan di server.</td><td>Tanggal dan kronologi adalah keterangan pelapor. Admin hanya mengoreksi klasifikasi, sehingga isi laporan tidak bisa dimanipulasi. Laporan yang tidak layak dihapus atau diberi status Tidak valid.</td></tr>
       <tr><td>7</td><td><strong>Hapus data hanya lewat form POST dengan konfirmasi.</strong></td><td>Mencegah data terhapus karena satu klik link yang tidak disengaja.</td></tr>
       <tr><td>8</td><td><strong>Edit indikator dibatasi</strong> pada status verifikasi dan catatan. Jenis dan nilai tidak bisa diubah.</td><td>Mengubah nilai bisa bentrok dengan UNIQUE <code>(type, value)</code> dan mengubah bukti laporan yang sudah masuk.</td></tr>
+      <tr><td>9</td><td><strong>Pelapor ikut dihapus bersama laporan terakhirnya.</strong> Dalam satu transaksi, baris pelapor dihapus hanya jika tidak dipakai laporan lain.</td><td>Data pribadi tidak disimpan lebih lama dari yang diperlukan. Satu email bisa punya beberapa laporan, jadi laporan lain tidak boleh ikut menjadi anonim.</td></tr>
     </tbody>
   </table>
 
@@ -863,8 +864,8 @@ try {
       <tr><td>Perbaikan sebelum pengumpulan, TC-89 sampai TC-95 (bagian 5.5)</td><td>7</td><td>0</td><td>7</td><td>7</td></tr>
       <tr><td>Tinjauan QA kedua, TC-96 sampai TC-100 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
       <tr><td>Simulasi penguji, TC-101 sampai TC-103 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
-      <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-109 (bagian 5.5)</td><td>6</td><td>0</td><td>6</td><td>6</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>109</strong></td><td><strong>1</strong></td><td><strong>108</strong></td><td><strong>108</strong></td></tr>
+      <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-110 (bagian 5.5)</td><td>7</td><td>0</td><td>7</td><td>7</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>110</strong></td><td><strong>1</strong></td><td><strong>109</strong></td><td><strong>109</strong></td></tr>
     </tbody>
   </table>
   <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, dan setelah tinjauan QA ketiga. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
@@ -893,6 +894,7 @@ try {
       <tr><td>Tinjauan QA ketiga 2026-12-03: halaman kode tiket meminta pengguna menyalin kode, tetapi tidak ada tombol salin. Di ponsel, memilih kode berjarak huruf lebar secara manual merepotkan</td><td>Tombol "Salin kode" di <code>terkirim.php</code> dan <code>assets/js/app.js</code>, dengan cara lama untuk HTTP biasa dan pilihan otomatis jika gagal. Tanpa JavaScript tombol tersembunyi</td><td>TC-107 lulus</td></tr>
       <tr><td>Tinjauan QA ketiga 2026-12-03: teks asli pelapor (<code>raw_value</code>) tidak pernah ditampilkan, sehingga admin tidak melihat bentuk tautan yang menipu, misalnya bagian sebelum <code>@</code></td><td>Baris "Ditulis pelapor" di detail laporan admin, hanya jika teks asli berbeda bermakna dari nilai tersimpan (<code>teks_asli_bermakna()</code>)</td><td>TC-108 lulus</td></tr>
       <tr><td>Tinjauan QA ketiga 2026-12-03: form Lapor hanya menampilkan daftar galat di atas form tanpa menandai kolomnya. Nomor indikator di pesan juga dihitung setelah baris kosong dibuang, sehingga baris 2 yang salah disebut "Indikator 1"</td><td>Kolom yang salah diberi garis merah dan pesan di bawahnya (<code>is-invalid</code>, <code>aria-invalid</code>, <code>aria-describedby</code>). Nomor indikator mengikuti baris di form, dan baris salinan dari "Tambah indikator" tidak ikut bertanda</td><td>TC-109 lulus</td></tr>
+      <tr><td>Tinjauan QA ketiga 2026-12-04: menghapus laporan tidak menghapus nama dan email pelapornya, walaupun orang itu tidak punya laporan lain, sehingga data pribadi menumpuk</td><td>Hapus laporan dijalankan dalam satu transaksi. Baris pelapor ikut dihapus hanya jika tidak dipakai laporan lain (satu email bisa punya beberapa laporan)</td><td>TC-110 lulus</td></tr>
     </tbody>
   </table>
   <h3>Batasan pengujian</h3>
@@ -1048,7 +1050,16 @@ try {
       <tr><td>TC-109</td><td>FR-02, NFR-07, NFR-08</td><td>Kolom yang salah di form Lapor ditandai dan nomor indikator mengikuti baris</td><td>Kanal kosong, baris indikator 1 kosong, baris 2 <code>bukan url sama sekali</code></td><td>Tepat dua kolom ditandai: kanal ("Pilih kanal.") dan baris 2 ("Indikator 2: ..."). Baris 1 tidak ditandai, laporan tidak tersimpan</td><td>Dua kolom ditandai sesuai harapan, keduanya dengan <code>aria-invalid</code> dan pesan yang ditunjuk <code>aria-describedby</code></td><td>Lulus</td></tr>
     </tbody>
   </table>
-  <p><strong>Hasil: skrip 94 dari 94 lulus. Total 109 kasus tercatat, 1 dicabut, 108 berlaku, 108 lulus.</strong> <code>lapor.php</code> versi lama dan penomoran cara lama masing-masing membuat TC-109 gagal. Di Chromium (1200 dan 375 px), baris salinan dari "Tambah indikator" tidak ikut bertanda. Di 375 px, contoh URL panjang di pesan sempat membuat input baris 1 turun ke bawah pilihan jenis, sehingga pesan di baris indikator diberi <code>overflow-wrap: anywhere</code>.</p>
+  <p><strong>Hasil: skrip 94 dari 94 lulus.</strong> <code>lapor.php</code> versi lama dan penomoran cara lama masing-masing membuat TC-109 gagal. Di Chromium (1200 dan 375 px), baris salinan dari "Tambah indikator" tidak ikut bertanda. Di 375 px, contoh URL panjang di pesan sempat membuat input baris 1 turun ke bawah pilihan jenis, sehingga pesan di baris indikator diberi <code>overflow-wrap: anywhere</code>.</p>
+  <h3>Tinjauan QA ketiga: data pelapor saat laporan dihapus</h3>
+  <p>Menghapus laporan hanya menghapus laporan, penghubung, dan riwayatnya. Nama dan email pelapor tetap tersimpan walaupun orang itu tidak punya laporan lain. Kini hapus laporan dijalankan dalam satu transaksi, dan baris pelapor ikut dihapus hanya jika tidak ada laporan lain yang memakainya (<code>NOT EXISTS</code>), karena satu email bisa punya beberapa laporan. Pesan sukses menyebut "dan data pelapornya" hanya jika baris itu benar-benar terhapus.</p>
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:8%">Kebutuhan</th><th style="width:14%">Skenario</th><th style="width:16%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:7%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>TC-110</td><td>FR-08, NFR-09</td><td>Data pelapor ikut dihapus bersama laporan terakhirnya</td><td>Dua laporan baru dengan email yang sama. Laporan pertama dihapus, lalu laporan kedua</td><td>Hapus pertama: pelapor tetap ada dan laporan kedua tidak menjadi anonim. Hapus kedua: baris pelapor hilang</td><td>Sesuai harapan pada kedua tahap. Pesan sukses menyebut data pelapor hanya pada hapus kedua</td><td>Lulus</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hasil: skrip 95 dari 95 lulus. Total 110 kasus tercatat, 1 dicabut, 109 berlaku, 109 lulus.</strong> Membuang langkah hapus pelapor membuat tahap kedua gagal. Menghapus pelapor tanpa memeriksa laporan lain membuat tahap pertama gagal: laporan kedua diam-diam menjadi anonim karena <code>ON DELETE SET NULL</code>. Saat uji ini juga ditemukan bahwa skrip uji memakai zona waktu PHP CLI (Europe/Berlin), sehingga TC-05 gagal jika dijalankan antara pukul 00.00 dan 06.00 WIB. Skrip kini memakai zona waktu aplikasi (Asia/Jakarta).</p>
   <h3>Catatan dan batasan</h3>
   <ul>
     <li><strong>Bergantung pada <code>intl</code>:</strong> TC-79 dan TC-80 butuh ekstensi <code>intl</code> di PHP yang dipakai Apache. Tanpa <code>intl</code>, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa <code>intl</code>).</li>
@@ -1162,7 +1173,7 @@ try {
 
   <h3>Kebijakan penghapusan data</h3>
   <p><strong>Kapan admin menghapus laporan.</strong> Hapus dipakai hanya jika datanya memang tidak layak disimpan: (1) spam atau laporan iseng, (2) laporan ganda dari kejadian yang sama, (3) data pribadi atau sensitif di kronologi, karena admin tidak bisa mengedit kronologi, (4) permintaan pelapor agar laporannya ditarik, dan (5) data percobaan yang tidak sengaja masuk. Laporan yang salah atau tidak terbukti diberi status Tidak valid agar tetap tercatat.</p>
-  <p><strong>Akibat menghapus laporan.</strong> Penghubung ke indikator dan riwayat statusnya ikut terhapus (<code>ON DELETE CASCADE</code>), sedangkan indikatornya tetap ada. Kode tiketnya hilang sehingga halaman Lacak menjawab "Kode tiket tidak ditemukan". Hasil fitur Cek tidak berubah karena Cek membaca tabel <code>indicators</code>.</p>
+  <p><strong>Akibat menghapus laporan.</strong> Penghubung ke indikator dan riwayat statusnya ikut terhapus (<code>ON DELETE CASCADE</code>), sedangkan indikatornya tetap ada. Nama dan email pelapor ikut dihapus jika pelapor itu tidak punya laporan lain. Kode tiketnya hilang sehingga halaman Lacak menjawab "Kode tiket tidak ditemukan". Hasil fitur Cek tidak berubah karena Cek membaca tabel <code>indicators</code>.</p>
   <p><strong>Kapan indikator bisa dihapus.</strong> Hanya jika tidak terkait laporan mana pun (kolom "Laporan" bernilai 0). Selama masih terkait, database menolak penghapusannya (<code>ON DELETE RESTRICT</code>) (FR-13). Tombol Hapus ada di bagian bawah halaman Edit indikator dan hanya muncul untuk indikator yang belum dipakai. Indikator berstatus Phishing sebaiknya tidak dihapus, karena nilainya tidak lagi diperingatkan di Cek. Indikator yang salah sebaiknya diubah menjadi "Bukan phishing" dengan catatan.</p>
 
   <h2>6.5 Rencana pengembangan</h2>
@@ -1197,7 +1208,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 109 kasus uji, 1 dicabut, dan 108 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, dan tinjauan QA ketiga sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (94 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 110 kasus uji, 1 dicabut, dan 109 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, dan tinjauan QA ketiga sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (95 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 

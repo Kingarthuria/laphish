@@ -29,7 +29,7 @@ Durasi sasaran sekitar 15 menit: bagian 1 (2 menit), bagian 2 (5 menit), bagian 
 | 1. Planning dan analisis kebutuhan | Ruang lingkup, 13 kebutuhan fungsional, 10 non-fungsional | Bab 2 |
 | 2. System dan database design | Mockup, ERD 8 tabel, relasi PK/FK, normalisasi sampai 3NF | Bab 3 |
 | 3. Implementation | Struktur folder, PHP native + PDO, koneksi di `includes/db.php`, kredensial di `config.php` | Bab 4 |
-| 4. Testing | Tabel Black-Box: 109 kasus tercatat, 1 dicabut, 108 berlaku, 108 lulus. Skrip otomatis 94 kasus HTTP, 94 lulus. Termasuk perbaikan hasil tinjauan QA (Bab 5.5) | Bab 5 |
+| 4. Testing | Tabel Black-Box: 110 kasus tercatat, 1 dicabut, 109 berlaku, 109 lulus. Skrip otomatis 95 kasus HTTP, 95 lulus. Termasuk perbaikan hasil tinjauan QA (Bab 5.5) | Bab 5 |
 | 5. Deployment dan maintenance | Rencana shared hosting berbayar. Hosting gratis diuji dan gagal karena hak CREATE VIEW ditolak | Bab 6 |
 
 ## Bagian 3: Live demo (8 menit)
@@ -92,7 +92,7 @@ Tempel kode tiket di halaman Lacak. Status "Baru" tampil. Buka "Lihat laporan sa
    SELECT COUNT(*) FROM report_indicators WHERE report_id = <id laporan tadi>;     -- 0
    SELECT * FROM indicators ORDER BY indicator_id DESC LIMIT 2;                    -- indikator tetap ada
    ```
-   Riwayat dan penghubung ikut terhapus, indikator tetap tersimpan sebagai data keamanan.
+   Riwayat dan penghubung ikut terhapus, indikator tetap tersimpan sebagai data keamanan. Jika laporan tadi mengisi email yang tidak dipakai laporan lain, baris pelapornya juga hilang (pesan sukses menyebut "dan data pelapornya").
 
 ### F. Dashboard (penutup demo)
 

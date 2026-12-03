@@ -3,7 +3,8 @@
  * A4: Detail laporan (FR-08 Read/Delete, FR-09, FR-10)
  * POST action=status : menambah baris riwayat status (tidak pernah mengubah riwayat lama).
  * POST action=verify : verifikasi cepat indikator milik laporan ini.
- * POST action=delete : menghapus laporan; penghubung dan riwayat ikut terhapus (CASCADE).
+ * POST action=delete : menghapus laporan; penghubung dan riwayat ikut terhapus (CASCADE). Data pelapor ikut
+ *                      dihapus jika pelapor itu tidak punya laporan lain.
  */
 require __DIR__ . '/../includes/init.php';
 require_admin();
@@ -97,8 +98,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 flash('sukses', 'Status verifikasi indikator diperbarui menjadi "' . VERIFICATION_STATUSES[$vs]['label'] . '".');
             }
         } elseif ($action === 'delete') {
+            // Nama dan email pelapor tidak disimpan lebih lama dari yang diperlukan: setelah laporannya dihapus,
+            // baris pelapor ikut dihapus jika tidak dipakai laporan lain (satu email bisa punya beberapa laporan).
+            $pdo->beginTransaction();
             $pdo->prepare('DELETE FROM reports WHERE report_id = ?')->execute([$id]);
-            flash('sukses', 'Laporan ' . $report['ticket_code'] . ' berhasil dihapus beserta riwayatnya. Indikatornya tetap tersimpan.');
+            $pelaporTerhapus = false;
+            if ($report['reporter_id'] !== null) {
+                $hapusPelapor = $pdo->prepare('DELETE FROM reporters WHERE reporter_id = ? AND NOT EXISTS (SELECT 1 FROM reports WHERE reporter_id = ?)');
+                $hapusPelapor->execute([$report['reporter_id'], $report['reporter_id']]);
+                $pelaporTerhapus = $hapusPelapor->rowCount() > 0;
+            }
+            $pdo->commit();
+            flash('sukses', 'Laporan ' . $report['ticket_code'] . ' berhasil dihapus beserta riwayatnya'
+                . ($pelaporTerhapus ? ' dan data pelapornya' : '') . '. Indikatornya tetap tersimpan.');
             redirect('admin/laporan.php');
         }
     } catch (PDOException $e) {
@@ -158,7 +170,7 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
     <h1 class="h4 fw-bold mb-0">Laporan <span class="font-monospace"><?= e($report['ticket_code']) ?></span> <span class="align-middle ms-1 lp-st-besar"><?= status_badge($report['status']) ?></span></h1>
     <div class="d-flex gap-2">
         <a class="btn btn-outline-primary" href="<?= url('admin/laporan_edit.php?id=' . $id) ?>">Ubah kategori dan kanal</a>
-        <form method="post" action="<?= url($self) ?>" data-confirm="Hapus laporan <?= e($report['ticket_code']) ?>? Riwayat status ikut terhapus. Indikator tetap tersimpan.">
+        <form method="post" action="<?= url($self) ?>" data-confirm="Hapus laporan <?= e($report['ticket_code']) ?>? Riwayat status ikut terhapus, begitu juga data pelapor jika tidak punya laporan lain. Indikator tetap tersimpan.">
             <input type="hidden" name="action" value="delete">
             <button class="btn btn-outline-danger" type="submit">Hapus</button>
         </form>
