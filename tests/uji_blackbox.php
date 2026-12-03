@@ -3,8 +3,10 @@
  * Uji Black-Box otomatis lewat HTTP untuk LaPhish.
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
- * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, dan TC-75 sampai TC-80.
+ * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, dan TC-82 sampai TC-84.
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
+ * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
+ * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
  * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74) tidak ada di sini.
  *
  * Cara pakai (aplikasi sudah berjalan di XAMPP, database berisi data awal):
@@ -72,6 +74,18 @@ final class Klien
         $hasil = ['kode' => (int) curl_getinfo($ch, CURLINFO_HTTP_CODE), 'url' => (string) curl_getinfo($ch, CURLINFO_EFFECTIVE_URL), 'isi' => $isi];
         curl_close($ch);
         return $hasil;
+    }
+
+    /** Nilai cookie dari berkas cookie milik klien ini (format Netscape: kolom ke-6 nama, ke-7 nilai). */
+    public function cookie(string $nama): ?string
+    {
+        foreach (file($this->jar, FILE_IGNORE_NEW_LINES) ?: [] as $baris) {
+            $kolom = explode("\t", preg_replace('/^#HttpOnly_/', '', $baris));
+            if (count($kolom) === 7 && $kolom[5] === $nama) {
+                return $kolom[6];
+            }
+        }
+        return null;
     }
 
     public function get(string $path): array
@@ -426,7 +440,8 @@ foreach (['+62 0858-0000-9999', '0858-0000-9999', '+62 858 0000 9999', '0858-000
     $judulTerakhir[] = $judul($cek('phone', $v)['isi']);
 }
 $tolak = true;
-foreach (['812-3456-7890', '+1 202 555 0143', '12345', 'abc'] as $v) {
+// Sejak 2026-12-03 nomor luar negeri dengan tanda + diterima (TC-82), jadi yang diuji ditolak adalah nomor tanpa kode negara
+foreach (['812-3456-7890', '1 202 555 0143', '12345', 'abc'] as $v) {
     $h = $cek('phone', $v)['isi'];
     $tolak = $tolak && (ada($h, 'Nomor telepon tidak valid') || ada($h, 'wajib diisi')) && $judul($h) === '';
 }
@@ -457,6 +472,38 @@ uji('TC-80', 'Lapor URL defanged, dengan @, dan berhuruf mirip',
     ada($r['isi'], 'Laporan berhasil dikirim') && count($nilai) === 2 && $nilai[0] === 'bb-uji-a1.example/masuk' && str_starts_with($nilai[1], 'xn--bb-uji-kmpus-')
     && in_array($asliA1, array_column($simpan, 'raw_value'), true),
     json_encode($simpan));
+
+/* ================================================================== nomor luar negeri dan halaman tiket (TC-82 .. TC-84) */
+$judulLn = [];
+foreach (['+1 (202) 555-0143', '001 202 555 0143'] as $v) {
+    $judulLn[] = $judul($cek('phone', $v)['isi']);
+}
+$k3 = new Klien($BASE);
+$r = $k3->post('lapor.php', bentuk_lapor(['ind_type' => ['phone'], 'ind_value' => ['+44 7700 900123']]));
+$tLn = tiket_di($r['isi'])[0] ?? '';
+$nLn = $tLn ? (string) $satu('SELECT i.value FROM report_indicators ri JOIN indicators i ON i.indicator_id = ri.indicator_id WHERE ri.report_id = ?', [$idLaporan($tLn)]) : '';
+uji('TC-82', 'Nomor luar negeri dengan tanda + di Cek dan Lapor',
+    $judulLn === ['Belum ada data', 'Belum ada data'] && ada($r['isi'], 'Laporan berhasil dikirim') && $nLn === '+447700900123',
+    json_encode([$judulLn, $nLn]));
+
+// TC-83: dimuat ulang dalam 10 menit, kode tiket masih tampil
+$r = $k3->get('terkirim.php');
+uji('TC-83', 'Halaman tiket dimuat ulang sebelum 10 menit', $tLn !== '' && ada($r['isi'], 'Laporan berhasil dikirim') && ada($r['isi'], $tLn));
+
+// TC-84: waktu kirim di file session dimundurkan 11 menit, lalu halaman dibuka lagi
+$sid = $k3->cookie('laphish');
+$berkas = $sid ? rtrim((string) ini_get('session.save_path'), '/\\') . DIRECTORY_SEPARATOR . 'sess_' . $sid : '';
+if ($berkas !== '' && is_file($berkas)) {
+    $isiSesi = (string) file_get_contents($berkas);
+    file_put_contents($berkas, preg_replace('/(s:2:"at";i:)\d+/', '${1}' . (time() - 660), $isiSesi, 1));
+    $r = $k3->get('terkirim.php');
+    $r2 = $k3->get('terkirim.php');
+    uji('TC-84', 'Halaman tiket dibuka setelah lewat 10 menit',
+        str_contains($r['url'], 'lapor.php') && !ada($r['isi'], $tLn) && ada($r['isi'], 'hanya bisa dibuka 10 menit')
+        && str_contains($r2['url'], 'lapor.php') && !ada($r2['isi'], 'hanya bisa dibuka 10 menit'));
+} else {
+    echo "[LEWAT] TC-84 (berkas session tidak ditemukan: $berkas)\n";
+}
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
