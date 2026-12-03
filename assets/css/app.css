@@ -252,9 +252,13 @@ a:hover > .stat { background: #F7F3FC; }
 /* Tabel indikator di detail laporan admin. Jika kartunya sempit (ponsel, tablet, dan laptop 1024 px yang
    memakai dua kolom), tiap baris menjadi susunan dua tingkat: jenis dan nilai di atas, form verifikasi di bawah.
    Tanpa ini kolom nilai menyempit sampai 3 huruf per baris. Patokannya lebar kartu (container query), bukan lebar layar,
-   karena lebar kartu bergantung pada sidebar dan tata letak dua kolom. */
+   karena lebar kartu bergantung pada sidebar dan tata letak dua kolom.
+   Batasnya 640 px (sebelumnya 520 px): kolom verifikasi butuh sekitar 250 px, jadi di kartu 520 sampai 640 px
+   (laptop 1280 sampai 1366 px) alamat terlipat dua baris. Di susunan dua tingkat nilai mendapat seluruh lebar kartu. */
 .lp-ind-kartu { container-type: inline-size; }
-@container (max-width: 520px) {
+/* Alamat yang tetap harus dilipat dipotong di tanda - atau /, bukan di tengah kata (break-all bawaan .lp-defang). */
+.lp-ind-tabel .lp-defang { word-break: normal; overflow-wrap: anywhere; }
+@container (max-width: 640px) {
   .lp-ind-tabel thead { display: none; }
   .lp-ind-tabel tr { display: grid; grid-template-columns: auto 1fr; gap: .4rem .75rem; padding: .7rem 1rem; border-top: 1px solid var(--lp-border); }
   .lp-ind-tabel td { display: block; padding: 0 !important; border: 0; }
