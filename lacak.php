@@ -5,6 +5,8 @@
  * (kronologi dan indikator) di dalam blok yang tertutup secara bawaan.
  * Identitas pelapor sengaja tidak ditampilkan. Nilai indikator ditampilkan dalam bentuk defanged.
  * Memakai POST agar kode tiket tidak tersimpan di alamat URL atau riwayat browser.
+ * Kolom kode tiket menerima sampai 20 karakter (bukan 11), supaya kode yang ditempel dengan spasi di tepi
+ * tidak terpotong oleh browser. Spasinya dibuang di server sebelum format diperiksa.
  */
 require __DIR__ . '/includes/init.php';
 
@@ -62,7 +64,7 @@ require __DIR__ . '/includes/layout_publik_atas.php';
             <div class="row g-2 align-items-start">
                 <div class="col-md">
                     <label class="form-label" for="ticket">Kode tiket <span class="req">*</span></label>
-                    <input class="form-control font-monospace<?= $error ? ' is-invalid' : '' ?>" id="ticket" name="ticket" maxlength="11" value="<?= e($ticket) ?>" placeholder="LP-XXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ticketHint" required>
+                    <input class="form-control font-monospace<?= $error ? ' is-invalid' : '' ?>" id="ticket" name="ticket" maxlength="20" value="<?= e($ticket) ?>" placeholder="LP-XXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ticketHint" required>
                     <?php if ($error): ?><div class="invalid-feedback"><?= e($error) ?></div><?php endif; ?>
                     <div class="form-text" id="ticketHint">Bentuknya LP- diikuti 8 huruf atau angka.</div>
                 </div>

@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-103.
+ * TC-101 sampai TC-104.
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -400,6 +400,17 @@ $r = $anon->post('lacak.php', ['ticket' => 'LP-ZZZZZZZZ']);
 uji('TC-18', 'Kode tiket tidak terdaftar', ada($r['isi'], 'Kode tiket tidak ditemukan'));
 $r = $anon->post('lacak.php', ['ticket' => $T03]);
 uji('TC-19', 'Melacak laporan yang mencantumkan email pelapor', ada($r['isi'], $T03) && !ada(strtolower($r['isi']), 'putri@kampus.example'));
+
+// TC-104 kode tiket ditempel dengan spasi di tepi (umum saat disalin dari chat atau catatan).
+// Peramban memotong isian sepanjang maxlength kolom, jadi skrip meniru itu: batasnya dibaca dari halaman Lacak,
+// kode bertepi spasi dipotong sepanjang batas tersebut, lalu dikirim. Dengan maxlength="11" kodenya terpotong dan ditolak.
+$r = $anon->get('lacak.php');
+$maks = preg_match('/id="ticket"[^>]*maxlength="(\d+)"/', $r['isi'], $m) ? (int) $m[1] : 0;
+$tempel = mb_substr('  ' . $T02 . ' ', 0, $maks);
+$r = $anon->post('lacak.php', ['ticket' => $tempel]);
+uji('TC-104', 'Kode tiket ditempel dengan spasi di tepi tidak terpotong dan tetap ditemukan',
+    ada($r['isi'], 'Laporan diterima') && ada($r['isi'], $T02) && !ada($r['isi'], 'Format kode tiket tidak sesuai'),
+    "maxlength=$maks, isian terkirim " . json_encode($tempel));
 
 // TC-20 .. TC-27 Cek
 $cek = fn(string $jenis, string $nilai) => $anon->post('cek.php', ['type' => $jenis, 'value' => $nilai]);
