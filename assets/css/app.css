@@ -262,6 +262,10 @@ a:hover > .stat { background: #F7F3FC; }
 .lp-grafik .nilai-valid { color: var(--lp-red-text); transform: translate(-50%, 8px); }
 .lp-grafik .label-x { top: calc(100% + 1.9rem); transform: translateX(-50%); color: var(--lp-muted); }
 .lp-grafik .label-y { right: calc(100% + .6rem); transform: translateY(-50%); color: var(--lp-muted); }
+/* Di layar HP 12 bulan hanya sekitar 22 px per bulan: angka hanya untuk bulan terakhir, label setiap dua bulan. */
+@media (max-width: 575.98px) {
+    .lp-grafik .nilai:not(.akhir), .lp-grafik .label-x.jarang { display: none; }
+}
 .lp-legenda { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-bottom: .25rem; }
 .lp-legenda span { display: inline-flex; align-items: center; gap: .45rem; }
 .lp-legenda span::before { content: ""; width: 1.4rem; border-top: 2.5px solid var(--lp-dark); }

@@ -166,9 +166,9 @@ $r = $admin->post('admin/login.php', ['username' => $ADMIN[0], 'password' => $AD
 $masuk = str_contains($r['url'], 'admin/index.php') && ada($r['isi'], 'Selamat datang');
 
 echo "== Uji Black-Box LaPhish ($BASE)\n";
-$awal = $hitung('reports') === 42 && $hitung('indicators') === 31 && $hitung('reporters') === 16;
+$awal = $hitung('reports') === 116 && $hitung('indicators') === 77 && $hitung('reporters') === 38;
 if (!$awal) {
-    echo "Catatan: database bukan data awal (42 laporan, 31 indikator, 16 pelapor). Kasus yang bergantung pada data awal akan dilewati.\n";
+    echo "Catatan: database bukan data awal (116 laporan, 77 indikator, 38 pelapor). Kasus yang bergantung pada data awal akan dilewati.\n";
 }
 uji('TC-30', 'Login dengan akun demo', $masuk, 'url=' . $r['url']);
 if (!$masuk) {
@@ -177,39 +177,52 @@ if (!$masuk) {
 
 /* ================================================================== data awal (hanya baca) */
 if ($awal) {
+    // Jumlah baris per halaman yang diharapkan untuk N data dan 10 baris per halaman, misalnya 116 -> [10 x 11, 6].
+    $perHalaman = fn(int $n): array => $n === 0 ? [] : array_merge(array_fill(0, intdiv($n - 1, 10), 10), [$n - 10 * intdiv($n - 1, 10)]);
+
     // TC-59 daftar laporan dibagi halaman
+    $nLap = $hitung('reports');
+    $hLap = (int) ceil($nLap / 10);
     $jumlah = [];
     $semua = [];
-    for ($h = 1; $h <= 5; $h++) {
+    for ($h = 1; $h <= $hLap; $h++) {
         $t = tiket_di($admin->get("admin/laporan.php?halaman=$h")['isi']);
         $jumlah[] = count($t);
         $semua = array_merge($semua, $t);
     }
     $h1 = $admin->get('admin/laporan.php?halaman=1')['isi'];
-    uji('TC-59', 'Daftar laporan dibagi halaman', $jumlah === [10, 10, 10, 10, 2] && count(array_unique($semua)) === 42 && ada(teks($h1), 'Laporan 1 sampai 10 dari 42') && ada(teks($h1), 'Halaman 1 dari 5'), json_encode($jumlah));
+    uji('TC-59', 'Daftar laporan dibagi halaman', $jumlah === $perHalaman($nLap) && count(array_unique($semua)) === $nLap
+        && ada(teks($h1), "Laporan 1 sampai 10 dari $nLap") && ada(teks($h1), "Halaman 1 dari $hLap"), json_encode($jumlah));
 
     // TC-60 daftar indikator dibagi halaman
+    $nInd = $hitung('indicators');
     $jumlah = [];
-    for ($h = 1; $h <= 4; $h++) {
+    for ($h = 1; $h <= (int) ceil($nInd / 10); $h++) {
         // Dihitung dari tautan Edit (ada di setiap baris). Form Hapus hanya ada di indikator yang tidak dipakai laporan.
         $jumlah[] = substr_count($admin->get("admin/indikator.php?halaman=$h")['isi'], 'indikator_form.php?id=');
     }
-    uji('TC-60', 'Daftar indikator dibagi halaman', $jumlah === [10, 10, 10, 1], json_encode($jumlah));
+    uji('TC-60', 'Daftar indikator dibagi halaman', $jumlah === $perHalaman($nInd), json_encode($jumlah));
 
     // TC-61 nomor halaman di luar rentang
-    $ok = ada(teks($admin->get('admin/laporan.php?halaman=99')['isi']), 'Halaman 5 dari 5');
+    $ok = ada(teks($admin->get('admin/laporan.php?halaman=99')['isi']), "Halaman $hLap dari $hLap");
     foreach (['0', '-3', 'abc'] as $x) {
-        $ok = $ok && ada(teks($admin->get('admin/laporan.php?halaman=' . $x)['isi']), 'Halaman 1 dari 5');
+        $ok = $ok && ada(teks($admin->get('admin/laporan.php?halaman=' . $x)['isi']), "Halaman 1 dari $hLap");
     }
     uji('TC-61', 'Nomor halaman di luar rentang atau tidak valid', $ok);
 
-    // TC-62 filter terbawa
+    // TC-62 filter terbawa: jumlah halaman dan baris mengikuti hasil filter, bukan seluruh laporan
+    $nStatus = array_column($pdo->query('SELECT status, COUNT(*) n FROM v_report_status GROUP BY status')->fetchAll(), 'n', 'status');
+    $nv = (int) ($nStatus['valid'] ?? 0);
+    $ntv = (int) ($nStatus['tidak_valid'] ?? 0);
     $v = $admin->get('admin/laporan.php?status=valid')['isi'];
     $tv = $admin->get('admin/laporan.php?status=tidak_valid')['isi'];
     $kosong = $admin->get('admin/laporan.php?q=zzzzzzzz')['isi'];
     uji('TC-62', 'Filter terbawa dan jumlah halaman mengikuti hasil',
-        ada(teks($v), 'Halaman 1 dari 4') && ada($v, 'status=valid&amp;halaman=2') && count(tiket_di($tv)) === 4 && !ada($tv, 'Berikutnya')
-        && count(tiket_di($kosong)) === 0);
+        ada(teks($v), 'Halaman 1 dari ' . (int) ceil($nv / 10)) && ada($v, 'status=valid&amp;halaman=2')
+        && count(tiket_di($tv)) === min(10, $ntv) && ada($tv, 'Berikutnya') === ($ntv > 10)
+        && ada($tv, 'status=tidak_valid&amp;halaman=2') === ($ntv > 10)
+        && count(tiket_di($kosong)) === 0,
+        "valid $nv, tidak valid $ntv");
 
     // TC-32 angka dashboard sesuai database (dibaca sebelum data uji ditambahkan)
     $d = teks($admin->get('admin/index.php')['isi']);
@@ -221,7 +234,7 @@ if ($awal) {
     }
     uji('TC-32', 'Angka di dashboard sesuai database', $cocok, $d);
 
-    // TC-101 grafik per bulan sesuai database: enam bulan penuh terakhir (termasuk bulan tanpa laporan), bulan berjalan
+    // TC-101 grafik per bulan sesuai database: dua belas bulan penuh terakhir (termasuk bulan tanpa laporan), bulan berjalan
     // tidak digambar. Dihitung ulang dengan rentang tanggal, bukan DATE_FORMAT seperti di aplikasi, agar caranya berbeda.
     // Kalimat ringkasan di bawah grafik juga diperiksa: jumlah bulan terakhir, perbandingan dengan bulan sebelumnya,
     // tanda "tertinggi", jumlah Valid, dan jumlah yang masih diproses (Baru atau Ditinjau).
@@ -234,7 +247,7 @@ if ($awal) {
                         FROM reports r JOIN v_report_status v ON v.report_id = r.report_id
                         WHERE r.created_at >= ? AND r.created_at < ?");
     $cocok = true; $nol = 0; $ringkas = []; $bulanUji = [];
-    for ($i = 6; $i >= 0; $i--) {
+    for ($i = 12; $i >= 0; $i--) {
         $awal = (new DateTime('first day of this month', $zona))->setTime(0, 0)->modify("-$i months");
         $akhir = (clone $awal)->modify('+1 month');
         $q->execute([$awal->format('Y-m-d H:i:s'), $akhir->format('Y-m-d H:i:s')]);
@@ -256,7 +269,7 @@ if ($awal) {
         $banding = $terakhir['masuk'] <=> $sebelum['masuk'];
         $harap = "{$terakhir['nama']} {$terakhir['tahun']}: {$terakhir['masuk']} laporan masuk, "
             . [-1 => "turun dari {$sebelum['masuk']} di {$sebelum['nama']}", 0 => "sama dengan {$sebelum['nama']}", 1 => "naik dari {$sebelum['masuk']} di {$sebelum['nama']}"][$banding]
-            . ($terakhir['masuk'] > max(array_column(array_slice($bulanUji, 0, -1), 'masuk')) ? ', tertinggi dalam 6 bulan terakhir' : '')
+            . ($terakhir['masuk'] > max(array_column(array_slice($bulanUji, 0, -1), 'masuk')) ? ', tertinggi dalam 12 bulan terakhir' : '')
             . ". {$terakhir['valid']} terbukti phishing"
             . ($terakhir['proses'] > 0 ? ", {$terakhir['proses']} masih diproses" : '') . '.';
     }

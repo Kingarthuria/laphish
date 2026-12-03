@@ -28,10 +28,11 @@ $byChannel = $pdo->query(
      GROUP BY ch.channel_id, ch.name ORDER BY n DESC, ch.name'
 )->fetchAll();
 
-// Enam bulan penuh terakhir berdasarkan tanggal laporan masuk (termasuk bulan tanpa laporan).
+// Dua belas bulan penuh terakhir berdasarkan tanggal laporan masuk (termasuk bulan tanpa laporan).
 // Bulan berjalan tidak digambar: di awal bulan angkanya masih kecil dan garis akan terlihat anjlok.
 // "Valid" dihitung dari status terakhir laporan (view v_report_status), menurut bulan laporan itu masuk.
-$monthStart = (new DateTime('first day of this month'))->modify('-6 months')->setTime(0, 0);
+const BULAN_GRAFIK = 12;
+$monthStart = (new DateTime('first day of this month'))->modify('-' . BULAN_GRAFIK . ' months')->setTime(0, 0);
 $stmt = $pdo->prepare(
     "SELECT DATE_FORMAT(r.created_at, '%Y-%m') AS ym, COUNT(*) AS masuk, SUM(v.status = 'valid') AS valid,
             SUM(v.status IN ('baru', 'ditinjau')) AS proses
@@ -46,7 +47,7 @@ foreach ($stmt as $row) {
 $monthNames = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 $monthFull = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 $byMonth = [];
-for ($i = 6; $i >= 1; $i--) {
+for ($i = BULAN_GRAFIK; $i >= 1; $i--) {
     $m = (new DateTime('first day of this month'))->modify("-$i months");
     $row = $monthRows[$m->format('Y-m')] ?? null;
     $byMonth[] = [
@@ -74,7 +75,8 @@ $cards = [
  * Kisi dan garis digambar SVG berkoordinat 0 sampai 100 yang melar mengikuti lebar kartu. Titik, angka, dan label
  * berupa teks HTML yang diletakkan dengan persen, jadi ukuran hurufnya tetap di semua lebar layar.
  * Angka masuk di atas titiknya, angka Valid di bawah titiknya (Valid tidak pernah lebih besar dari masuk, jadi
- * keduanya tidak bertumpuk). Seluruh data juga ditulis sebagai kalimat untuk pembaca layar.
+ * keduanya tidak bertumpuk). Di layar HP hanya angka bulan terakhir dan label setiap dua bulan yang ditampilkan
+ * (kelas "akhir" dan "jarang"), karena 12 bulan tidak muat. Seluruh data juga ditulis sebagai kalimat untuk pembaca layar.
  */
 function grafik_bulanan(array $bulan): string
 {
@@ -97,13 +99,15 @@ function grafik_bulanan(array $bulan): string
         }
         $garis .= '<polyline class="garis-' . $seri . '" points="' . implode(' ', $titik) . '"/>';
     }
+    $terakhir = count($bulan) - 1;
     foreach ($bulan as $i => $b) {
         foreach (['masuk', 'valid'] as $seri) {
             $posisi = 'left: ' . $x($i) . '%; top: ' . $y($b[$seri]) . '%';
             $teks .= '<span class="titik titik-' . $seri . '" style="' . $posisi . '"></span>'
-                . '<span class="nilai nilai-' . $seri . '" style="' . $posisi . '">' . $b[$seri] . '</span>';
+                . '<span class="nilai nilai-' . $seri . ($i === $terakhir ? ' akhir' : '') . '" style="' . $posisi . '">' . $b[$seri] . '</span>';
         }
-        $teks .= '<span class="label-x" style="left: ' . $x($i) . '%">' . e($b['bulan']) . '</span>';
+        // Label setiap dua bulan dihitung mundur dari bulan terakhir, jadi bulan terakhir selalu berlabel.
+        $teks .= '<span class="label-x' . (($terakhir - $i) % 2 ? ' jarang' : '') . '" style="left: ' . $x($i) . '%">' . e($b['bulan']) . '</span>';
     }
 
     $data = implode(' ', array_map(fn($b) => $b['label'] . ': ' . $b['masuk'] . ' laporan masuk, ' . $b['valid'] . ' terbukti phishing.', $bulan));
@@ -159,9 +163,10 @@ function daftar_batang(array $baris): string
     return $html . '</ul>';
 }
 
-// Tahun cukup ditulis sekali jika keenam bulan ada di tahun yang sama ("Jun sampai Nov 2026").
-$periode = (substr($byMonth[0]['label'], -4) === substr($byMonth[5]['label'], -4) ? $byMonth[0]['bulan'] : $byMonth[0]['label'])
-    . ' sampai ' . $byMonth[5]['label'];
+// Tahun cukup ditulis sekali jika bulan pertama dan terakhir ada di tahun yang sama ("Jun sampai Nov 2026").
+$akhirGrafik = $byMonth[count($byMonth) - 1];
+$periode = ($byMonth[0]['tahun'] === $akhirGrafik['tahun'] ? $byMonth[0]['bulan'] : $byMonth[0]['label'])
+    . ' sampai ' . $akhirGrafik['label'];
 
 $pageTitle = 'Dashboard';
 $activeMenu = 'dashboard';
