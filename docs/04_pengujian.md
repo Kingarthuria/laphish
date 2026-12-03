@@ -3,7 +3,7 @@
 Proyek: **LaPhish: Lapor dan Cek Phishing di Kampus**
 Dasar: kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 di `01_analisis_kebutuhan.md`.
 
-Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP (bagian 11). Ditambah TC-96 dan TC-97. **Total 97 kasus tercatat, 1 dicabut (TC-36), 96 berlaku, 96 lulus.** Skrip otomatis `tests/uji_blackbox.php` (85 kasus HTTP) dijalankan 2026-12-03 pada data awal: **85 dari 85 lulus**.
+Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP, serta tabel detail laporan admin yang rusak di layar sempit (bagian 11). Ditambah TC-96 sampai TC-99. **Total 99 kasus tercatat, 1 dicabut (TC-36), 98 berlaku, 98 lulus.** Skrip otomatis `tests/uji_blackbox.php` (85 kasus HTTP) dijalankan 2026-12-03 pada data awal: **85 dari 85 lulus**.
 
 ## 1. Metode
 
@@ -103,8 +103,8 @@ Status: **Lulus** jika hasil aktual sama dengan hasil yang diharapkan.
 | Kasus tambahan, TC-59 sampai TC-74 (bagian 8) | 16 | 0 | 16 | 16 |
 | Perbaikan hasil tinjauan QA, TC-75 sampai TC-88 (bagian 9) | 14 | 0 | 14 | 14 |
 | Perbaikan sebelum pengumpulan, TC-89 sampai TC-95 (bagian 10) | 7 | 0 | 7 | 7 |
-| Tinjauan QA kedua, TC-96 sampai TC-97 (bagian 11) | 2 | 0 | 2 | 2 |
-| **Total** | **97** | **1** | **96** | **96** |
+| Tinjauan QA kedua, TC-96 sampai TC-99 (bagian 11) | 4 | 0 | 4 | 4 |
+| **Total** | **99** | **1** | **98** | **98** |
 
 Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8 dan 9. Sebelum 2026-12-03 baris bagian 8 di tabel ini tertulis 15 kasus (TC-59 sampai TC-73) dan belum menghitung TC-74, sehingga totalnya tidak sama dengan keterangan di awal dokumen. Angkanya sudah dibetulkan.
 
@@ -132,6 +132,7 @@ Semua FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 punya minimal satu kasus uji.
 | Sebelum pengumpulan 2026-12-03: Keluar berupa tautan GET, sehingga situs lain bisa memaksa admin keluar (misalnya lewat gambar) | Keluar menjadi form POST. `admin/logout.php` menolak GET. Cookie session `SameSite=Lax` tidak ikut pada POST dari situs lain | TC-31 (diubah) dan TC-92 lulus |
 | Sebelum pengumpulan 2026-12-03: Cek hanya mencocokkan alamat persis, sehingga jalur lain di domain yang sudah terverifikasi phishing tampil "Belum ada data" | Peringatan per domain (`domain_tercatat_phishing()`) pada hasil "Belum ada data" dan "masih ditinjau", kecuali layanan bersama (`LAYANAN_BERSAMA`) | TC-93 sampai TC-95 lulus |
 | Tinjauan QA kedua 2026-12-03: form yang diubah lewat DevTools bisa mengirim array (misalnya `ticket[]=x`). Di 20 kiriman muncul PHP Warning beserta path folder di komputer, `lapor.php` berhenti dengan Fatal error, dan nama kanal, kategori, serta catatan status tersimpan sebagai teks "Array" | `teks_input()` di `includes/helpers.php` dipakai untuk semua masukan teks dari `$_GET` dan `$_POST`: array dianggap kosong, lalu ditolak oleh validasi yang sudah ada | TC-96 dan TC-97 lulus |
+| Tinjauan QA kedua 2026-12-03: di detail laporan admin, kolom nilai indikator menyempit sampai 3 huruf per baris (375 px), 119 px (768 px), dan 75 px (1024 px), karena kolom verifikasi dikunci 250 px. Kronologi berisi tautan panjang tanpa spasi melebarkan tabel lalu terpotong di tepi kartu | Tabel indikator disusun dua tingkat (jenis dan nilai di atas, form verifikasi di bawah) jika kartunya lebih sempit dari 520 px, memakai *container query* di `assets/css/app.css`. Kolom isi tabel keterangan diberi `overflow-wrap: anywhere` | TC-98 dan TC-99 lulus |
 
 ## 8. Uji ulang setelah perubahan tampilan (2026-11-21)
 
@@ -273,22 +274,28 @@ Tinjauan kedua mencari masalah yang belum tercatat sebagai batasan dan bisa dite
 - `lapor.php` dengan `type[]` dari halaman Cek berhenti dengan Fatal error (TypeError).
 - Kanal dan kategori bernama "Array", serta catatan status "Array", tersimpan di database.
 
-Perbaikan: fungsi `teks_input()` di `includes/helpers.php` mengambil nilai teks dari `$_GET` atau `$_POST`. Jika yang dikirim array, nilainya dianggap kosong, lalu ditolak oleh validasi yang sudah ada (misalnya "Nama wajib diisi"). Masukan angka (`id`, `category_id`) sudah aman karena diubah dengan `(int)` dan tidak memunculkan galat. Struktur database tidak berubah.
+Tinjauan yang sama juga membuka halaman admin di lebar 375, 768, 1024, dan 1280 px. Di detail laporan, kolom nilai indikator menyempit sampai tidak terbaca di 375, 768, dan 1024 px. Ukuran 1024 px penting karena dipakai laptop kecil, dan mendekati lebar efektif laptop 1366 px dengan zoom 125% (sekitar 1093 px) saat presentasi. Di lebar 992 px ke atas detail laporan memakai dua kolom, sehingga kartu indikator menyempit. Kronologi yang berisi tautan panjang tanpa spasi juga terpotong di tepi kartu (lebar isi 1917 px di kartu 341 px).
+
+Perbaikan: fungsi `teks_input()` di `includes/helpers.php` mengambil nilai teks dari `$_GET` atau `$_POST`. Jika yang dikirim array, nilainya dianggap kosong, lalu ditolak oleh validasi yang sudah ada (misalnya "Nama wajib diisi"). Masukan angka (`id`, `category_id`) sudah aman karena diubah dengan `(int)` dan tidak memunculkan galat. Untuk tabel detail: tabel indikator disusun dua tingkat jika kartunya lebih sempit dari 520 px. Patokannya lebar kartu (*container query*), bukan lebar layar, karena lebar kartu bergantung pada sidebar dan tata letak dua kolom. Kolom isi tabel keterangan memakai `overflow-wrap: anywhere`. Struktur database tidak berubah.
 
 | Bagian | Keterangan |
 |---|---|
 | Lingkungan dan data awal | Sama seperti bagian 9 |
 | Kasus HTTP | `tests/uji_blackbox.php`: seluruh 83 kasus sebelumnya ditambah TC-96 dan TC-97 |
+| Pemeriksaan di peramban | TC-98 dan TC-99 di Chromium, diukur lewat JavaScript (lebar dan tinggi sel, tepi kanan teks terhadap kartu) karena tangkapan layar di lebar sempit terpotong oleh panel peramban |
 | Uji kepekaan | TC-96 dan TC-97 juga dijalankan pada kode sebelum perbaikan: keduanya gagal (83 dari 85). Artinya kedua kasus memang mendeteksi masalah ini |
 | Setelah uji | Database dikembalikan dengan mengimpor ulang `database/laphish.sql` |
 
-**Hasil: skrip 85 dari 85 lulus pada percobaan pertama. Total 97 kasus tercatat, 1 dicabut, 96 berlaku, 96 lulus.** Skrip curl sementara dijalankan ulang ke semua halaman: tidak ada lagi pesan galat PHP dan tidak ada baris "Array" di database.
+**Hasil: skrip 85 dari 85 lulus pada percobaan pertama, dan diulang setelah perbaikan tabel dengan hasil sama. TC-98 dan TC-99 lulus. Total 99 kasus tercatat, 1 dicabut, 98 berlaku, 98 lulus.** Skrip curl sementara dijalankan ulang ke semua halaman: tidak ada lagi pesan galat PHP dan tidak ada baris "Array" di database.
 
 | ID | Kebutuhan | Skenario | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
 |---|---|---|---|---|---|---|
 | TC-96 | NFR-07 | Kiriman form berbentuk array di halaman publik dan admin | `ticket[]` di Lacak, `type[]` dan `value[]` di Cek, `type[]` dari Cek ke Lapor, semua kolom Lapor, `username[]` di login, kolom cari dan filter Laporan serta Indikator, form Indikator | Tidak ada pesan galat PHP dan tidak ada path folder. Halaman tetap tampil dengan pesan validasi biasa | 8 kiriman bersih. Lapor dari Cek tetap menampilkan formulir "Laporkan Phishing" | Lulus |
 | TC-97 | NFR-07 | Nilai array tidak tersimpan | `name[]` di form Kanal dan Kategori, `note[]` saat mengubah status laporan TC-88 ke Ditinjau | Kanal dan kategori tidak bertambah. Tidak ada teks "Array" di database | Jumlah kanal dan kategori tetap, 0 baris "Array". Status tetap tersimpan tanpa catatan | Lulus |
+| TC-98 | NFR-08 | Tabel indikator di detail laporan admin pada berbagai lebar layar | Laporan LP-ALFSKJP6 (data awal, URL 44 karakter dan satu nomor) di 375, 768, 1024, dan 1280 px | Nilai indikator terbaca dalam 1 sampai 3 baris, tombol Simpan terlihat tanpa menggeser, halaman tidak melebar | Lebar sel nilai URL: 267 px (375), 372 px (768), 328 px (1024), 224 px (1280). Tinggi 24 sampai 59 px. Tabel dua tingkat di 375 sampai 1024 px, tabel biasa di 1280 px. Tepi kanan tombol Simpan 342 px di layar 375 px. Tidak ada kartu yang terpotong | Lulus |
+| TC-99 | NFR-08 | Kronologi berisi tautan panjang tanpa spasi | Kronologi laporan 1 diubah sementara di database: tautan dengan 200 huruf tanpa spasi. Dibuka di 375, 1024, dan 1280 px | Teks terlipat di dalam kartu, tidak terpotong dan halaman tidak melebar | 375 px: 16 baris, tepi kanan teks 337 px di kartu yang berakhir di 359 px. Tidak ada kartu yang terpotong di ketiga lebar. Database diimpor ulang setelahnya | Lulus |
 
 ### Catatan dan batasan
 
 - **Pesan galat PHP di server online:** perbaikan ini menutup sumber galatnya. Di server online, `display_errors` tetap harus mati agar galat lain yang belum ditemukan tidak menampilkan path (`05_deploy_pemeliharaan.md`, langkah deploy 5).
+- **TC-98 dan TC-99 uji peramban manual:** keduanya tidak ada di `tests/uji_blackbox.php`, karena butuh tata letak yang dihitung peramban. *Container query* butuh peramban tahun 2023 ke atas (Chrome 105, Firefox 110, Safari 16). Di peramban yang lebih lama tabel tampil seperti sebelum perbaikan.
