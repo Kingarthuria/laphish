@@ -210,7 +210,7 @@
   <p>Rancangan antarmuka dibuat dalam dua tingkat, keduanya berupa file HTML statis di folder <code>docs/mockup/</code> pada repositori:</p>
   <ol>
     <li><strong>Wireframe (lo-fi):</strong> abu-abu, hanya menunjukkan tata letak dan isi setiap halaman (<code>publik.html</code> dan <code>admin.html</code>).</li>
-    <li><strong>Mockup (hi-fi):</strong> memakai warna, font, dan gaya Bootstrap sesuai panduan visual (<code>hifi_publik.html</code> dan <code>hifi_admin.html</code>). Mockup pertama menjadi acuan implementasi. Setelah aplikasi berjalan dan tampilannya ditinjau beberapa putaran, mockup dibangun ulang mengikuti tampilan akhir, sehingga gambar mockup di bagian 3.1.5 dan 3.1.6 menunjukkan rancangan akhir dan bukan rancangan awal.</li>
+    <li><strong>Mockup (hi-fi):</strong> memakai warna, font, dan gaya Bootstrap sesuai panduan visual (<code>hifi_publik.html</code> dan <code>hifi_admin.html</code>). Mockup pertama menjadi acuan implementasi. Setelah aplikasi berjalan dan tampilannya ditinjau beberapa putaran, mockup dibangun ulang mengikuti tampilan pada 21 November 2026. Gambar di bagian 3.1.5 dan 3.1.6 diambil pada 22 November 2026, jadi menunjukkan rancangan tahap desain. Perubahan sesudahnya dicatat di tabel "Perbedaan mockup dan aplikasi akhir" di akhir bagian 3.1.6, dan tampilan akhirnya ada di Bab 4.</li>
   </ol>
 
   <h3>3.1.1 Panduan visual</h3>
@@ -327,6 +327,20 @@
       <tr><td>A7</td><td>Satu form untuk dua mode. Mode edit mengunci jenis dan nilai. Mode tambah menampilkan pesan "sudah tercatat" jika nilainya sudah ada. Di mode edit, di bawah tombol Simpan dan dipisah garis, ada bagian "Hapus indikator": tombol dengan dialog konfirmasi jika indikator belum dipakai laporan, atau kalimat "Dipakai N laporan, jadi tidak bisa dihapus" jika dipakai (sejak 3 Desember 2026).</td></tr>
       <tr><td>A8–A11</td><td>Di mockup, daftar dan form ditampilkan berdampingan agar ringkas, tetapi di aplikasi tetap halaman terpisah. Tombol Hapus tetap aktif, dan penolakan datang dari database (RESTRICT) sehingga aturan FR-13 bisa didemokan.</td></tr>
       <tr><td>Semua</td><td>Setiap aksi simpan atau hapus menampilkan pesan hasil di bagian atas halaman. Hapus selalu lewat form POST dengan dialog konfirmasi.</td></tr>
+    </tbody>
+  </table>
+  <h3>Perbedaan mockup dan aplikasi akhir</h3>
+  <p>Gambar 3.3 sampai 3.16 diambil pada 22 November 2026. Perubahan setelah tanggal itu dikerjakan langsung di aplikasi dan tidak digambar ulang di mockup, agar mockup tetap menjadi catatan tahap desain. Tampilan akhirnya ada di Bab 4.</p>
+  <table>
+    <thead><tr><th style="width:16%">Bagian</th><th style="width:24%">Di mockup (22 November 2026)</th><th>Di aplikasi akhir</th><th style="width:17%">Rujukan</th></tr></thead>
+    <tbody>
+      <tr><td>Lencana status (semua halaman)</td><td>Kapsul berwarna penuh, teks putih</td><td>Sudut 4 px, latar warna muda, teks gelap warna status</td><td>Bagian 3.1.1</td></tr>
+      <tr><td>P3 Laporan terkirim</td><td>Kode tiket tanpa tombol salin</td><td>Tombol "Salin kode" di samping kode tiket (tersembunyi tanpa JavaScript)</td><td>Bagian 5.5, TC-107</td></tr>
+      <tr><td>P4 Cek</td><td>Empat varian hasil</td><td>Ditambah peringatan per domain jika alamat lain di domain pemilik yang sama sudah terverifikasi phishing</td><td>Bagian 5.5, TC-93 sampai TC-95</td></tr>
+      <tr><td>A2 Dashboard</td><td>Lima kartu (total dan empat status), tiga tabel angka (kategori, kanal, bulan) dengan penanda kuning</td><td>Satu kartu ringkasan (Perlu tindakan dan Sudah diputuskan), grafik garis 12 bulan, batang per kategori dan kanal</td><td>PP-03, TC-101 sampai TC-103</td></tr>
+      <tr><td>A4 Detail laporan</td><td>Tabel keterangan di atas indikator (termasuk "Belum pernah diedit"), tombol Simpan indikator ungu penuh</td><td>Baris data ringkas di bawah judul, kronologi di atas indikator, tombol Simpan indikator bergaris. Ditambah pengingat (indikator "Belum", dan laporan Tidak valid berindikator Phishing), kotak centang "Tandai juga indikator", dan baris "Ditulis pelapor"</td><td>TC-87 dan TC-88, PP-02, PP-05, TC-106, TC-108</td></tr>
+      <tr><td>A6 dan A7 Indikator</td><td>Tombol Edit dan Hapus di setiap baris daftar (Hapus nonaktif untuk indikator yang dipakai laporan)</td><td>Daftar hanya berisi tombol Edit. Hapus ada di bawah form Edit (A7), atau diganti kalimat "Dipakai N laporan"</td><td>PP-04 putaran 3, TC-44 dan TC-45</td></tr>
+      <tr><td>Data contoh</td><td>42 laporan (Juni sampai November 2026)</td><td>116 laporan (Desember 2025 sampai November 2026)</td><td>PP-03 langkah B</td></tr>
     </tbody>
   </table>
 
@@ -729,7 +743,7 @@ try {
   </table>
 
   <h2>4.5 Tampilan aplikasi</h2>
-  <p>Gambar berikut diambil dari aplikasi yang berjalan di <code>http://localhost/laphish/</code> dengan data contoh dari <code>database/laphish.sql</code>. Tampilannya mengikuti mockup di Bab 3, kecuali lencana status (bagian 3.1.1), kartu ringkasan dan grafik di dashboard A2, susunan detail laporan A4, dan letak tombol Hapus indikator di A6 dan A7 (peta halaman di Bab 3), yang diubah pada 3 Desember 2026.</p>
+  <p>Gambar berikut diambil dari aplikasi yang berjalan di <code>http://localhost/laphish/</code> dengan data contoh dari <code>database/laphish.sql</code>. Tampilannya mengikuti mockup di Bab 3, kecuali bagian yang diubah pada 3 Desember 2026 dan dicatat di tabel "Perbedaan mockup dan aplikasi akhir" (akhir bagian 3.1.6): lencana status, tombol Salin di P3, peringatan per domain di P4, dashboard A2, detail laporan A4, dan letak tombol Hapus indikator di A6 dan A7.</p>
   <figure><img class="layar" src="img/app_P1_beranda.png" alt="Beranda aplikasi"><figcaption>Gambar 4.1 Beranda (P1)</figcaption></figure>
   <figure><img class="layar" src="img/app_P3_terkirim.png" alt="Laporan terkirim"><figcaption>Gambar 4.2 Laporan berhasil dikirim dan kode tiket ditampilkan (P3)</figcaption></figure>
   <figure><img class="layar" src="img/app_P4_cek.png" alt="Hasil cek indikator"><figcaption>Gambar 4.3 Hasil Cek untuk URL yang ditulis dengan huruf besar dan <code>www.</code>: tetap cocok setelah dinormalisasi, dan ditampilkan dalam bentuk <em>defanged</em> (P4)</figcaption></figure>

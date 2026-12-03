@@ -12,8 +12,22 @@ Rancangan dibuat dua tingkat, keduanya sebagai file HTML statis di folder `docs/
 |---|---|---|
 | `docs/mockup/publik.html` | Wireframe 5 halaman publik (P1–P5) | Final |
 | `docs/mockup/admin.html` | Wireframe 11 halaman admin (A1–A11) | Final |
-| `docs/mockup/hifi_publik.html` | Mockup hi-fi halaman publik (P1–P5) | Final. Dibangun ulang 2026-11-21 mengikuti tampilan akhir (arah desain A), memakai aset yang sama dengan aplikasi |
-| `docs/mockup/hifi_admin.html` | Mockup hi-fi halaman admin (A1–A11) | Final. Dibangun ulang 2026-11-21 mengikuti tampilan akhir (arah desain A) |
+| `docs/mockup/hifi_publik.html` | Mockup hi-fi halaman publik (P1–P5) | Rancangan tahap desain. Dibangun ulang 2026-11-21 mengikuti tampilan saat itu (arah desain A), memakai aset yang sama dengan aplikasi. Tidak diubah setelah itu; perbedaannya di tabel di bawah |
+| `docs/mockup/hifi_admin.html` | Mockup hi-fi halaman admin (A1–A11) | Rancangan tahap desain. Dibangun ulang 2026-11-21 mengikuti tampilan saat itu (arah desain A). Tidak diubah setelah itu; perbedaannya di tabel di bawah |
+
+### Perbedaan mockup hi-fi dan aplikasi akhir
+
+Gambar mockup di laporan (`docs/laporan/img/mockup_*.png`) diambil pada 2026-11-22. Perubahan sesudahnya dikerjakan langsung di aplikasi dan tidak digambar ulang di mockup, agar mockup tetap menjadi catatan tahap desain. Tampilan akhir ada di tangkapan layar aplikasi (`docs/laporan/img/app_*.png`, Bab 4 laporan).
+
+| Bagian | Di mockup (22 November 2026) | Di aplikasi akhir | Rujukan |
+|---|---|---|---|
+| Lencana status (semua halaman) | Kapsul berwarna penuh, teks putih | Sudut 4 px, latar warna muda, teks gelap warna status | Bagian 0, riwayat 2026-12-03 |
+| P3 Laporan terkirim | Kode tiket tanpa tombol salin | Tombol "Salin kode" di samping kode tiket (tersembunyi tanpa JavaScript) | `04_pengujian.md` bagian 16, TC-107 |
+| P4 Cek | Empat varian hasil | Ditambah peringatan per domain jika alamat lain di domain pemilik yang sama sudah terverifikasi phishing | `04_pengujian.md` bagian 10, TC-93 sampai TC-95 |
+| A2 Dashboard | Lima kartu (total dan empat status), tiga tabel angka (kategori, kanal, bulan) dengan penanda kuning | Satu kartu ringkasan (Perlu tindakan dan Sudah diputuskan), grafik garis 12 bulan, batang per kategori dan kanal | PP-03, TC-101 sampai TC-103 |
+| A4 Detail laporan | Tabel keterangan di atas indikator (termasuk "Belum pernah diedit"), tombol Simpan indikator ungu penuh | Baris data ringkas di bawah judul, kronologi di atas indikator, tombol Simpan indikator bergaris. Ditambah pengingat (indikator "Belum", dan laporan Tidak valid berindikator Phishing), kotak centang "Tandai juga indikator", dan baris "Ditulis pelapor" | TC-87 dan TC-88, PP-02, PP-05, TC-106, TC-108 |
+| A6 dan A7 Indikator | Tombol Edit dan Hapus di setiap baris daftar (Hapus nonaktif untuk indikator yang dipakai laporan) | Daftar hanya berisi tombol Edit. Hapus ada di bawah form Edit (A7), atau diganti kalimat "Dipakai N laporan" | PP-04 putaran 3, TC-44 dan TC-45 |
+| Data contoh | 42 laporan (Juni sampai November 2026) | 116 laporan (Desember 2025 sampai November 2026) | PP-03 langkah B |
 
 ## 0. Panduan visual (disetujui 2026-11-20, diperbarui 2026-11-21)
 
@@ -121,7 +135,7 @@ Hasil kritik desain sebelum pengumpulan: lencana status berbentuk kapsul berwarn
 | Penanda "terkini" di riwayat Lacak | Kapsul bergaris gelap | Teks tebal kecil tanpa bingkai | Kapsul bergaris lebih menonjol dari lencana status dan mirip tombol |
 | Ikon di lencana | Tidak ada | Tetap tidak ada | Keputusan 2026-11-21 (ikon dekoratif dihapus) dipertahankan. Teks di lencana sudah menyampaikan artinya, sama seperti tag GOV.UK |
 
-Mockup hi-fi di `docs/mockup/` masih menampilkan lencana kapsul (rancangan 2026-11-21) dan tidak diubah. Begitu juga susunan A4: mockup masih memakai tabel keterangan, sedangkan aplikasi memakai baris data ringkas sejak PP-05 (lihat tabel halaman admin di bawah).
+Mockup hi-fi di `docs/mockup/` masih menampilkan lencana kapsul (rancangan 2026-11-21) dan tidak diubah. Perbedaan lain antara mockup dan aplikasi ada di tabel "Perbedaan mockup hi-fi dan aplikasi akhir" di awal dokumen ini.
 
 ## 1. Peta halaman
 
@@ -158,7 +172,7 @@ P1 → P4 (pilih jenis, tempel nilai) → hasil. Jika "Belum ada data", ada tomb
 A1 → A2 → A3 (cari/filter) → A4 (ubah status + catatan, verifikasi indikator) → kembali ke A3
 
 **Admin mengelola data master**
-Menu admin → A6/A8/A10 (daftar) → A7/A9/A11 (form). Hapus dilakukan dari halaman daftar lewat tombol POST dengan konfirmasi.
+Menu admin → A6/A8/A10 (daftar) → A7/A9/A11 (form). Hapus kategori dan kanal dilakukan dari halaman daftar (A8, A10), sedangkan hapus indikator dari bagian bawah form Edit (A7). Semuanya lewat tombol POST dengan konfirmasi.
 
 ## 3. Catatan rancangan halaman publik
 
