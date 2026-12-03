@@ -324,6 +324,13 @@ const REPORT_STATUSES = [
     'tidak_valid' => ['label' => 'Tidak valid', 'class' => 'st-grey'],
 ];
 
+// Status yang bisa dipilih admin. "Baru" hanya diberikan sistem saat laporan masuk (lapor.php).
+const STATUS_PILIHAN_ADMIN = [
+    'ditinjau'    => REPORT_STATUSES['ditinjau'],
+    'valid'       => REPORT_STATUSES['valid'],
+    'tidak_valid' => REPORT_STATUSES['tidak_valid'],
+];
+
 const VERIFICATION_STATUSES = [
     'phishing'       => ['label' => 'Phishing',       'class' => 'st-red'],
     'belum'          => ['label' => 'Belum',          'class' => 'st-orange'],

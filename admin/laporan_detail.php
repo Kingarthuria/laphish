@@ -36,7 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'status') {
             $newStatus = (string) ($_POST['status'] ?? '');
             $note = trim((string) ($_POST['note'] ?? ''));
-            if (!isset(REPORT_STATUSES[$newStatus])) {
+            if ($newStatus === 'baru') {
+                flash('galat', 'Status Baru hanya diberikan sistem saat laporan masuk. Pilih Ditinjau, Valid, atau Tidak valid.');
+            } elseif (!isset(STATUS_PILIHAN_ADMIN[$newStatus])) {
                 flash('galat', 'Pilih status yang tersedia.');
             } elseif (mb_strlen($note) > 1000) {
                 flash('galat', 'Catatan terlalu panjang (maksimal 1.000 karakter).');
@@ -46,9 +48,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // indikator bisa dipakai laporan lain dan hasil verifikasi yang sudah ada tidak boleh tertimpa.
                 $ikutMinta = !empty($_POST['ikut_indikator']);
                 $vsIkut = ['valid' => 'phishing', 'tidak_valid' => 'bukan_phishing'][$newStatus] ?? null;
+                // Status sama dengan status sekarang: baris riwayat hanya ditambah jika ada catatan baru untuk pelapor,
+                // supaya halaman Lacak tidak berisi baris kembar tanpa keterangan.
+                $sama = $newStatus === $report['status'];
+                $tambahRiwayat = !$sama || $note !== '';
+                if (!$tambahRiwayat && !($ikutMinta && $vsIkut)) {
+                    flash('info', 'Status sudah "' . REPORT_STATUSES[$newStatus]['label'] . '", jadi tidak ada yang disimpan. Isi catatan jika ingin menambah keterangan untuk pelapor.');
+                    redirect($self);
+                }
                 $pdo->beginTransaction();
-                $pdo->prepare('INSERT INTO status_histories (report_id, status, note, admin_id) VALUES (?, ?, ?, ?)')
-                    ->execute([$id, $newStatus, $note !== '' ? $note : null, $admin]);
+                if ($tambahRiwayat) {
+                    $pdo->prepare('INSERT INTO status_histories (report_id, status, note, admin_id) VALUES (?, ?, ?, ?)')
+                        ->execute([$id, $newStatus, $note !== '' ? $note : null, $admin]);
+                }
                 $diubah = 0;
                 if ($ikutMinta && $vsIkut) {
                     $u = $pdo->prepare(
@@ -60,7 +72,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $diubah = $u->rowCount();
                 }
                 $pdo->commit();
-                $pesan = 'Status berhasil diubah menjadi "' . REPORT_STATUSES[$newStatus]['label'] . '".';
+                $label = REPORT_STATUSES[$newStatus]['label'];
+                $pesan = !$sama ? 'Status berhasil diubah menjadi "' . $label . '".'
+                    : ($tambahRiwayat ? 'Catatan baru ditambahkan, status tetap "' . $label . '".' : 'Status tetap "' . $label . '".');
                 if ($ikutMinta && $vsIkut) {
                     $pesan .= ' ' . $diubah . ' indikator ditandai "' . VERIFICATION_STATUSES[$vsIkut]['label'] . '".';
                 } elseif ($ikutMinta) {
@@ -192,7 +206,7 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
                 <input type="hidden" name="action" value="status">
                 <label class="form-label small" for="status">Status baru <span class="req">*</span></label>
                 <select class="form-select mb-2" id="status" name="status">
-                    <?php foreach (REPORT_STATUSES as $key => $s): ?><option value="<?= $key ?>"<?= $report['status'] === $key ? ' selected' : '' ?>><?= e($s['label']) ?></option><?php endforeach; ?>
+                    <?php foreach (STATUS_PILIHAN_ADMIN as $key => $s): ?><option value="<?= $key ?>"<?= $report['status'] === $key ? ' selected' : '' ?>><?= e($s['label']) ?></option><?php endforeach; ?>
                 </select>
                 <label class="form-label small" for="note">Catatan</label>
                 <textarea class="form-control mb-1" id="note" name="note" rows="3" maxlength="1000" placeholder="Catatan ini tampil di halaman Lacak pelapor."></textarea>

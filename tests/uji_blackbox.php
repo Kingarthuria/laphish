@@ -538,13 +538,34 @@ uji('TC-87', 'Status Valid dengan kotak centang menandai indikator yang masih Be
 
 // TC-88: kotak centang dengan status Ditinjau tidak mengubah indikator; dengan Tidak valid menjadi Bukan phishing
 $r = $anon->post('lapor.php', bentuk_lapor(['ind_value' => ['bb-uji-a5b.example/y']]));
-$det88 = 'admin/laporan_detail.php?id=' . $idLaporan(tiket_di($r['isi'])[0] ?? '');
+$id88 = $idLaporan(tiket_di($r['isi'])[0] ?? '');
+$det88 = 'admin/laporan_detail.php?id=' . $id88;
 $r = $admin->post($det88, ['action' => 'status', 'status' => 'ditinjau', 'note' => '', 'ikut_indikator' => '1']);
 $tetap = $vsDari('bb-uji-a5b.example/y') === 'belum' && ada(teks($r['isi']), 'Indikator tidak diubah');
 $r = $admin->post($det88, ['action' => 'status', 'status' => 'tidak_valid', 'note' => '', 'ikut_indikator' => '1']);
 uji('TC-88', 'Kotak centang hanya berlaku untuk status Valid atau Tidak valid',
     $tetap && $vsDari('bb-uji-a5b.example/y') === 'bukan_phishing' && ada(teks($r['isi']), '1 indikator ditandai "Bukan phishing"'),
     json_encode([$tetap, $vsDari('bb-uji-a5b.example/y')]));
+
+/* ================================================================== status kembar, status Baru (TC-89 .. TC-90) */
+// TC-89: laporan TC-88 sudah "Tidak valid". Simpan status yang sama tanpa catatan, lalu dengan catatan.
+$riwayat88 = fn() => (int) $satu('SELECT COUNT(*) FROM status_histories WHERE report_id = ?', [$id88]);
+$h0 = $riwayat88();
+$r = $admin->post($det88, ['action' => 'status', 'status' => 'tidak_valid', 'note' => '']);
+$h1 = $riwayat88();
+$r2 = $admin->post($det88, ['action' => 'status', 'status' => 'tidak_valid', 'note' => 'Keterangan tambahan (uji).']);
+$h2 = $riwayat88();
+uji('TC-89', 'Menyimpan status yang sama dengan status sekarang',
+    $h0 > 0 && $h1 === $h0 && ada(teks($r['isi']), 'tidak ada yang disimpan')
+    && $h2 === $h0 + 1 && ada(teks($r2['isi']), 'Catatan baru ditambahkan, status tetap "Tidak valid"'),
+    "riwayat $h0 -> $h1 -> $h2");
+
+// TC-90: status Baru dikirim langsung ke server, dan tidak ada di pilihan form
+$r = $admin->post($det88, ['action' => 'status', 'status' => 'baru', 'note' => '']);
+uji('TC-90', 'Admin mengubah status kembali ke Baru',
+    ada(teks($r['isi']), 'Status Baru hanya diberikan sistem') && $riwayat88() === $h2
+    && !preg_match('#<select[^>]*name="status"[^>]*>(?:(?!</select>).)*value="baru"#s', $r['isi']),
+    'riwayat ' . $riwayat88());
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
