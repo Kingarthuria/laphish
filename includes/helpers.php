@@ -51,20 +51,38 @@ function take_flashes(): array
 
 const INDICATOR_TYPES = ['url' => 'URL', 'email' => 'Email', 'phone' => 'Nomor'];
 
+/**
+ * Kebalikan dari defang(): "[.]" menjadi "." dan "hxxp" di awal menjadi "http".
+ * Peringatan phishing (dan aplikasi ini sendiri) sering menulis alamat dalam bentuk defanged,
+ * jadi nilai yang disalin dari sana tetap bisa dicek dan dilaporkan.
+ * Aturannya sama dengan parse() di assets/js/bedah_alamat.js.
+ */
+function refang(string $value): string
+{
+    return preg_replace('#^hxxp#i', 'http', str_replace('[.]', '.', $value));
+}
+
 /** Normalisasi nilai indikator sesuai docs/02a_desain_database.md bagian 8. */
 function normalize_indicator(string $type, string $raw): string
 {
     $raw = trim($raw);
     switch ($type) {
         case 'url':
-            $v = preg_replace('#^https?://#i', '', $raw);
-            $v = preg_replace('#^www\.#i', '', $v);
-            $slash = strpos($v, '/');
-            $host = $slash === false ? $v : substr($v, 0, $slash);
-            $path = $slash === false ? '' : substr($v, $slash);
-            return rtrim(strtolower($host) . $path, '/');
+            $v = preg_replace('#^https?://#i', '', refang($raw));
+            // Alamat situs berakhir di garis miring, tanda tanya, atau pagar pertama
+            $cut = strcspn($v, '/?#');
+            $host = substr($v, 0, $cut);
+            $rest = substr($v, $cut);
+            // Bagian sebelum @ (contoh: kampus.ac.id@situs-palsu.top) diabaikan peramban saat memilih situs,
+            // jadi yang disimpan dan dicocokkan adalah situs tujuan sebenarnya. Teks asli tetap ada di raw_value.
+            $at = strrpos($host, '@');
+            if ($at !== false) {
+                $host = substr($host, $at + 1);
+            }
+            $host = preg_replace('#^www\.#i', '', $host);
+            return rtrim(strtolower($host) . $rest, '/?#');
         case 'email':
-            return strtolower($raw);
+            return strtolower(str_replace('[.]', '.', $raw));
         case 'phone':
             $digits = preg_replace('/\D/', '', $raw);
             $digits = str_starts_with($digits, '0') ? '62' . substr($digits, 1) : $digits;
@@ -85,7 +103,7 @@ function validate_indicator(string $type, string $normalized): ?string
     }
     switch ($type) {
         case 'url':
-            return preg_match('#^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:\d+)?(/\S*)?$#', $normalized)
+            return preg_match('#^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:\d+)?([/?\#]\S*)?$#', $normalized)
                 ? null : 'Format URL tidak dikenali. Contoh: https://contoh.example/login';
         case 'email':
             return filter_var($normalized, FILTER_VALIDATE_EMAIL) ? null : 'Format email tidak valid.';
@@ -109,9 +127,9 @@ function defang(string $value): string
  */
 function url_segments(string $normalized): array
 {
-    $slash = strpos($normalized, '/');
-    $host = $slash === false ? $normalized : substr($normalized, 0, $slash);
-    $rest = $slash === false ? '' : substr($normalized, $slash);
+    $cut = strcspn($normalized, '/?#');
+    $host = substr($normalized, 0, $cut);
+    $rest = substr($normalized, $cut);
     $port = '';
     if (preg_match('/:\d+$/', $host, $m)) {
         $port = $m[0];
