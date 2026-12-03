@@ -175,7 +175,7 @@ Indikator boleh tidak terkait laporan mana pun, yaitu jika ditambahkan langsung 
 |---|---|---|---|
 | report_id | INT | PK, FK → reports, ON DELETE CASCADE | |
 | indicator_id | INT | PK, FK → indicators, ON DELETE RESTRICT | |
-| raw_value | VARCHAR(500) | NOT NULL | Teks asli yang diketik pelapor, sebelum dinormalisasi |
+| raw_value | VARCHAR(500) | NOT NULL | Teks asli yang diketik pelapor, sebelum dinormalisasi. Ditampilkan di detail laporan admin hanya jika memuat informasi yang hilang saat dinormalisasi (`teks_asli_bermakna()` di `includes/helpers.php`) |
 
 `raw_value` disimpan di sini, bukan di `indicators`, karena nilainya bergantung pada pasangan laporan dan indikator: dua orang bisa mengetik tautan yang sama dengan cara berbeda (`https://…` dan `www.…`). Teks asli ini juga berguna untuk fase DS nanti, karena fitur seperti pemakaian `https` hilang setelah normalisasi.
 
@@ -308,7 +308,7 @@ Path URL tidak diubah menjadi huruf kecil, karena pada sebagian server path memb
 
 Alasan aturan tambahan (2026-12-03):
 - **Bentuk defanged:** peringatan phishing, dan aplikasi ini sendiri (halaman Lacak dan admin), menulis alamat dalam bentuk `hxxp` dan `[.]`. Nilai yang disalin dari sana harus tetap bisa dicek dan dilaporkan.
-- **Bagian sebelum `@`:** pada `https://kampus.ac.id@situs-palsu.example`, peramban membuka `situs-palsu.example` dan mengabaikan `kampus.ac.id`. Yang disimpan dan dicocokkan adalah situs tujuan sebenarnya. Teks asli dari pelapor tetap tersimpan di `report_indicators.raw_value`.
+- **Bagian sebelum `@`:** pada `https://kampus.ac.id@situs-palsu.example`, peramban membuka `situs-palsu.example` dan mengabaikan `kampus.ac.id`. Yang disimpan dan dicocokkan adalah situs tujuan sebenarnya. Teks asli dari pelapor tetap tersimpan di `report_indicators.raw_value` dan ditampilkan di detail laporan admin sebagai "Ditulis pelapor".
 - **Punycode:** domain tiruan dengan huruf mirip (homoglyph) terlihat sama dengan aslinya. Dalam bentuk punycode, perbedaannya terlihat. Tanpa ekstensi `intl`, nilai seperti itu ditolak dengan pesan format biasa.
 - **`#bagian` dan parameter pelacak:** `#bagian` tidak pernah dikirim peramban ke server, dan parameter pelacak berbeda di setiap tautan yang dibagikan walaupun tujuannya sama. Keduanya membuat Cek meleset jika ikut dicocokkan. Contoh: `situs-palsu.example/masuk?utm_source=wa&ref=x#atas` → `situs-palsu.example/masuk?ref=x`.
 - Aturan yang sama dipakai alat bedah alamat di beranda (`assets/js/bedah_alamat.js`), yang memakai pengubah punycode bawaan peramban.

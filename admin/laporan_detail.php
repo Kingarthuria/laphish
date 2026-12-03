@@ -205,7 +205,12 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
                     <?php foreach ($indicators as $i): ?>
                         <tr>
                             <td class="ps-3"><?= e(INDICATOR_TYPES[$i['type']]) ?></td>
-                            <td class="lp-defang small"><?= e(defang($i['value'])) ?></td>
+                            <td class="lp-defang small"><?= e(defang($i['value'])) ?>
+                                <?php // Teks asli pelapor hanya ditampilkan jika memuat informasi yang hilang saat dinormalisasi (misalnya bagian sebelum @). ?>
+                                <?php if (teks_asli_bermakna($i['type'], $i['raw_value'], $i['value'])): ?>
+                                    <div class="text-muted-lp mt-1"><span class="lp-label-asli">Ditulis pelapor:</span> <?= e(defang(refang(trim($i['raw_value'])))) ?></div>
+                                <?php endif; ?>
+                            </td>
                             <td class="pe-3">
                                 <form method="post" action="<?= url($self) ?>" class="input-group input-group-sm">
                                     <input type="hidden" name="action" value="verify">

@@ -339,6 +339,8 @@ body.lp-public { min-height: 100vh; display: flex; flex-direction: column; }
 .lp-ind-kartu { container-type: inline-size; }
 /* Alamat yang tetap harus dilipat dipotong di tanda - atau /, bukan di tengah kata (break-all bawaan .lp-defang). */
 .lp-ind-tabel .lp-defang { word-break: normal; overflow-wrap: anywhere; }
+/* Label "Ditulis pelapor:" memakai huruf biasa, hanya teks aslinya yang monospace seperti nilai di atasnya. */
+.lp-label-asli { font-family: var(--bs-body-font-family); }
 @container (max-width: 640px) {
   .lp-ind-tabel thead { display: none; }
   .lp-ind-tabel tr { display: grid; grid-template-columns: auto 1fr; gap: .4rem .75rem; padding: .7rem 1rem; border-top: 1px solid var(--lp-border); }

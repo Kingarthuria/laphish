@@ -458,7 +458,7 @@
     <tbody>
       <tr><td>report_id</td><td>INT</td><td>PK, FK → reports, ON DELETE CASCADE</td><td></td></tr>
       <tr><td>indicator_id</td><td>INT</td><td>PK, FK → indicators, ON DELETE RESTRICT</td><td></td></tr>
-      <tr><td>raw_value</td><td>VARCHAR(500)</td><td>NOT NULL</td><td>Teks asli yang diketik pelapor, sebelum dinormalisasi</td></tr>
+      <tr><td>raw_value</td><td>VARCHAR(500)</td><td>NOT NULL</td><td>Teks asli yang diketik pelapor, sebelum dinormalisasi. Ditampilkan di detail laporan admin hanya jika memuat informasi yang hilang saat dinormalisasi</td></tr>
     </tbody>
   </table>
   <p><code>raw_value</code> disimpan di tabel penghubung, bukan di <code>indicators</code>, karena nilainya bergantung pada pasangan laporan dan indikator: dua orang bisa mengetik tautan yang sama dengan cara berbeda.</p>
@@ -566,7 +566,7 @@ WHERE h.history_id = (
   <p>Alasan aturan tambahan (2026-12-03):</p>
   <ul>
     <li><strong>Bentuk defanged:</strong> peringatan phishing, dan aplikasi ini sendiri (halaman Lacak dan admin), menulis alamat dalam bentuk <code>hxxp</code> dan <code>[.]</code>. Nilai yang disalin dari sana harus tetap bisa dicek dan dilaporkan.</li>
-    <li><strong>Bagian sebelum <code>@</code>:</strong> pada <code>https://kampus.ac.id@situs-palsu.example</code>, peramban membuka <code>situs-palsu.example</code> dan mengabaikan <code>kampus.ac.id</code>. Yang disimpan dan dicocokkan adalah situs tujuan sebenarnya. Teks asli dari pelapor tetap tersimpan di <code>report_indicators.raw_value</code>.</li>
+    <li><strong>Bagian sebelum <code>@</code>:</strong> pada <code>https://kampus.ac.id@situs-palsu.example</code>, peramban membuka <code>situs-palsu.example</code> dan mengabaikan <code>kampus.ac.id</code>. Yang disimpan dan dicocokkan adalah situs tujuan sebenarnya. Teks asli dari pelapor tetap tersimpan di <code>report_indicators.raw_value</code> dan ditampilkan di detail laporan admin sebagai "Ditulis pelapor".</li>
     <li><strong>Punycode:</strong> domain tiruan dengan huruf mirip (homoglyph) terlihat sama dengan aslinya. Dalam bentuk punycode, perbedaannya terlihat. Tanpa ekstensi <code>intl</code>, nilai seperti itu ditolak dengan pesan format biasa.</li>
     <li><strong><code>#bagian</code> dan parameter pelacak:</strong> <code>#bagian</code> tidak pernah dikirim peramban ke server, dan parameter pelacak berbeda di setiap tautan yang dibagikan walaupun tujuannya sama. Keduanya membuat Cek meleset jika ikut dicocokkan. Contoh: <code>situs-palsu.example/masuk?utm_source=wa&amp;ref=x#atas</code> → <code>situs-palsu.example/masuk?ref=x</code>.</li>
     <li>Aturan yang sama dipakai alat bedah alamat di beranda (<code>assets/js/bedah_alamat.js</code>), yang memakai pengubah punycode bawaan peramban.</li>
@@ -849,8 +849,8 @@ try {
       <tr><td>Perbaikan sebelum pengumpulan, TC-89 sampai TC-95 (bagian 5.5)</td><td>7</td><td>0</td><td>7</td><td>7</td></tr>
       <tr><td>Tinjauan QA kedua, TC-96 sampai TC-100 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
       <tr><td>Simulasi penguji, TC-101 sampai TC-103 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
-      <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-107 (bagian 5.5)</td><td>4</td><td>0</td><td>4</td><td>4</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>107</strong></td><td><strong>1</strong></td><td><strong>106</strong></td><td><strong>106</strong></td></tr>
+      <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-108 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>108</strong></td><td><strong>1</strong></td><td><strong>107</strong></td><td><strong>107</strong></td></tr>
     </tbody>
   </table>
   <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, dan setelah tinjauan QA ketiga. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
@@ -877,6 +877,7 @@ try {
       <tr><td>Tinjauan QA ketiga 2026-12-03: path URL dicocokkan tanpa membedakan huruf besar-kecil karena collation kolom <code>value</code> <code>utf8mb4_unicode_ci</code>. Cek <code>tautan-pendek.example/XY9K</code> ikut "Terverifikasi phishing" karena data awal memuat <code>.../xY9k</code>, dan laporannya ditautkan ke indikator itu</td><td>Kolom <code>indicators.value</code> memakai <code>utf8mb4_bin</code> di <code>database/laphish.sql</code>. Pencarian daftar indikator admin tetap tidak peka huruf</td><td>TC-105 lulus</td></tr>
       <tr><td>Tinjauan QA ketiga 2026-12-03: laporan Valid yang indikatornya sudah Phishing bisa dibalik menjadi Tidak valid tanpa pengingat, sehingga Cek tetap menampilkan "Terverifikasi phishing"</td><td>Pengingat kedua di <code>admin/laporan_detail.php</code>, beserta jumlah indikator yang juga dipakai laporan Valid lain. Indikator tidak diubah otomatis</td><td>TC-106 lulus</td></tr>
       <tr><td>Tinjauan QA ketiga 2026-12-03: halaman kode tiket meminta pengguna menyalin kode, tetapi tidak ada tombol salin. Di ponsel, memilih kode berjarak huruf lebar secara manual merepotkan</td><td>Tombol "Salin kode" di <code>terkirim.php</code> dan <code>assets/js/app.js</code>, dengan cara lama untuk HTTP biasa dan pilihan otomatis jika gagal. Tanpa JavaScript tombol tersembunyi</td><td>TC-107 lulus</td></tr>
+      <tr><td>Tinjauan QA ketiga 2026-12-03: teks asli pelapor (<code>raw_value</code>) tidak pernah ditampilkan, sehingga admin tidak melihat bentuk tautan yang menipu, misalnya bagian sebelum <code>@</code></td><td>Baris "Ditulis pelapor" di detail laporan admin, hanya jika teks asli berbeda bermakna dari nilai tersimpan (<code>teks_asli_bermakna()</code>)</td><td>TC-108 lulus</td></tr>
     </tbody>
   </table>
   <h3>Batasan pengujian</h3>
@@ -1014,7 +1015,16 @@ try {
       <tr><td>TC-107</td><td>FR-03, NFR-08</td><td>Tombol Salin di halaman kode tiket</td><td>Laporan uji baru. Skrip memeriksa markup, klik diuji di Chromium</td><td>Tanpa JavaScript tombol tersembunyi. Teks yang disalin sama dengan kode tiket di jalur clipboard dan cara lama; jika gagal, kode dipilih otomatis</td><td>Clipboard dan cara lama menerima <code>LP-BB45HC6U</code>, tombol menjadi "Tersalin". Jalur gagal memilih kode dan menampilkan petunjuk Ctrl+C</td><td>Lulus</td></tr>
     </tbody>
   </table>
-  <p><strong>Hasil: skrip 92 dari 92 lulus. Total 107 kasus tercatat, 1 dicabut, 106 berlaku, 106 lulus.</strong> Bagian skrip hanya memeriksa markup, karena skrip tidak menjalankan peramban. Isi clipboard tidak bisa dibaca dari halaman, jadi teks yang dikirim ke clipboard disadap lewat konsol Chromium. Tombol tanpa atribut <code>hidden</code>, atau yang menunjuk ke elemen selain kode tiket, membuat TC-107 gagal.</p>
+  <p><strong>Hasil: skrip 92 dari 92 lulus.</strong> Bagian skrip hanya memeriksa markup, karena skrip tidak menjalankan peramban. Isi clipboard tidak bisa dibaca dari halaman, jadi teks yang dikirim ke clipboard disadap lewat konsol Chromium. Tombol tanpa atribut <code>hidden</code>, atau yang menunjuk ke elemen selain kode tiket, membuat TC-107 gagal.</p>
+  <h3>Tinjauan QA ketiga: teks asli pelapor di detail laporan</h3>
+  <p>Teks asli yang diketik pelapor (<code>raw_value</code>) disimpan tetapi tidak pernah ditampilkan, sehingga admin tidak melihat bentuk tautan yang menipu. Misalnya <code>https://sso.kampus.ac.id@situs-palsu.example/masuk</code> hanya tampil sebagai <code>situs-palsu[.]example/masuk</code>. Di data awal, 169 dari 181 teks asli berbeda dari nilai tersimpan, tetapi hanya karena <code>https://</code>, <code>www.</code>, garis miring akhir, huruf besar, atau pemisah nomor. Karena itu baris "Ditulis pelapor" hanya muncul jika teks asli memuat informasi yang hilang saat dinormalisasi, misalnya bagian sebelum <code>@</code>, parameter pelacak, atau huruf non-Latin. Teksnya tetap ditampilkan <em>defanged</em>.</p>
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:8%">Kebutuhan</th><th style="width:14%">Skenario</th><th style="width:16%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:7%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>TC-108</td><td>FR-08, NFR-03</td><td>Teks asli pelapor di detail laporan admin</td><td>Tiga URL: dengan <code>@</code> dan <code>utm_source</code>; hanya beda <code>HTTPS://WWW.</code> dan huruf besar; ditulis <em>defanged</em> dengan <code>@</code></td><td>Baris "Ditulis pelapor" untuk URL pertama dan ketiga saja, tampil <em>defanged</em> tanpa <code>[[.]]</code></td><td>2 baris, sesuai harapan</td><td>Lulus</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hasil: skrip 93 dari 93 lulus. Total 108 kasus tercatat, 1 dicabut, 107 berlaku, 107 lulus.</strong> Teks asli yang selalu ditampilkan, yang di-defang tanpa refang, atau yang tidak pernah ditampilkan, masing-masing membuat TC-108 gagal. Di data awal tidak ada teks asli yang tampil. Alamat 114 karakter diperiksa di Chromium pada 375 dan 1280 px dan tetap terlipat di dalam kartu.</p>
   <h3>Catatan dan batasan</h3>
   <ul>
     <li><strong>Bergantung pada <code>intl</code>:</strong> TC-79 dan TC-80 butuh ekstensi <code>intl</code> di PHP yang dipakai Apache. Tanpa <code>intl</code>, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa <code>intl</code>).</li>
@@ -1163,7 +1173,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 107 kasus uji, 1 dicabut, dan 106 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, dan tinjauan QA ketiga sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (92 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 108 kasus uji, 1 dicabut, dan 107 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, dan tinjauan QA ketiga sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (93 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 

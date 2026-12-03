@@ -3,7 +3,7 @@
 Proyek: **LaPhish: Lapor dan Cek Phishing di Kampus**
 Dasar: kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 di `01_analisis_kebutuhan.md`.
 
-Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP, tabel detail laporan admin yang rusak di layar sempit, dan klik ganda yang membuat dua laporan (bagian 11). Ditambah TC-96 sampai TC-100. Terakhir, simulasi tanya jawab penguji menghasilkan perubahan tampilan, termasuk grafik di dashboard (bagian 12). Ditambah TC-101 sampai TC-103, dan TC-44 serta TC-45 diperluas. Tinjauan QA ketiga menemukan kode tiket yang ditempel dengan spasi terpotong di kolom Lacak (bagian 13), pencocokan path URL yang tidak membedakan huruf besar-kecil (bagian 14), laporan Tidak valid berindikator Phishing tanpa pengingat (bagian 15), dan halaman kode tiket tanpa tombol salin (bagian 16). Ditambah TC-104 sampai TC-107. **Total 107 kasus tercatat, 1 dicabut (TC-36), 106 berlaku, 106 lulus.** Data awal diperbesar menjadi 116 laporan (bagian 12). Hasil aktual di bagian 2 sampai 11 tetap dicatat seperti saat diuji pada data lama (42 laporan). Skrip otomatis `tests/uji_blackbox.php` (92 kasus HTTP) terakhir dijalankan 2026-12-03 pada data baru, setelah tombol Salin kode tiket: **92 dari 92 lulus**.
+Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP, tabel detail laporan admin yang rusak di layar sempit, dan klik ganda yang membuat dua laporan (bagian 11). Ditambah TC-96 sampai TC-100. Terakhir, simulasi tanya jawab penguji menghasilkan perubahan tampilan, termasuk grafik di dashboard (bagian 12). Ditambah TC-101 sampai TC-103, dan TC-44 serta TC-45 diperluas. Tinjauan QA ketiga menemukan kode tiket yang ditempel dengan spasi terpotong di kolom Lacak (bagian 13), pencocokan path URL yang tidak membedakan huruf besar-kecil (bagian 14), laporan Tidak valid berindikator Phishing tanpa pengingat (bagian 15), halaman kode tiket tanpa tombol salin (bagian 16), dan teks asli pelapor yang tidak pernah ditampilkan (bagian 17). Ditambah TC-104 sampai TC-108. **Total 108 kasus tercatat, 1 dicabut (TC-36), 107 berlaku, 107 lulus.** Data awal diperbesar menjadi 116 laporan (bagian 12). Hasil aktual di bagian 2 sampai 11 tetap dicatat seperti saat diuji pada data lama (42 laporan). Skrip otomatis `tests/uji_blackbox.php` (93 kasus HTTP) terakhir dijalankan 2026-12-03 pada data baru, setelah teks asli pelapor ditampilkan: **93 dari 93 lulus**.
 
 ## 1. Metode
 
@@ -109,7 +109,8 @@ Status: **Lulus** jika hasil aktual sama dengan hasil yang diharapkan.
 | Pencocokan path URL, TC-105 (bagian 14) | 1 | 0 | 1 | 1 |
 | Pengingat laporan Tidak valid, TC-106 (bagian 15) | 1 | 0 | 1 | 1 |
 | Tombol Salin kode tiket, TC-107 (bagian 16) | 1 | 0 | 1 | 1 |
-| **Total** | **107** | **1** | **106** | **106** |
+| Teks asli pelapor, TC-108 (bagian 17) | 1 | 0 | 1 | 1 |
+| **Total** | **108** | **1** | **107** | **107** |
 
 Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8 dan 9. Sebelum 2026-12-03 baris bagian 8 di tabel ini tertulis 15 kasus (TC-59 sampai TC-73) dan belum menghitung TC-74, sehingga totalnya tidak sama dengan keterangan di awal dokumen. Angkanya sudah dibetulkan.
 
@@ -467,3 +468,30 @@ Tinjauan QA ketiga mencatat bahwa halaman Laporan terkirim meminta pengguna "Sal
 - **Uji kepekaan:** atribut `hidden` dihapus, lalu TC-107 gagal (91 dari 92). Tombol diarahkan ke elemen status, bukan ke kode tiket, lalu TC-107 gagal (91 dari 92).
 - Di Chromium, `.btn` dengan atribut `hidden` bernilai `display: none` (aturan `[hidden]` Bootstrap), jadi tombol benar-benar tersembunyi tanpa JavaScript. Di lebar 498 px halaman tidak melebar, dan konsol tanpa galat.
 - `execCommand('copy')` sudah usang, tetapi masih didukung peramban utama dan hanya dipakai jika `navigator.clipboard` tidak tersedia.
+
+## 17. Uji setelah teks asli pelapor ditampilkan di detail laporan (2026-12-03)
+
+Tinjauan QA ketiga menemukan bahwa `report_indicators.raw_value` (teks asli yang diketik pelapor) disimpan dan ikut diambil kueri detail laporan, tetapi tidak pernah ditampilkan. Akibatnya admin tidak melihat bentuk tautan yang menipu, misalnya `https://sso.kampus.ac.id@situs-palsu.example/masuk` hanya tampil sebagai `situs-palsu[.]example/masuk`. Di data awal, 169 dari 181 pasangan punya teks asli yang berbeda dari nilai tersimpan, tetapi semuanya hanya beda kosmetik (`https://`, `www.`, garis miring akhir, huruf besar, pemisah nomor). Karena itu teks asli hanya ditampilkan jika memuat informasi yang hilang saat dinormalisasi.
+
+| Berkas | Perubahan |
+|---|---|
+| `includes/helpers.php` | Fungsi `teks_asli_bermakna()`. Perbedaan kosmetik tidak dihitung: URL (huruf besar-kecil, `http(s)://`, `www.`, `/` atau `?` di akhir, bentuk defanged), email (huruf besar-kecil, defanged), nomor (spasi, `+`, `-`, tanda kurung, titik). Bagian sebelum `@`, parameter pelacak, `#bagian`, huruf non-Latin, dan teks tambahan di kolom nomor tetap dihitung |
+| `admin/laporan_detail.php` | Baris kecil "Ditulis pelapor: ..." di bawah nilai indikator, hanya jika fungsi di atas bernilai benar. Teksnya di-refang dulu, lalu di-defang, agar bentuk `[.]` dari pelapor tidak menjadi `[[.]]`, dan tetap tidak bisa diklik |
+| `assets/css/app.css` | Label "Ditulis pelapor:" memakai huruf biasa; teks aslinya monospace seperti nilai di atasnya |
+
+Halaman Lacak publik tidak diubah dan tetap menampilkan nilai yang sudah dinormalisasi.
+
+| ID | Kebutuhan | Skenario | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|---|---|
+| TC-108 | FR-08, NFR-03 | Teks asli pelapor di detail laporan admin | Satu laporan dengan tiga URL: (a) `https://sso.kampus.ac.id@bb-uji-108a.example/masuk?utm_source=wa`, (b) `HTTPS://WWW.BB-Uji-108b.example/a/`, (c) `hxxps://sso[.]kampus[.]ac[.]id@bb-uji-108c[.]example/x` | Baris "Ditulis pelapor" muncul untuk a dan c (2 baris), tidak untuk b. Teks tampil defanged, tanpa `[[.]]` | 2 baris. a: `hxxps://sso[.]kampus[.]ac[.]id@bb-uji-108a[.]example/masuk?utm_source=wa`. c: `hxxps://sso[.]kampus[.]ac[.]id@bb-uji-108c[.]example/x`. b tidak tampil, dan tidak ada `[[.]]` | Lulus |
+
+**Hasil:** skrip 93 dari 93 lulus pada data awal, lalu database diimpor ulang. **Total 108 tercatat, 1 dicabut, 107 berlaku, 107 lulus.**
+
+### Catatan
+
+- **Uji kepekaan:** tiga kerusakan dipasang satu per satu, lalu dipulihkan. Semuanya membuat TC-108 gagal (92 dari 93).
+  - Teks asli ditampilkan setiap kali berbeda dari nilai tersimpan (pilihan A yang tidak dipilih): b ikut tampil, 3 baris.
+  - Teks asli di-defang tanpa refang: c tampil dengan `[[.]]`.
+  - Teks asli tidak pernah ditampilkan: 0 baris.
+- **Aturan kosmetik** juga diperiksa langsung dengan 11 contoh (huruf besar dan `www.`, defanged, `@`, `utm_source`, `#bagian`, `?` di akhir, huruf Kiril, email defanged, nomor dengan tanda kurung dan titik, nomor dengan teks tambahan): semuanya sesuai. Pada data awal, 0 dari 181 pasangan menampilkan teks asli, jadi tampilan data demo tidak berubah.
+- **Pemeriksaan di Chromium:** teks asli salah satu indikator laporan LP-GK3JGUC3 diubah sementara menjadi alamat 114 karakter dengan `@` dan dua parameter `utm_`. Di 1280 px dan 375 px teks terlipat di dalam kartu (di 375 px berakhir di 342 px, kartu di 359 px), halaman tidak melebar, label memakai huruf biasa, tidak ada tautan di tabel indikator, dan konsol tanpa galat. Database diimpor ulang setelahnya.

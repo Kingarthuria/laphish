@@ -188,6 +188,28 @@ function validate_indicator(string $type, string $normalized): ?string
     return 'Jenis indikator tidak dikenal.';
 }
 
+/**
+ * Apakah teks asli pelapor (raw_value) memuat informasi yang hilang saat dinormalisasi, sehingga perlu
+ * ditampilkan ke admin. Perbedaan kosmetik tidak dihitung: huruf besar-kecil, http(s)://, www., garis miring
+ * atau tanda tanya di akhir, dan bentuk defanged (URL); huruf besar-kecil dan defanged (email); spasi, +, -,
+ * tanda kurung, dan titik (nomor). Yang tetap dihitung, misalnya: bagian sebelum @, parameter pelacak,
+ * #bagian, huruf non-Latin, atau teks tambahan di kolom nomor.
+ */
+function teks_asli_bermakna(string $type, string $raw, string $value): bool
+{
+    $raw = trim(refang($raw));
+    switch ($type) {
+        case 'url':
+            $r = preg_replace('#^www\.#i', '', preg_replace('#^https?://#i', '', $raw));
+            return strtolower(rtrim($r, '/?')) !== strtolower($value);
+        case 'email':
+            return strtolower($raw) !== $value;
+        case 'phone':
+            return (bool) preg_match('/[^0-9\s+\-().]/', $raw);
+    }
+    return false;
+}
+
 /** Tampilan "defanged": titik menjadi [.] agar tautan tidak bisa diklik (NFR-03). */
 function defang(string $value): string
 {

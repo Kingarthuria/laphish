@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-107 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
+ * TC-101 sampai TC-108 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -701,6 +701,26 @@ $r = $admin->post($det88, ['action' => 'status', 'status' => 'tidak_valid', 'not
 uji('TC-88', 'Kotak centang hanya berlaku untuk status Valid atau Tidak valid',
     $tetap && $vsDari('bb-uji-a5b.example/y') === 'bukan_phishing' && ada(teks($r['isi']), '1 indikator ditandai "Bukan phishing"'),
     json_encode([$tetap, $vsDari('bb-uji-a5b.example/y')]));
+
+// TC-108: teks asli pelapor (raw_value) tampil di detail laporan admin hanya jika memuat informasi yang hilang saat
+// dinormalisasi. a: bagian sebelum @ dan utm_source (tampil). b: hanya beda https://www., huruf besar, garis miring (tidak).
+// c: ditulis defanged dengan @ (tampil, tanpa "[[.]]" karena di-refang dulu sebelum di-defang).
+$r = $anon->post('lapor.php', bentuk_lapor(['ind_type' => ['url', 'url', 'url'], 'ind_value' => [
+    'https://sso.kampus.ac.id@bb-uji-108a.example/masuk?utm_source=wa',
+    'HTTPS://WWW.BB-Uji-108b.example/a/',
+    'hxxps://sso[.]kampus[.]ac[.]id@bb-uji-108c[.]example/x',
+]]));
+$det108 = teks($admin->get('admin/laporan_detail.php?id=' . $idLaporan(tiket_di($r['isi'])[0] ?? ''))['isi']);
+$hasil108 = [
+    'jumlah baris' => substr_count($det108, 'Ditulis pelapor:'),
+    'a' => ada($det108, 'Ditulis pelapor: hxxps://sso[.]kampus[.]ac[.]id@bb-uji-108a[.]example/masuk?utm_source=wa'),
+    'b' => ada($det108, 'Ditulis pelapor: hxxps://WWW[.]BB-Uji-108b') || ada($det108, 'Ditulis pelapor: hxxpS://WWW[.]BB-Uji-108b'),
+    'c' => ada($det108, 'Ditulis pelapor: hxxps://sso[.]kampus[.]ac[.]id@bb-uji-108c[.]example/x'),
+    'kurung ganda' => ada($det108, '[[.]]'),
+];
+uji('TC-108', 'Teks asli pelapor tampil di detail laporan hanya jika berbeda bermakna dari nilai tersimpan',
+    $hasil108 === ['jumlah baris' => 2, 'a' => true, 'b' => false, 'c' => true, 'kurung ganda' => false],
+    json_encode($hasil108));
 
 // TC-106: laporan Valid dibalik ke Tidak valid. Indikatornya yang sudah "Phishing" tidak diubah otomatis, tetapi admin
 // diberi pengingat beserta jumlah indikator yang juga dipakai laporan Valid lain. Pengingat hilang setelah indikator diubah.
