@@ -312,6 +312,7 @@ Simulasi tanya jawab penguji menghasilkan daftar permintaan perubahan di `docs/p
 | PP-01 | Catatan peringatan per domain di bawah legenda Cek dihapus. Peringatannya sendiri tetap tampil di hasil Cek (TC-93 sampai TC-95) | `cek.php` |
 | PP-02 | Kotak centang "Tandai juga indikator" hanya dibuat jika laporan masih punya indikator "Belum", hanya tampil saat status Valid atau Tidak valid dipilih, dan labelnya menyebut jumlah dan hasilnya. Teks bantuan yang dobel (placeholder dan teks di bawah kolom catatan) dijadikan satu | `admin/laporan_detail.php`, `assets/js/app.js` |
 | PP-04 | Tombol Hapus nonaktif di daftar indikator diganti teks "Dipakai N laporan" | `admin/indikator.php` |
+| PP-05 langkah 4 | Batas susunan dua tingkat tabel indikator dinaikkan dari 520 px ke 640 px lebar kartu. Kolom verifikasi butuh sekitar 250 px (pilihan "Bukan phishing" sekitar 158 px dan tombol Simpan 68 px), jadi tidak bisa dipersempit. Di tabel ini alamat dilipat di tanda - atau / (`word-break: normal; overflow-wrap: anywhere`), bukan di sembarang huruf | `assets/css/app.css` |
 | PP-05 tahap 1 | Di detail laporan hanya "Simpan status" yang berupa tombol ungu penuh. Tombol Simpan di tiap indikator menjadi tombol garis, agar aksi utama halaman terlihat | `admin/laporan_detail.php` |
 
 **Hasil: percobaan pertama skrip 84 dari 85. TC-60 gagal karena skrip menghitung baris tabel indikator dari form Hapus, sedangkan baris yang dipakai laporan kini tidak punya form itu. Penghitung diubah ke tautan Edit (ada di setiap baris), database diimpor ulang, lalu skrip 85 dari 85 lulus.** Total kasus tidak berubah: 100 tercatat, 1 dicabut, 99 berlaku, 99 lulus.
@@ -323,6 +324,7 @@ Pemeriksaan di Chromium (sesi admin):
 - Daftar indikator: tidak ada tombol nonaktif. Baris dengan 0 laporan tetap punya tombol Hapus.
 - Cek: paragraf catatan tidak ada lagi. Konsol tanpa galat.
 - PP-05 tahap 1, laporan LP-GK3JGUC3: dari semua tombol di halaman, hanya "Simpan status" yang berlatar warna. Tombol Simpan indikator setinggi menu pilihan di sebelahnya (30 px). Skrip dijalankan ulang setelah perubahan ini: 85 dari 85.
+- PP-05 langkah 4, laporan LP-GK3JGUC3 (tiga alamat 33 sampai 40 karakter). Sebelum: alamat terlipat dua baris di 1280 dan 1366 px (kartu 563 dan 613 px, kolom nilai 245 dan 295 px), dipotong di tengah kata. Sesudah: satu baris di 768, 1024, 1280, 1366, 1440, dan 1920 px. Di 375 px dilipat di tanda - (`pembayaran-ukt-` lalu `online[.]example/tagihan`). Tabel dua tingkat sampai 1366 px, tabel biasa mulai 1440 px. Halaman tidak melebar di lebar mana pun. Laporan LP-ALFSKJP6 (alamat 44 karakter) di 1440 px masih dua baris, dilipat di tanda - (`portal-mahasiswa-` lalu `update[.]example/verifikasi`); satu baris mulai 1536 px. Skrip 85 dari 85. Hasil TC-98 di bagian 11 adalah pengukuran dengan batas 520 px.
 
 ### Catatan
 
