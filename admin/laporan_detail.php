@@ -41,9 +41,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif (mb_strlen($note) > 1000) {
                 flash('galat', 'Catatan terlalu panjang (maksimal 1.000 karakter).');
             } else {
+                // Kotak centang "ikut tandai indikator" hanya berlaku untuk status akhir: Valid -> Phishing,
+                // Tidak valid -> Bukan phishing. Hanya indikator yang masih "Belum" yang diubah, karena satu
+                // indikator bisa dipakai laporan lain dan hasil verifikasi yang sudah ada tidak boleh tertimpa.
+                $ikutMinta = !empty($_POST['ikut_indikator']);
+                $vsIkut = ['valid' => 'phishing', 'tidak_valid' => 'bukan_phishing'][$newStatus] ?? null;
+                $pdo->beginTransaction();
                 $pdo->prepare('INSERT INTO status_histories (report_id, status, note, admin_id) VALUES (?, ?, ?, ?)')
                     ->execute([$id, $newStatus, $note !== '' ? $note : null, $admin]);
-                flash('sukses', 'Status berhasil diubah menjadi "' . REPORT_STATUSES[$newStatus]['label'] . '".');
+                $diubah = 0;
+                if ($ikutMinta && $vsIkut) {
+                    $u = $pdo->prepare(
+                        "UPDATE indicators SET verification_status = ?, verified_by = ?, verified_at = NOW()
+                         WHERE verification_status = 'belum'
+                           AND indicator_id IN (SELECT indicator_id FROM report_indicators WHERE report_id = ?)"
+                    );
+                    $u->execute([$vsIkut, $admin, $id]);
+                    $diubah = $u->rowCount();
+                }
+                $pdo->commit();
+                $pesan = 'Status berhasil diubah menjadi "' . REPORT_STATUSES[$newStatus]['label'] . '".';
+                if ($ikutMinta && $vsIkut) {
+                    $pesan .= ' ' . $diubah . ' indikator ditandai "' . VERIFICATION_STATUSES[$vsIkut]['label'] . '".';
+                } elseif ($ikutMinta) {
+                    $pesan .= ' Indikator tidak diubah karena status baru bukan Valid atau Tidak valid.';
+                }
+                flash('sukses', $pesan);
             }
         } elseif ($action === 'verify') {
             $indicatorId = (int) ($_POST['indicator_id'] ?? 0);
@@ -65,6 +88,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('admin/laporan.php');
         }
     } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('[LaPhish] Aksi detail laporan gagal: ' . $e->getMessage());
         flash('galat', 'Perubahan gagal disimpan karena gangguan sistem.');
     }
@@ -78,6 +104,9 @@ $ind = $pdo->prepare(
 );
 $ind->execute([$id]);
 $indicators = $ind->fetchAll();
+// Laporan sudah berstatus akhir tetapi indikatornya belum diverifikasi: Cek masih menampilkan "masih ditinjau"
+$belumDiverifikasi = count(array_filter($indicators, fn($i) => $i['verification_status'] === 'belum'));
+$perluPengingat = in_array($report['status'], ['valid', 'tidak_valid'], true) && $belumDiverifikasi > 0;
 
 $hist = $pdo->prepare(
     'SELECT h.status, h.note, h.changed_at, a.full_name
@@ -102,6 +131,12 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
         </form>
     </div>
 </div>
+
+<?php if ($perluPengingat): ?>
+    <div class="alert alert-warn small" role="status">
+        Laporan ini berstatus <?= e(REPORT_STATUSES[$report['status']]['label']) ?>, tetapi <?= $belumDiverifikasi ?> indikatornya masih "Belum". Halaman Cek masih menampilkannya sebagai "Tercatat, masih ditinjau". Verifikasi di tabel Indikator di bawah.
+    </div>
+<?php endif; ?>
 
 <div class="row g-3">
     <div class="col-lg-7">
@@ -162,6 +197,11 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
                 <label class="form-label small" for="note">Catatan</label>
                 <textarea class="form-control mb-1" id="note" name="note" rows="3" maxlength="1000" placeholder="Catatan ini tampil di halaman Lacak pelapor."></textarea>
                 <div class="form-text mb-3">Tampil ke pelapor. Jangan menulis informasi internal.</div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="ikut_indikator" name="ikut_indikator" value="1">
+                    <label class="form-check-label small" for="ikut_indikator">Tandai juga indikator yang masih "Belum": Phishing jika status Valid, Bukan phishing jika Tidak valid</label>
+                    <div class="form-text">Satu indikator bisa dipakai laporan lain. Periksa nilainya dulu.</div>
+                </div>
                 <button class="btn btn-primary w-100" type="submit">Simpan status</button>
             </form>
         </div>
