@@ -209,13 +209,15 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
                     <?php foreach (STATUS_PILIHAN_ADMIN as $key => $s): ?><option value="<?= $key ?>"<?= $report['status'] === $key ? ' selected' : '' ?>><?= e($s['label']) ?></option><?php endforeach; ?>
                 </select>
                 <label class="form-label small" for="note">Catatan</label>
-                <textarea class="form-control mb-1" id="note" name="note" rows="3" maxlength="1000" placeholder="Catatan ini tampil di halaman Lacak pelapor."></textarea>
-                <div class="form-text mb-3">Tampil ke pelapor. Jangan menulis informasi internal.</div>
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" id="ikut_indikator" name="ikut_indikator" value="1">
-                    <label class="form-check-label small" for="ikut_indikator">Tandai juga indikator yang masih "Belum": Phishing jika status Valid, Bukan phishing jika Tidak valid</label>
-                    <div class="form-text">Satu indikator bisa dipakai laporan lain. Periksa nilainya dulu.</div>
-                </div>
+                <textarea class="form-control mb-1" id="note" name="note" rows="3" maxlength="1000"></textarea>
+                <div class="form-text mb-3">Tampil ke pelapor di halaman Lacak. Jangan menulis informasi internal.</div>
+                <?php if ($belumDiverifikasi > 0): ?>
+                    <?php // Hanya ada jika masih ada indikator "Belum". Dengan JavaScript, hanya tampil saat status Valid atau Tidak valid dipilih. ?>
+                    <div class="form-check mb-3" data-ikut-indikator="<?= $belumDiverifikasi ?>">
+                        <input class="form-check-input" type="checkbox" id="ikut_indikator" name="ikut_indikator" value="1">
+                        <label class="form-check-label small" for="ikut_indikator">Tandai juga <?= $belumDiverifikasi ?> indikator "Belum": Phishing jika Valid, Bukan phishing jika Tidak valid</label>
+                    </div>
+                <?php endif; ?>
                 <button class="btn btn-primary w-100" type="submit">Simpan status</button>
             </form>
         </div>

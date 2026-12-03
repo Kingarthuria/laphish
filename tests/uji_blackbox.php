@@ -190,7 +190,8 @@ if ($awal) {
     // TC-60 daftar indikator dibagi halaman
     $jumlah = [];
     for ($h = 1; $h <= 4; $h++) {
-        $jumlah[] = substr_count($admin->get("admin/indikator.php?halaman=$h")['isi'], 'data-confirm="Hapus indikator');
+        // Dihitung dari tautan Edit (ada di setiap baris). Form Hapus hanya ada di indikator yang tidak dipakai laporan.
+        $jumlah[] = substr_count($admin->get("admin/indikator.php?halaman=$h")['isi'], 'indikator_form.php?id=');
     }
     uji('TC-60', 'Daftar indikator dibagi halaman', $jumlah === [10, 10, 10, 1], json_encode($jumlah));
 

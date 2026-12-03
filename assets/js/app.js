@@ -81,6 +81,26 @@ document.querySelectorAll('[data-lihat-sandi]').forEach(function (button) {
   update();
 })();
 
+// Detail laporan: kotak centang "Tandai juga indikator" hanya tampil saat status Valid atau Tidak valid dipilih,
+// dan labelnya menyebut hasil penandaannya. Tanpa JavaScript, kotak centang tetap tampil dengan label umum.
+(function () {
+  var wadah = document.querySelector('[data-ikut-indikator]');
+  var select = document.getElementById('status');
+  if (!wadah || !select) return;
+  var kotak = wadah.querySelector('input');
+  var label = wadah.querySelector('label');
+  var jumlah = wadah.getAttribute('data-ikut-indikator');
+  var hasil = { valid: 'Phishing', tidak_valid: 'Bukan phishing' };
+  function update() {
+    var tanda = hasil[select.value];
+    wadah.hidden = !tanda;
+    if (!tanda) { kotak.checked = false; return; }
+    label.textContent = 'Tandai juga ' + jumlah + ' indikator "Belum" sebagai ' + tanda;
+  }
+  select.addEventListener('change', update);
+  update();
+})();
+
 // Alamat yang dibedah (hasil Cek) di layar sempit bisa digeser; geser otomatis agar bagian domain langsung terlihat.
 document.querySelectorAll('.lp-url').forEach(function (box) {
   var key = box.querySelector('.lp-seg.key');

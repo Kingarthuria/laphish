@@ -148,6 +148,5 @@ require __DIR__ . '/includes/layout_publik_atas.php';
         <li><span class="st st-green">Sudah diperiksa, tidak terbukti phishing</span><span class="text-muted-lp">Sudah diperiksa dan tidak ditemukan bukti. Tetap periksa pengirimnya.</span></li>
         <li><span class="st st-grey">Belum ada data</span><span class="text-muted-lp">Belum pernah dilaporkan. Itu belum berarti aman.</span></li>
     </ul>
-    <p class="small text-muted-lp mt-3 mb-0">Untuk tautan, hasil "Belum ada data" dan "Tercatat, masih ditinjau" diberi peringatan tambahan jika alamat lain di domain yang sama sudah terverifikasi phishing. Pengecualian: layanan yang dipakai banyak orang, seperti pemendek tautan dan Google Forms.</p>
 </div>
 <?php require __DIR__ . '/includes/layout_publik_bawah.php'; ?>

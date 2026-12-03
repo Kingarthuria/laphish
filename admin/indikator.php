@@ -104,11 +104,16 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
                     <td class="small<?= $i['note'] ? '' : ' text-muted-lp' ?>"><?= $i['note'] ? e($i['note']) : '' ?></td>
                     <td class="pe-3 text-end text-nowrap">
                         <a class="btn btn-sm btn-outline-primary" href="<?= url('admin/indikator_form.php?id=' . (int) $i['indicator_id']) ?>">Edit</a>
-                        <form method="post" action="<?= url('admin/indikator.php') ?>" class="d-inline" data-confirm="Hapus indikator ini? Tindakan ini tidak bisa dibatalkan.">
-                            <input type="hidden" name="action" value="delete">
-                            <input type="hidden" name="id" value="<?= (int) $i['indicator_id'] ?>">
-                            <button class="btn btn-sm <?= $used ? 'btn-outline-secondary' : 'btn-outline-danger' ?>" type="submit"<?= $used ? ' disabled title="Masih terkait laporan"' : '' ?>>Hapus</button>
-                        </form>
+                        <?php if ($used): ?>
+                            <?php // Bukti laporan tidak bisa dihapus (FR-13). Alasannya ditulis, bukan disembunyikan di tooltip tombol nonaktif. ?>
+                            <span class="small text-muted-lp ms-1">Dipakai <?= (int) $i['report_count'] ?> laporan</span>
+                        <?php else: ?>
+                            <form method="post" action="<?= url('admin/indikator.php') ?>" class="d-inline" data-confirm="Hapus indikator ini? Tindakan ini tidak bisa dibatalkan.">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="id" value="<?= (int) $i['indicator_id'] ?>">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
+                            </form>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
