@@ -248,13 +248,16 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <div class="row g-3">
     <div class="col-md-6">
         <div class="card p-3 h-100">
-            <h2 class="fs-6 fw-bold mb-3">Jumlah laporan menurut kategori (semua status)</h2>
+            <?php // Subjudul memberi angka pembagi (semua laporan, semua status), sama dengan Total laporan di atas. ?>
+            <h2 class="fs-6 fw-bold mb-0">Laporan menurut kategori</h2>
+            <p class="small text-muted-lp mb-3">Dari <?= $total ?> laporan</p>
             <?= daftar_batang($byCategory) ?>
         </div>
     </div>
     <div class="col-md-6">
         <div class="card p-3 h-100">
-            <h2 class="fs-6 fw-bold mb-3">Jumlah laporan menurut kanal (semua status)</h2>
+            <h2 class="fs-6 fw-bold mb-0">Laporan menurut kanal</h2>
+            <p class="small text-muted-lp mb-3">Dari <?= $total ?> laporan</p>
             <?= daftar_batang($byChannel) ?>
         </div>
     </div>

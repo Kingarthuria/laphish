@@ -2,7 +2,8 @@
 /**
  * A6: Daftar indikator (FR-10 Read/Delete, FR-13)
  * Indikator yang masih menjadi bukti laporan tidak bisa dihapus (FK RESTRICT);
- * tombol hapusnya dinonaktifkan dan database tetap menolak jika dicoba lewat cara lain.
+ * tombol Hapus hanya muncul untuk indikator yang belum dipakai laporan (kolom Laporan 0), dan database tetap
+ * menolak jika dicoba lewat cara lain. Alasannya ditulis sekali di atas tabel, bukan diulang di setiap baris.
  */
 require __DIR__ . '/../includes/init.php';
 require_admin();
@@ -89,10 +90,11 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <?php if ($indicators): ?>
 <div class="small text-muted-lp mb-2">Indikator <?= rentang_baris($offset, count($indicators)) ?> dari <?= $cocok ?><?= $cocok < $totalSemua ? ' yang cocok (seluruhnya ' . $totalSemua . ')' : '' ?></div>
 <?php endif; ?>
+<p class="small text-muted-lp mb-2">Indikator yang masih dipakai laporan tidak bisa dihapus. Jika ternyata aman, tandai Bukan phishing.</p>
 <div class="card">
     <div class="table-responsive">
         <table class="table align-middle">
-            <thead><tr><th class="ps-3">Jenis</th><th>Nilai</th><th>Verifikasi</th><th class="text-center">Laporan</th><th>Catatan</th><th class="pe-3"></th></tr></thead>
+            <thead><tr><th class="ps-3">Jenis</th><th>Nilai</th><th>Verifikasi</th><th class="text-center">Laporan</th><th>Catatan</th><th class="pe-3 lp-kol-aksi"></th></tr></thead>
             <tbody>
             <?php if (!$indicators): ?><tr><td colspan="6" class="text-center text-muted-lp py-4">Tidak ada indikator yang cocok.</td></tr><?php endif; ?>
             <?php foreach ($indicators as $i): $used = (int) $i['report_count'] > 0; ?>
@@ -102,12 +104,10 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
                     <td><?= verification_badge($i['verification_status']) ?></td>
                     <td class="text-center"><?= (int) $i['report_count'] ?></td>
                     <td class="small<?= $i['note'] ? '' : ' text-muted-lp' ?>"><?= $i['note'] ? e($i['note']) : '' ?></td>
-                    <td class="pe-3 text-end text-nowrap">
+                    <?php // Rata kiri dengan lebar tetap: Edit selalu di posisi yang sama, Hapus menyusul hanya jika boleh. ?>
+                    <td class="pe-3 text-nowrap">
                         <a class="btn btn-sm btn-outline-primary" href="<?= url('admin/indikator_form.php?id=' . (int) $i['indicator_id']) ?>">Edit</a>
-                        <?php if ($used): ?>
-                            <?php // Bukti laporan tidak bisa dihapus (FR-13). Alasannya ditulis, bukan disembunyikan di tooltip tombol nonaktif. ?>
-                            <span class="small text-muted-lp ms-1">Dipakai <?= (int) $i['report_count'] ?> laporan</span>
-                        <?php else: ?>
+                        <?php if (!$used): ?>
                             <form method="post" action="<?= url('admin/indikator.php') ?>" class="d-inline" data-confirm="Hapus indikator ini? Tindakan ini tidak bisa dibatalkan.">
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="id" value="<?= (int) $i['indicator_id'] ?>">
