@@ -3,7 +3,7 @@
 Proyek: **LaPhish: Lapor dan Cek Phishing di Kampus**
 Dasar: kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 di `01_analisis_kebutuhan.md`.
 
-Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. **Total 95 kasus tercatat, 1 dicabut (TC-36), 94 berlaku, 94 lulus.** Skrip otomatis `tests/uji_blackbox.php` (83 kasus HTTP) dijalankan 2026-12-03 pada data awal: **83 dari 83 lulus**.
+Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP (bagian 11). Ditambah TC-96 dan TC-97. **Total 97 kasus tercatat, 1 dicabut (TC-36), 96 berlaku, 96 lulus.** Skrip otomatis `tests/uji_blackbox.php` (85 kasus HTTP) dijalankan 2026-12-03 pada data awal: **85 dari 85 lulus**.
 
 ## 1. Metode
 
@@ -103,7 +103,8 @@ Status: **Lulus** jika hasil aktual sama dengan hasil yang diharapkan.
 | Kasus tambahan, TC-59 sampai TC-74 (bagian 8) | 16 | 0 | 16 | 16 |
 | Perbaikan hasil tinjauan QA, TC-75 sampai TC-88 (bagian 9) | 14 | 0 | 14 | 14 |
 | Perbaikan sebelum pengumpulan, TC-89 sampai TC-95 (bagian 10) | 7 | 0 | 7 | 7 |
-| **Total** | **95** | **1** | **94** | **94** |
+| Tinjauan QA kedua, TC-96 sampai TC-97 (bagian 11) | 2 | 0 | 2 | 2 |
+| **Total** | **97** | **1** | **96** | **96** |
 
 Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8 dan 9. Sebelum 2026-12-03 baris bagian 8 di tabel ini tertulis 15 kasus (TC-59 sampai TC-73) dan belum menghitung TC-74, sehingga totalnya tidak sama dengan keterangan di awal dokumen. Angkanya sudah dibetulkan.
 
@@ -130,6 +131,7 @@ Semua FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 punya minimal satu kasus uji.
 | Sebelum pengumpulan 2026-12-03: kolom cari admin tidak meng-escape `%` dan `_`, sehingga mencari `_` mencocokkan semua laporan (42 dari 42) | `like_escape()` dan `like_mengandung()` di `includes/helpers.php` | TC-91 lulus |
 | Sebelum pengumpulan 2026-12-03: Keluar berupa tautan GET, sehingga situs lain bisa memaksa admin keluar (misalnya lewat gambar) | Keluar menjadi form POST. `admin/logout.php` menolak GET. Cookie session `SameSite=Lax` tidak ikut pada POST dari situs lain | TC-31 (diubah) dan TC-92 lulus |
 | Sebelum pengumpulan 2026-12-03: Cek hanya mencocokkan alamat persis, sehingga jalur lain di domain yang sudah terverifikasi phishing tampil "Belum ada data" | Peringatan per domain (`domain_tercatat_phishing()`) pada hasil "Belum ada data" dan "masih ditinjau", kecuali layanan bersama (`LAYANAN_BERSAMA`) | TC-93 sampai TC-95 lulus |
+| Tinjauan QA kedua 2026-12-03: form yang diubah lewat DevTools bisa mengirim array (misalnya `ticket[]=x`). Di 20 kiriman muncul PHP Warning beserta path folder di komputer, `lapor.php` berhenti dengan Fatal error, dan nama kanal, kategori, serta catatan status tersimpan sebagai teks "Array" | `teks_input()` di `includes/helpers.php` dipakai untuk semua masukan teks dari `$_GET` dan `$_POST`: array dianggap kosong, lalu ditolak oleh validasi yang sudah ada | TC-96 dan TC-97 lulus |
 
 ## 8. Uji ulang setelah perubahan tampilan (2026-11-21)
 
@@ -245,7 +247,7 @@ Sebelum dikumpulkan, aplikasi ditinjau ulang untuk mencari hal yang ambigu bagi 
 | Pemeriksaan di peramban | Tombol Keluar di sidebar (1280 px) dan di laci menu (375 px). Peringatan per domain di Cek (desktop dan 375 px) |
 | Setelah uji | Database dikembalikan dengan mengimpor ulang `database/laphish.sql` setelah setiap putaran |
 
-**Hasil: skrip dijalankan setelah setiap perbaikan: 78 dari 78 (status), 79 dari 79 (pencarian), 80 dari 80 (keluar), dan 83 dari 83 (peringatan per domain). Total 95 kasus tercatat, 1 dicabut, 94 berlaku, 94 lulus.** Percobaan pertama setelah perbaikan pencarian memberi 78 dari 79: TC-91 gagal karena skrip mencari baris "Laporan 1 sampai 10 dari N", padahal baris itu memang tidak tampil jika hasilnya kosong (tabel menulis "Tidak ada laporan yang cocok"). Aplikasinya sudah benar. Skrip diubah agar hasil kosong dihitung 0, lalu dijalankan lagi. Sebagai pembanding, tanpa escape, pola `%_%` cocok dengan 42 dari 42 laporan.
+**Hasil: skrip dijalankan setelah setiap perbaikan: 78 dari 78 (status), 79 dari 79 (pencarian), 80 dari 80 (keluar), dan 83 dari 83 (peringatan per domain). Total sampai tahap ini: 95 kasus tercatat, 1 dicabut, 94 berlaku, 94 lulus (total akhir di bagian 5).** Percobaan pertama setelah perbaikan pencarian memberi 78 dari 79: TC-91 gagal karena skrip mencari baris "Laporan 1 sampai 10 dari N", padahal baris itu memang tidak tampil jika hasilnya kosong (tabel menulis "Tidak ada laporan yang cocok"). Aplikasinya sudah benar. Skrip diubah agar hasil kosong dihitung 0, lalu dijalankan lagi. Sebagai pembanding, tanpa escape, pola `%_%` cocok dengan 42 dari 42 laporan.
 
 | ID | Kebutuhan | Skenario | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
 |---|---|---|---|---|---|---|
@@ -262,3 +264,31 @@ Sebelum dikumpulkan, aplikasi ditinjau ulang untuk mencari hal yang ambigu bagi 
 - **Peringatan per domain bukan vonis:** peringatan hanya muncul jika alamat lain dengan domain pemilik yang sama sudah diverifikasi admin sebagai phishing. Domain tiruan yang hanya mirip tetap tidak terdeteksi.
 - **Daftar layanan bersama sengaja ringkas:** layanan yang tidak ada di daftar `LAYANAN_BERSAMA` dianggap dimiliki satu pihak. Jika satu tautan di layanan seperti itu terverifikasi phishing, tautan lain di domain yang sama ikut diberi peringatan.
 - **`tautan-pendek.example`:** pemendek tautan tiruan di data contoh, dimasukkan ke daftar layanan bersama agar perilakunya sama dengan pemendek tautan sungguhan.
+
+## 11. Uji setelah tinjauan QA kedua (2026-12-03)
+
+Tinjauan kedua mencari masalah yang belum tercatat sebagai batasan dan bisa ditemukan penguji. Salah satu cara uji keamanan yang umum adalah mengubah nama kolom form lewat DevTools atau Burp, misalnya `ticket` menjadi `ticket[]`, sehingga PHP menerima array, bukan teks. Semua halaman yang menerima masukan diuji dengan cara ini (skrip curl sementara). Hasil sebelum perbaikan:
+
+- 20 kiriman menampilkan PHP Warning beserta path folder aplikasi di komputer, karena `display_errors` aktif di XAMPP.
+- `lapor.php` dengan `type[]` dari halaman Cek berhenti dengan Fatal error (TypeError).
+- Kanal dan kategori bernama "Array", serta catatan status "Array", tersimpan di database.
+
+Perbaikan: fungsi `teks_input()` di `includes/helpers.php` mengambil nilai teks dari `$_GET` atau `$_POST`. Jika yang dikirim array, nilainya dianggap kosong, lalu ditolak oleh validasi yang sudah ada (misalnya "Nama wajib diisi"). Masukan angka (`id`, `category_id`) sudah aman karena diubah dengan `(int)` dan tidak memunculkan galat. Struktur database tidak berubah.
+
+| Bagian | Keterangan |
+|---|---|
+| Lingkungan dan data awal | Sama seperti bagian 9 |
+| Kasus HTTP | `tests/uji_blackbox.php`: seluruh 83 kasus sebelumnya ditambah TC-96 dan TC-97 |
+| Uji kepekaan | TC-96 dan TC-97 juga dijalankan pada kode sebelum perbaikan: keduanya gagal (83 dari 85). Artinya kedua kasus memang mendeteksi masalah ini |
+| Setelah uji | Database dikembalikan dengan mengimpor ulang `database/laphish.sql` |
+
+**Hasil: skrip 85 dari 85 lulus pada percobaan pertama. Total 97 kasus tercatat, 1 dicabut, 96 berlaku, 96 lulus.** Skrip curl sementara dijalankan ulang ke semua halaman: tidak ada lagi pesan galat PHP dan tidak ada baris "Array" di database.
+
+| ID | Kebutuhan | Skenario | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|---|---|
+| TC-96 | NFR-07 | Kiriman form berbentuk array di halaman publik dan admin | `ticket[]` di Lacak, `type[]` dan `value[]` di Cek, `type[]` dari Cek ke Lapor, semua kolom Lapor, `username[]` di login, kolom cari dan filter Laporan serta Indikator, form Indikator | Tidak ada pesan galat PHP dan tidak ada path folder. Halaman tetap tampil dengan pesan validasi biasa | 8 kiriman bersih. Lapor dari Cek tetap menampilkan formulir "Laporkan Phishing" | Lulus |
+| TC-97 | NFR-07 | Nilai array tidak tersimpan | `name[]` di form Kanal dan Kategori, `note[]` saat mengubah status laporan TC-88 ke Ditinjau | Kanal dan kategori tidak bertambah. Tidak ada teks "Array" di database | Jumlah kanal dan kategori tetap, 0 baris "Array". Status tetap tersimpan tanpa catatan | Lulus |
+
+### Catatan dan batasan
+
+- **Pesan galat PHP di server online:** perbaikan ini menutup sumber galatnya. Di server online, `display_errors` tetap harus mati agar galat lain yang belum ditemukan tidak menampilkan path (`05_deploy_pemeliharaan.md`, langkah deploy 5).
