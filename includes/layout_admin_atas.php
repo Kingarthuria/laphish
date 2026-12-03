@@ -44,7 +44,8 @@ $me = current_admin();
         <?php endforeach; ?>
         <div class="bottom">
             <div class="who"><?= e($me['name']) ?></div>
-            <a href="<?= url('admin/logout.php') ?>">Keluar</a>
+            <!-- Keluar lewat POST: cookie session SameSite=Lax tidak ikut pada POST dari situs lain, jadi situs lain tidak bisa memaksa admin keluar -->
+            <form method="post" action="<?= url('admin/logout.php') ?>"><button type="submit" class="lp-side-keluar">Keluar</button></form>
         </div>
     </nav>
     <main class="lp-main">

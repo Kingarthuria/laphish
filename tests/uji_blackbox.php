@@ -324,7 +324,13 @@ $r = $anon->post('admin/login.php', ['username' => 'admin', 'password' => 'salah
 uji('TC-29', 'Login dengan password salah', ada($r['isi'], 'Username atau password salah.'));
 $k2 = new Klien($BASE);
 $k2->post('admin/login.php', ['username' => $ADMIN[0], 'password' => $ADMIN[1]]);
-$r = $k2->get('admin/logout.php');
+// TC-92: membuka alamat logout lewat GET (misalnya dipicu situs lain) tidak mengeluarkan admin
+$g = $k2->get('admin/logout.php');
+$g2 = $k2->get('admin/index.php');
+uji('TC-92', 'Membuka alamat logout lewat GET',
+    !ada($g['isi'], 'Anda sudah keluar') && !str_contains($g2['url'], 'login.php')
+    && (bool) preg_match('#<form method="post" action="[^"]*admin/logout\.php">#', $g2['isi']) && !preg_match('#href="[^"]*admin/logout\.php"#', $g2['isi']));
+$r = $k2->post('admin/logout.php', []);
 $r2 = $k2->get('admin/index.php');
 uji('TC-31', 'Logout lalu membuka admin lagi', ada($r['isi'], 'Anda sudah keluar') && str_contains($r2['url'], 'login.php'));
 
