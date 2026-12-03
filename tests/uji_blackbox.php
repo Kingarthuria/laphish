@@ -279,24 +279,35 @@ if ($awal) {
     }
     uji('TC-101', 'Grafik per bulan dan tanda angka belum final sesuai database', $cocok, implode(' ', $ringkas) . " (bulan tanpa laporan: $nol). Titik belum final: $tanda. Keterangan: $harap");
 
-    // TC-102 batang per kategori dan kanal: nama dan angka sesuai database, urut dari terbesar
-    $cocok = true;
+    // TC-102 batang per kategori dan kanal: nama dan angka sesuai database, urut dari terbesar dengan "Lainnya" di akhir,
+    // dan hanya baris tertinggi selain "Lainnya" yang disorot (kelas "puncak"; semua yang sama tinggi ikut disorot).
+    $cocok = true; $sorotHarap = 0; $sorotNama = [];
     foreach (['SELECT c.name, COUNT(r.report_id) n FROM categories c LEFT JOIN reports r ON r.category_id = c.category_id GROUP BY c.category_id, c.name',
               'SELECT ch.name, COUNT(r.report_id) n FROM channels ch LEFT JOIN reports r ON r.channel_id = ch.channel_id GROUP BY ch.channel_id, ch.name'] as $sql) {
         $data = $pdo->query($sql)->fetchAll();
-        usort($data, fn($a, $b) => [$b['n'], $a['name']] <=> [$a['n'], $b['name']]);
+        usort($data, fn($a, $b) => [$a['name'] === 'Lainnya', $b['n'], $a['name']] <=> [$b['name'] === 'Lainnya', $a['n'], $b['name']]);
         $posisi = -1;
         foreach ($data as $r) {
             $p = strpos($dh, '<span>' . htmlspecialchars($r['name'], ENT_QUOTES) . '</span><span class="angka">' . $r['n'] . '</span>');
             $cocok = $cocok && $p !== false && $p > $posisi;
             $posisi = $p === false ? $posisi : $p;
         }
+        $nyata = array_filter($data, fn($r) => $r['name'] !== 'Lainnya');
+        $tertinggi = max(array_column($nyata, 'n'));
+        foreach ($nyata as $r) {
+            if ((int) $tertinggi > 0 && $r['n'] == $tertinggi) {
+                $sorotHarap++; $sorotNama[] = $r['name'];
+                $cocok = $cocok && ada($dh, '<li class="puncak"><div class="baris"><span>' . htmlspecialchars($r['name'], ENT_QUOTES) . '</span>');
+            }
+        }
     }
-    uji('TC-102', 'Batang per kategori dan kanal sesuai database', $cocok);
+    $cocok = $cocok && substr_count($dh, '<li class="puncak">') === $sorotHarap;
+    uji('TC-102', 'Batang per kategori dan kanal sesuai database, Lainnya di akhir, tertinggi disorot', $cocok, 'Disorot: ' . implode(', ', $sorotNama));
 
     // TC-103 kartu ringkasan: kelompok "Perlu tindakan" (jumlah Baru + Ditinjau, umur laporan tertua yang belum diputuskan,
-    // pil Baru dan Ditinjau) dan kelompok "Sudah diputuskan" (jumlah Valid + Tidak valid, pil keduanya). Setiap status
-    // hanya punya satu pil di halaman. Umur dihitung dengan selisih detik dibagi 86.400 (cara berbeda dari aplikasi).
+    // baris Baru dan Ditinjau) dan kelompok "Sudah diputuskan" (jumlah Valid + Tidak valid, baris keduanya, panjang batang
+    // Valid sebagai bagian dari kelompoknya). Setiap status hanya punya satu tautan di halaman.
+    // Umur dihitung dengan selisih detik dibagi 86.400 (cara berbeda dari aplikasi).
     $belumPutus = $pdo->query("SELECT COUNT(*) n, MIN(r.created_at) tertua FROM reports r JOIN v_report_status v ON v.report_id = r.report_id
                                WHERE v.status IN ('baru', 'ditinjau')")->fetch();
     $hari = $belumPutus['tertua'] ? intdiv(time() - (new DateTime($belumPutus['tertua'], $zona))->getTimestamp(), 86400) : null;
@@ -310,7 +321,8 @@ if ($awal) {
         && ada(teks($kartu), 'Baru ' . ($st['baru'] ?? 0)) && ada(teks($kartu), 'Ditinjau ' . ($st['ditinjau'] ?? 0))
         && str_starts_with(teks($putus), (string) ($nValid + $nTidak))
         && ada($putus, 'laporan.php?status=valid"') && ada($putus, 'laporan.php?status=tidak_valid"')
-        && ada(teks($putus), "Valid $nValid") && ada(teks($putus), "Tidak valid $nTidak");
+        && ada(teks($putus), "Valid $nValid") && ada(teks($putus), "Tidak valid $nTidak")
+        && ada($putus, 'lp-titik-valid" style="width: ' . round($nValid / max(1, $nValid + $nTidak) * 100, 1) . '%"');
     foreach (['baru', 'ditinjau', 'valid', 'tidak_valid'] as $k) {
         $cocok = $cocok && substr_count($dh, 'laporan.php?status=' . $k . '"') === 1;
     }

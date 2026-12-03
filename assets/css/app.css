@@ -219,7 +219,7 @@ body.lp-public { min-height: 100vh; display: flex; flex-direction: column; }
 
 .page-head h1 { font-weight: 800; letter-spacing: -.035em; font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.1; }
 
-/* Kartu ringkasan dashboard: "Total laporan" di atas, batang komposisi, lalu dua kelompok yang membagi total itu.
+/* Kartu ringkasan dashboard: "Total laporan" di atas, lalu dua kelompok yang membagi total itu.
    Kelompok "Perlu tindakan" adalah titik baca pertama (latar ungu muda, angka paling besar). */
 .stat .lab { display: flex; align-items: center; gap: .45rem; font-weight: 600; font-size: .92rem; color: var(--lp-dark); min-height: 1.6rem; margin: 0; }
 .stat .ket { margin: .15rem 0 .75rem; color: var(--lp-dark); }
@@ -229,23 +229,21 @@ body.lp-public { min-height: 100vh; display: flex; flex-direction: column; }
 .lp-kelompok-tindakan { background: var(--lp-primary-tint); border-color: var(--lp-primary); }
 .lp-kelompok-tindakan .num { font-size: 3.25rem; }
 .lp-kelompok .ket { margin-bottom: 0; }
-.lp-kelompok .lp-pil-baris { padding-top: .75rem; }
-/* Batang komposisi: satu segmen per status, panjangnya sebanding jumlah, dipisah celah 2 px. Hanya gambaran (aria-hidden). */
-.lp-komposisi { display: flex; gap: 2px; height: .625rem; border-radius: 999px; overflow: hidden; margin: .6rem 0 .85rem; }
-.lp-komposisi span { min-width: 6px; flex-basis: 0; background: var(--c); }
-/* Pil tautan ke daftar laporan per status: bentuk tombol kecil supaya jelas bisa diklik (tinggi 2 rem untuk layar sentuh). */
-.lp-pil-baris { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
-.lp-pil { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; padding: .25rem .7rem; border: 1px solid #8A839C; border-radius: 999px;
-          background: #fff; color: var(--lp-dark); text-decoration: none; font-size: .875rem; }
-.lp-pil strong { font-variant-numeric: tabular-nums; }
-/* Panah digambar dari dua sisi kotak yang diputar, bukan huruf panah (&rsaquo;): huruf itu setinggi huruf kecil sehingga tampak lebih
-   rendah dari teks. Kotak ini diletakkan di tengah tinggi pil oleh align-items: center, sejajar dengan titik warna. */
-.lp-pil .panah { flex: none; width: .4rem; height: .4rem; margin: 0 .15rem 0 .05rem; border-top: 1.5px solid var(--lp-muted);
-                 border-right: 1.5px solid var(--lp-muted); transform: rotate(45deg); }
-.lp-pil:hover { background: var(--lp-primary-tint); color: var(--lp-dark); border-color: var(--lp-primary); }
-.lp-pil:focus-visible { outline: 3px solid var(--lp-primary); outline-offset: 2px; }
-/* Kartu status di dashboard: teks dengan titik warna status, bukan lencana. Lencana dipakai untuk status satu laporan atau indikator. */
-.lp-titik { width: .7rem; height: .7rem; border-radius: 50%; flex: none; background: var(--c); }
+/* Baris status di kelompok: seluruh baris (nama, angka, batang) adalah tautan. Baris didorong ke bawah kelompok
+   (margin-top: auto) supaya kedua kelompok sejajar. Latar sorotan ditarik keluar sedikit (margin negatif) agar
+   teks tetap sejajar dengan judul kelompok. */
+.lp-batang.lp-batang-status { margin-top: auto; padding-top: .75rem; gap: .25rem; }   /* dua kelas: menang atas .lp-batang (margin: 0) di bawah */
+.lp-batang-status a { display: block; margin: 0 -.5rem; padding: .4rem .5rem; border-radius: .5rem; color: var(--lp-dark); text-decoration: none; }
+.lp-batang-status a:hover { background: rgba(101, 63, 153, .1); }
+.lp-batang-status a:focus-visible { outline: 3px solid var(--lp-primary); outline-offset: 0; }
+.lp-batang-status .angka { display: inline-flex; align-items: center; gap: .55rem; }
+.lp-batang.lp-batang-status .isi { background: var(--c); }   /* dua kelas: menang atas .lp-batang .isi yang ditulis lebih bawah */
+.lp-kelompok-tindakan .lp-batang-status .trek { background: #fff; }   /* lintasan ungu muda tak terlihat di latar ungu muda */
+/* Panah digambar dari dua sisi kotak yang diputar, bukan huruf panah (&rsaquo;): huruf itu setinggi huruf kecil sehingga
+   tampak lebih rendah dari teks. Kotak ini diletakkan di tengah tinggi baris oleh align-items: center. */
+.lp-batang-status .panah { flex: none; width: .4rem; height: .4rem; margin-right: .2rem; border-top: 1.5px solid var(--lp-muted);
+                           border-right: 1.5px solid var(--lp-muted); transform: rotate(45deg); }
+/* Warna status sebagai variabel --c, dipakai batang status di kartu ringkasan dashboard. */
 .lp-titik-baru { --c: var(--lp-blue); }
 .lp-titik-ditinjau { --c: var(--lp-orange); }
 .lp-titik-valid { --c: var(--lp-red); }
@@ -315,7 +313,11 @@ body.lp-public { min-height: 100vh; display: flex; flex-direction: column; }
 .lp-batang .baris { display: flex; justify-content: space-between; gap: .75rem; font-size: .92rem; }
 .lp-batang .angka { font-weight: 700; font-variant-numeric: tabular-nums; }
 .lp-batang .trek { height: .45rem; margin-top: .25rem; background: var(--lp-primary-tint); border-radius: .25rem; }
-.lp-batang .isi { height: 100%; background: var(--lp-dark); border-radius: .25rem; }
+/* Batang biasa abu-ungu (#8A839C, 3,0:1 terhadap lintasan), batang tertinggi (kelas "puncak") tinta penuh dan namanya
+   tebal, jadi mata langsung ke nilai tertinggi. Angka tetap tertulis di semua baris. */
+.lp-batang .isi { height: 100%; background: #8A839C; border-radius: .25rem; }
+.lp-batang .puncak .isi { background: var(--lp-dark); }
+.lp-batang .puncak .baris > span:first-child { font-weight: 700; }
 
 /* Detail laporan admin: data pelengkap satu baris di bawah judul, kronologi sebagai isi utama.
    Teks panjang tanpa spasi (tautan di kronologi, email pelapor) dilipat di dalam kartu (TC-99). */

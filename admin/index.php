@@ -16,17 +16,24 @@ foreach ($pdo->query('SELECT status, COUNT(*) AS n FROM v_report_status GROUP BY
 }
 $total = array_sum($byStatus);
 
-$byCategory = $pdo->query(
+// Kategori dan kanal urut dari jumlah terbesar, kecuali "Lainnya" yang selalu di bawah: isinya campuran,
+// jadi tidak ikut bersaing dengan kategori atau kanal yang jelas.
+const NAMA_LAINNYA = 'Lainnya';
+$stmt = $pdo->prepare(
     'SELECT c.name, COUNT(r.report_id) AS n
      FROM categories c LEFT JOIN reports r ON r.category_id = c.category_id
-     GROUP BY c.category_id, c.name ORDER BY n DESC, c.name'
-)->fetchAll();
+     GROUP BY c.category_id, c.name ORDER BY c.name = ?, n DESC, c.name'
+);
+$stmt->execute([NAMA_LAINNYA]);
+$byCategory = $stmt->fetchAll();
 
-$byChannel = $pdo->query(
+$stmt = $pdo->prepare(
     'SELECT ch.name, COUNT(r.report_id) AS n
      FROM channels ch LEFT JOIN reports r ON r.channel_id = ch.channel_id
-     GROUP BY ch.channel_id, ch.name ORDER BY n DESC, ch.name'
-)->fetchAll();
+     GROUP BY ch.channel_id, ch.name ORDER BY ch.name = ?, n DESC, ch.name'
+);
+$stmt->execute([NAMA_LAINNYA]);
+$byChannel = $stmt->fetchAll();
 
 // Dua belas bulan penuh terakhir berdasarkan tanggal laporan masuk (termasuk bulan tanpa laporan).
 // Bulan berjalan tidak digambar: di awal bulan angkanya masih kecil dan garis akan terlihat anjlok.
@@ -77,12 +84,24 @@ if (!$tertua) {
         : 'Yang tertua sudah ' . $hariTunggu . ' hari belum diputuskan.';
 }
 
-/** Tautan berbentuk pil ke daftar laporan dengan satu status: titik warna, nama status, jumlah, dan tanda panah. */
-function pil_status(string $kunci, int $n): string
+/**
+ * Baris status di dalam satu kelompok kartu ringkasan: nama, jumlah, dan panah di satu baris, batang berwarna status
+ * tepat di bawahnya, jadi arti warna terbaca tanpa legenda. Panjang batang adalah bagian dari jumlah kelompok itu
+ * (misalnya Valid 94 dari 105). Setiap baris adalah tautan ke daftar laporan dengan status tersebut.
+ */
+function daftar_status(array $kunci, array $byStatus): string
 {
-    return '<a class="lp-pil" href="' . url('admin/laporan.php?status=' . $kunci) . '">'
-        . '<span class="lp-titik lp-titik-' . e($kunci) . '" aria-hidden="true"></span>'
-        . e(REPORT_STATUSES[$kunci]['label']) . ' <strong>' . $n . '</strong><span class="panah" aria-hidden="true"></span></a>';
+    $jumlah = max(1, array_sum(array_map(fn($k) => $byStatus[$k], $kunci)));
+    $html = '<ul class="lp-batang lp-batang-status">';
+    foreach ($kunci as $k) {
+        $n = $byStatus[$k];
+        $html .= '<li><a href="' . url('admin/laporan.php?status=' . $k) . '">'
+            . '<div class="baris"><span>' . e(REPORT_STATUSES[$k]['label']) . '</span> <span class="angka">' . $n
+            . '<span class="panah" aria-hidden="true"></span></span></div>'
+            . '<div class="trek" aria-hidden="true"><div class="isi lp-titik-' . e($k) . '" style="width: ' . round($n / $jumlah * 100, 1) . '%"></div></div>'
+            . '</a></li>';
+    }
+    return $html . '</ul>';
 }
 
 /**
@@ -163,14 +182,21 @@ function keterangan_sementara(array $bulan): string
         . '<span><strong>Belum final:</strong> ' . e($isi) . '</span></p>';
 }
 
-/** Daftar batang mendatar: nama dan angka sebagai teks, batang hanya hiasan (lebarnya relatif terhadap nilai terbesar). */
+/**
+ * Daftar batang mendatar: nama dan angka sebagai teks, batang hanya penanda besar-kecilnya (lebarnya relatif terhadap
+ * nilai terbesar). Baris dengan nilai tertinggi disorot (batang tinta penuh, nama tebal); jika ada yang sama tinggi,
+ * semuanya disorot. "Lainnya" tidak pernah disorot karena isinya campuran dan tidak bisa ditindaklanjuti.
+ */
 function daftar_batang(array $baris): string
 {
     $max = max(1, (int) max(array_column($baris, 'n') ?: [0]));
+    $nyata = array_filter($baris, fn($b) => $b['name'] !== NAMA_LAINNYA);
+    $puncak = (int) max(array_column($nyata, 'n') ?: [0]);
     $html = '<ul class="lp-batang">';
     foreach ($baris as $b) {
         $n = (int) $b['n'];
-        $html .= '<li><div class="baris"><span>' . e($b['name']) . '</span><span class="angka">' . $n . '</span></div>'
+        $sorot = $puncak > 0 && $n === $puncak && $b['name'] !== NAMA_LAINNYA;
+        $html .= '<li' . ($sorot ? ' class="puncak"' : '') . '><div class="baris"><span>' . e($b['name']) . '</span><span class="angka">' . $n . '</span></div>'
             . '<div class="trek" aria-hidden="true"><div class="isi" style="width: ' . round($n / $max * 100, 1) . '%"></div></div></li>';
     }
     return $html . '</ul>';
@@ -188,30 +214,24 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 ?>
 <div class="page-head"><h1 class="h4 fw-bold mb-0">Dashboard</h1><span class="small text-muted-lp">Data per <?= e(date('d/m/Y H.i')) ?></span></div>
 
-<?php // Satu kartu: total di atas, batang komposisi, lalu total dibagi dua kelompok (belum dan sudah diputuskan).
+<?php // Satu kartu: total di atas, lalu total dibagi dua kelompok (belum dan sudah diputuskan).
       // Setiap status hanya muncul sekali. Kelompok "Perlu tindakan" diberi latar dan angka terbesar: titik baca pertama. ?>
 <div class="card stat lp-ringkasan p-3 mb-4">
-    <div class="lp-total"><h2 class="lab">Total laporan</h2><span class="num-total"><?= $total ?></span></div>
-    <?php // Batang komposisi hanya gambaran; jumlah tiap status ditulis di pil di bawahnya. ?>
-    <div class="lp-komposisi" aria-hidden="true">
-        <?php foreach ($byStatus as $kunci => $n): if ($n > 0): ?>
-            <span class="lp-titik-<?= e($kunci) ?>" style="flex-grow: <?= $n ?>"></span>
-        <?php endif; endforeach; ?>
-    </div>
+    <div class="lp-total mb-3"><h2 class="lab">Total laporan</h2><span class="num-total"><?= $total ?></span></div>
     <div class="row g-3">
         <div class="col-sm-6">
             <div class="lp-kelompok lp-kelompok-tindakan">
                 <h3 class="lab">Perlu tindakan</h3>
                 <div class="num"><?= $perluTindakan ?></div>
                 <p class="ket"><?= e($ketTindakan) ?></p>
-                <div class="lp-pil-baris"><?= pil_status('baru', $byStatus['baru']) ?><?= pil_status('ditinjau', $byStatus['ditinjau']) ?></div>
+                <?= daftar_status(['baru', 'ditinjau'], $byStatus) ?>
             </div>
         </div>
         <div class="col-sm-6">
             <div class="lp-kelompok">
                 <h3 class="lab">Sudah diputuskan</h3>
                 <div class="num"><?= $byStatus['valid'] + $byStatus['tidak_valid'] ?></div>
-                <div class="lp-pil-baris"><?= pil_status('valid', $byStatus['valid']) ?><?= pil_status('tidak_valid', $byStatus['tidak_valid']) ?></div>
+                <?= daftar_status(['valid', 'tidak_valid'], $byStatus) ?>
             </div>
         </div>
     </div>
