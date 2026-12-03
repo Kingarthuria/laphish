@@ -10,7 +10,7 @@ require __DIR__ . '/../includes/init.php';
 require_admin();
 
 $pdo = db();
-$id = (int) ($_GET['id'] ?? 0);
+$id = id_input($_GET, 'id');
 
 $stmt = $pdo->prepare(
     'SELECT r.*, c.name AS category, ch.name AS channel, rp.name AS reporter_name, rp.email AS reporter_email, s.status
@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 flash('sukses', $pesan);
             }
         } elseif ($action === 'verify') {
-            $indicatorId = (int) ($_POST['indicator_id'] ?? 0);
+            $indicatorId = id_input($_POST, 'indicator_id');
             $vs = teks_input($_POST, 'verification_status');
             $owned = $pdo->prepare('SELECT 1 FROM report_indicators WHERE report_id = ? AND indicator_id = ?');
             $owned->execute([$id, $indicatorId]);

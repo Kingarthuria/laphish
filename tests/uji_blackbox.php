@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-110 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
+ * TC-101 sampai TC-111 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -914,6 +914,23 @@ uji('TC-97', 'Kiriman berbentuk array tidak tersimpan sebagai teks "Array"',
     $adaArray === 0 && $hitung('channels') === $kanal0 && $hitung('categories') === $kat0
     && !$galatPhp($rK['isi']) && !$galatPhp($rT['isi']),
     "baris Array=$adaArray, kanal $kanal0 -> " . $hitung('channels') . ", kategori $kat0 -> " . $hitung('categories'));
+
+// TC-111: id berbentuk array tidak dibaca sebagai id 1. Dulu (int) ['6'] = 1, sehingga kanal tersimpan sebagai Email,
+// hapus kategori memproses kategori 1, dan verifikasi cepat bisa mengenai indikator 1.
+$lap111 = $baris('SELECT report_id, category_id, channel_id FROM reports WHERE channel_id <> 1 ORDER BY report_id LIMIT 1');
+$rE = $admin->post("admin/laporan_edit.php?id={$lap111['report_id']}", ['category_id' => (string) $lap111['category_id'], 'channel_id' => ['6']]);
+$editAman = ada($rE['isi'], 'Pilih kanal.') && !ada($rE['isi'], 'Pilih kategori.')
+    && (int) $satu('SELECT channel_id FROM reports WHERE report_id = ?', [$lap111['report_id']]) === (int) $lap111['channel_id'];
+$kat111 = $hitung('categories');
+$rH = $admin->post('admin/kategori.php', ['action' => 'delete', 'id' => [(string) $kat['Pencurian akun']]]);
+$hapusAman = ada($rH['isi'], 'Kategori tidak ditemukan.') && !ada($rH['isi'], 'masih dipakai') && $hitung('categories') === $kat111;
+$ind111 = $baris('SELECT ri.report_id, i.indicator_id, i.verification_status FROM report_indicators ri JOIN indicators i ON i.indicator_id = ri.indicator_id ORDER BY i.indicator_id LIMIT 1');
+$vs111 = $ind111['verification_status'] === 'phishing' ? 'bukan_phishing' : 'phishing';
+$rV = $admin->post("admin/laporan_detail.php?id={$ind111['report_id']}", ['action' => 'verify', 'indicator_id' => [(string) $ind111['indicator_id']], 'verification_status' => $vs111]);
+$verifAman = ada($rV['isi'], 'Verifikasi tidak valid.')
+    && $satu('SELECT verification_status FROM indicators WHERE indicator_id = ?', [$ind111['indicator_id']]) === $ind111['verification_status'];
+uji('TC-111', 'Id berbentuk array ditolak, tidak dibaca sebagai id 1',
+    $editAman && $hapusAman && $verifAman, json_encode(['edit' => $editAman, 'hapus' => $hapusAman, 'verifikasi' => $verifAman]));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {

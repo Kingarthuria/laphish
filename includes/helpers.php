@@ -43,6 +43,18 @@ function teks_input(array $sumber, string $kunci, string $bawaan = ''): string
     return is_string($nilai) ? $nilai : '';
 }
 
+/**
+ * Nomor id (atau nomor halaman) dari $_GET atau $_POST (NFR-07). Hasilnya 0 jika nilai bukan teks berisi angka saja.
+ * (int) tidak dipakai langsung: (int) pada array menghasilkan 1, sehingga kiriman channel_id[]=6 terbaca sebagai id 1
+ * (data lain yang diubah atau dihapus). (int) juga menerima "6abc" sebagai 6 dan "1e3" sebagai 1000.
+ * Nilai 0 selalu berarti "tidak ada", karena id di database dimulai dari 1.
+ */
+function id_input(array $sumber, string $kunci): int
+{
+    $nilai = $sumber[$kunci] ?? '';
+    return is_string($nilai) && preg_match('/^[0-9]{1,9}$/', $nilai) ? (int) $nilai : 0;
+}
+
 /* ---------------- Pesan flash (tampil sekali setelah redirect) ---------------- */
 
 /** @param string $type sukses | galat | info | peringatan */
@@ -346,7 +358,7 @@ const PER_HALAMAN = 10;
 function halaman_sekarang(int $totalBaris): array
 {
     $jumlah = max(1, (int) ceil($totalBaris / PER_HALAMAN));
-    $halaman = min(max((int) ($_GET['halaman'] ?? 1), 1), $jumlah);
+    $halaman = min(max(id_input($_GET, 'halaman'), 1), $jumlah);
     return [$halaman, $jumlah, ($halaman - 1) * PER_HALAMAN];
 }
 

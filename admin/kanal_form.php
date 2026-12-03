@@ -6,7 +6,7 @@ require __DIR__ . '/../includes/init.php';
 require_admin();
 
 $pdo = db();
-$id = (int) ($_GET['id'] ?? 0);
+$id = id_input($_GET, 'id');
 $editing = $id > 0;
 $item = ['name' => ''];
 

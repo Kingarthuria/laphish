@@ -12,7 +12,7 @@ $categories = db()->query('SELECT category_id, name FROM categories ORDER BY nam
 
 $q = trim(teks_input($_GET, 'q'));
 $status = teks_input($_GET, 'status');
-$categoryId = (int) ($_GET['category_id'] ?? 0);
+$categoryId = id_input($_GET, 'category_id');
 $from = teks_input($_GET, 'from');
 $to = teks_input($_GET, 'to');
 

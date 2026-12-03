@@ -9,7 +9,7 @@ require __DIR__ . '/../includes/init.php';
 require_admin();
 
 $pdo = db();
-$id = (int) ($_GET['id'] ?? 0);
+$id = id_input($_GET, 'id');
 $stmt = $pdo->prepare('SELECT report_id, ticket_code, category_id, channel_id, incident_date, chronology FROM reports WHERE report_id = ?');
 $stmt->execute([$id]);
 $report = $stmt->fetch();
@@ -24,8 +24,8 @@ $errors = [];
 $old = $report;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $old['category_id'] = (int) ($_POST['category_id'] ?? 0);
-    $old['channel_id'] = (int) ($_POST['channel_id'] ?? 0);
+    $old['category_id'] = id_input($_POST, 'category_id');
+    $old['channel_id'] = id_input($_POST, 'channel_id');
 
     if (!in_array($old['category_id'], array_map('intval', array_column($categories, 'category_id')), true)) {
         $errors[] = 'Pilih kategori.';

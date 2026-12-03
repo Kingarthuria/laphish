@@ -12,7 +12,7 @@ require_admin();
 $pdo = db();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
-    $id = (int) ($_POST['id'] ?? 0);
+    $id = id_input($_POST, 'id');
     try {
         $stmt = $pdo->prepare('DELETE FROM indicators WHERE indicator_id = ?');
         $stmt->execute([$id]);

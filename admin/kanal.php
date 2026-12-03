@@ -9,7 +9,7 @@ require_admin();
 $pdo = db();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
-    $id = (int) ($_POST['id'] ?? 0);
+    $id = id_input($_POST, 'id');
     $name = $pdo->prepare('SELECT name FROM channels WHERE channel_id = ?');
     $name->execute([$id]);
     $name = (string) $name->fetchColumn();
