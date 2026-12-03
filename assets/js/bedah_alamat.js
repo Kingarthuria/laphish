@@ -11,8 +11,24 @@
   var verdict = document.getElementById('bedahVonis');
   var chips = Array.prototype.slice.call(document.querySelectorAll('.lp-chip'));
 
-  // Akhiran domain Indonesia bertingkat: domain = tiga label terakhir (contoh: kampus.ac.id).
-  var TLD2 = ['ac.id', 'co.id', 'go.id', 'or.id', 'sch.id', 'web.id', 'my.id', 'net.id', 'mil.id'];
+  // Akhiran domain bertingkat (kampus.ac.id, situs.co.uk) dan layanan hosting (nama.github.io).
+  // Daftarnya hanya ada di PHP (AKHIRAN_DOMAIN di includes/helpers.php) dan dikirim lewat atribut data-akhiran.
+  var AKHIRAN = { bertingkat: [], hosting: [] };
+  try {
+    var dariHalaman = JSON.parse(form.closest('[data-akhiran]').getAttribute('data-akhiran'));
+    AKHIRAN.bertingkat = dariHalaman.bertingkat || [];
+    AKHIRAN.hosting = dariHalaman.hosting || [];
+  } catch (e) { /* tanpa daftar: pemilik = dua label terakhir */ }
+
+  // Sama dengan domain_pemilik() di PHP: akhiran terpanjang yang cocok, lalu satu label di kirinya.
+  function domainPemilik(labels) {
+    for (var k = Math.min(3, labels.length - 1); k >= 2; k--) {
+      var akhiran = labels.slice(-k).join('.').toLowerCase();
+      if (AKHIRAN.hosting.indexOf(akhiran) !== -1) return { n: k + 1, hosting: true };
+      if (AKHIRAN.bertingkat.indexOf(akhiran) !== -1) return { n: k + 1, hosting: false };
+    }
+    return { n: Math.min(2, labels.length), hosting: false };
+  }
 
   // Tampilan "defanged" seperti di halaman Cek: titik menjadi [.] dan http menjadi hxxp.
   function defang(text) {
@@ -48,10 +64,11 @@
     if (labels.some(function (l) { return l === ''; })) return null;
 
     var isIp = /^\d+(\.\d+){3}$/.test(host);
-    var n = isIp ? labels.length : (TLD2.indexOf(labels.slice(-2).join('.').toLowerCase()) !== -1 ? 3 : 2);
+    var milik = isIp ? { n: labels.length, hosting: false } : domainPemilik(labels);
+    var n = milik.n;
     var domain = labels.slice(-n).join('.');
     var sub = labels.slice(0, -n).join('.');
-    return { scheme: scheme, userinfo: userinfo, sub: sub ? sub + '.' : '', domain: domain, port: port, rest: rest, isIp: isIp };
+    return { scheme: scheme, userinfo: userinfo, sub: sub ? sub + '.' : '', domain: domain, hosting: milik.hosting, port: port, rest: rest, isIp: isIp };
   }
 
   function segment(text, label, cls) {
@@ -78,7 +95,7 @@
     if (p.scheme) out.appendChild(segment(p.scheme, 'protokol', 'dim'));
     if (p.userinfo) out.appendChild(segment(p.userinfo, 'sebelum @: diabaikan', 'dim'));
     if (p.sub) out.appendChild(segment(p.sub, 'subdomain: bebas dibuat', 'dim'));
-    out.appendChild(segment(p.domain, 'domain: pemilik situs', 'key'));
+    out.appendChild(segment(p.domain, p.hosting ? 'domain: akun hosting, bebas didaftar' : 'domain: pemilik situs', 'key'));
     if (p.port) out.appendChild(segment(p.port, 'port', 'dim'));
     if (p.rest) out.appendChild(segment(p.rest, 'jalur', 'dim'));
     // Layar sempit: alamat bisa digeser, jadi geser otomatis agar bagian domain langsung terlihat.

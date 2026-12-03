@@ -62,6 +62,34 @@ function refang(string $value): string
     return preg_replace('#^hxxp#i', 'http', str_replace('[.]', '.', $value));
 }
 
+/**
+ * Parameter pelacak kampanye dan klik. Nilainya berbeda di setiap tautan yang dibagikan, padahal tujuannya sama,
+ * sehingga ikut dibuang saat normalisasi. Parameter lain (misalnya ?ref= atau ?id=) dibiarkan, karena bisa menjadi
+ * bagian penting tautan phishing. Semua parameter berawalan utm_ juga dibuang.
+ */
+const PARAMETER_PELACAK = ['fbclid', 'gclid', 'dclid', 'gbraid', 'wbraid', 'msclkid', 'igshid', 'yclid', 'twclid', 'ttclid', 'li_fat_id', 'mc_cid', 'mc_eid', '_ga', '_gl'];
+
+/**
+ * Dari bagian URL setelah nama domain (jalur, ?parameter, #bagian): buang #bagian dan parameter pelacak.
+ * #bagian tidak pernah dikirim peramban ke server, jadi tidak mengubah halaman yang dituju.
+ */
+function buang_pelacak(string $rest): string
+{
+    $hash = strpos($rest, '#');
+    if ($hash !== false) {
+        $rest = substr($rest, 0, $hash);
+    }
+    $tanya = strpos($rest, '?');
+    if ($tanya === false) {
+        return $rest;
+    }
+    $sisa = array_filter(explode('&', substr($rest, $tanya + 1)), function (string $pasangan): bool {
+        $nama = strtolower(urldecode(explode('=', $pasangan, 2)[0]));
+        return $pasangan !== '' && !str_starts_with($nama, 'utm_') && !in_array($nama, PARAMETER_PELACAK, true);
+    });
+    return substr($rest, 0, $tanya) . ($sisa ? '?' . implode('&', $sisa) : '');
+}
+
 /** Normalisasi nilai indikator sesuai docs/02a_desain_database.md bagian 8. */
 function normalize_indicator(string $type, string $raw): string
 {
@@ -86,7 +114,7 @@ function normalize_indicator(string $type, string $raw): string
             if (preg_match('/[^\x00-\x7F]/', $host) && function_exists('idn_to_ascii')) {
                 $host = idn_to_ascii($host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46) ?: $host;
             }
-            return rtrim(strtolower($host) . $rest, '/?#');
+            return rtrim(strtolower($host) . buang_pelacak($rest), '/?');
         case 'email':
             return strtolower(str_replace('[.]', '.', $raw));
         case 'phone':
@@ -142,9 +170,52 @@ function defang(string $value): string
 }
 
 /**
+ * Akhiran domain yang pemiliknya berada satu label di kirinya, untuk tampilan bedah alamat.
+ * - bertingkat: akhiran negara bertingkat, contoh kampus.ac.id dan situs.co.uk.
+ * - hosting   : layanan hosting dan blog yang memberi setiap akun subdomain sendiri, contoh nama.github.io.
+ * Daftar ini sengaja ringkas (bukan Public Suffix List lengkap), jadi akhiran yang tidak ada di sini
+ * dianggap biasa: pemilik = dua label terakhir.
+ * Satu-satunya sumber daftar: beranda menerimanya lewat atribut data-akhiran di index.php,
+ * dan assets/js/bedah_alamat.js tidak menyimpan salinan.
+ */
+const AKHIRAN_DOMAIN = [
+    'bertingkat' => [
+        'ac.id', 'co.id', 'go.id', 'or.id', 'sch.id', 'web.id', 'my.id', 'net.id', 'mil.id', 'biz.id', 'desa.id', 'ponpes.id',
+        'co.uk', 'ac.uk', 'org.uk', 'gov.uk', 'com.au', 'net.au', 'org.au', 'edu.au', 'gov.au',
+        'com.my', 'edu.my', 'gov.my', 'com.sg', 'edu.sg', 'gov.sg', 'com.ph', 'com.vn', 'co.th', 'ac.th',
+        'co.jp', 'ac.jp', 'co.kr', 'com.cn', 'com.hk', 'co.in', 'ac.in', 'co.nz', 'co.za', 'com.br', 'com.tr', 'com.mx',
+    ],
+    'hosting' => [
+        'github.io', 'gitlab.io', 'netlify.app', 'vercel.app', 'pages.dev', 'workers.dev', 'web.app', 'firebaseapp.com',
+        'herokuapp.com', 'onrender.com', 'glitch.me', 'repl.co', 'ngrok-free.app', 'ngrok.io', 'trycloudflare.com',
+        'blogspot.com', 'wordpress.com', 'wixsite.com', 'weebly.com', 'webflow.io', 'framer.website', '000webhostapp.com',
+    ],
+];
+
+/**
+ * Berapa label terakhir yang menjadi domain pemilik, dan apakah akhirannya layanan hosting.
+ * Akhiran terpanjang yang cocok dipakai; tanpa akhiran yang cocok, pemilik = dua label terakhir.
+ * @return array{0:int,1:bool}
+ */
+function domain_pemilik(array $labels): array
+{
+    $total = count($labels);
+    for ($k = min(3, $total - 1); $k >= 2; $k--) {
+        $akhiran = implode('.', array_slice($labels, -$k));
+        if (in_array($akhiran, AKHIRAN_DOMAIN['hosting'], true)) {
+            return [$k + 1, true];
+        }
+        if (in_array($akhiran, AKHIRAN_DOMAIN['bertingkat'], true)) {
+            return [$k + 1, false];
+        }
+    }
+    return [min(2, $total), false];
+}
+
+/**
  * Memecah URL yang sudah dinormalisasi (tanpa skema) menjadi subdomain, domain pemilik, port, dan jalur.
  * Hanya untuk tampilan "bedah alamat" di halaman Cek; tidak dipakai untuk keputusan apa pun.
- * Domain = dua label terakhir, atau tiga untuk akhiran Indonesia bertingkat (kampus.ac.id).
+ * Domain pemilik ditentukan domain_pemilik() (contoh: kampus.ac.id, situs.co.uk, nama.github.io).
  */
 function url_segments(string $normalized): array
 {
@@ -157,18 +228,17 @@ function url_segments(string $normalized): array
         $host = substr($host, 0, -strlen($port));
     }
     $labels = explode('.', $host);
-    $twoLevel = ['ac.id', 'co.id', 'go.id', 'or.id', 'sch.id', 'web.id', 'my.id', 'net.id', 'mil.id'];
     if (preg_match('/^\d+(\.\d+){3}$/', $host)) {
-        $n = count($labels); // alamat berupa angka (IP): seluruhnya dianggap satu kesatuan
+        [$n, $hosting] = [count($labels), false]; // alamat berupa angka (IP): seluruhnya dianggap satu kesatuan
     } else {
-        $n = count($labels) >= 3 && in_array(implode('.', array_slice($labels, -2)), $twoLevel, true) ? 3 : 2;
+        [$n, $hosting] = domain_pemilik($labels);
     }
-    $n = min($n, count($labels));
     return [
-        'sub'    => count($labels) > $n ? implode('.', array_slice($labels, 0, -$n)) . '.' : '',
-        'domain' => implode('.', array_slice($labels, -$n)),
-        'port'   => $port,
-        'rest'   => $rest,
+        'sub'     => count($labels) > $n ? implode('.', array_slice($labels, 0, -$n)) . '.' : '',
+        'domain'  => implode('.', array_slice($labels, -$n)),
+        'hosting' => $hosting,
+        'port'    => $port,
+        'rest'    => $rest,
     ];
 }
 

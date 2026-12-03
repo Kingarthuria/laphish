@@ -53,7 +53,7 @@ if ($result) {
     if ($type === 'url') {
         $p = url_segments($result['value']);
         $valueBlock = '<div class="lp-url my-2">';
-        foreach ([[$p['sub'], 'subdomain: bebas dibuat', 'dim'], [$p['domain'], 'domain: pemilik situs', 'key'], [$p['port'], 'port', 'dim'], [$p['rest'], 'jalur', 'dim']] as [$text, $label, $cls]) {
+        foreach ([[$p['sub'], 'subdomain: bebas dibuat', 'dim'], [$p['domain'], $p['hosting'] ? 'domain: akun hosting, bebas didaftar' : 'domain: pemilik situs', 'key'], [$p['port'], 'port', 'dim'], [$p['rest'], 'jalur', 'dim']] as [$text, $label, $cls]) {
             if ($text !== '') {
                 $valueBlock .= '<div class="lp-seg ' . $cls . '"><code>' . e(defang($text)) . '</code><small>' . e($label) . '</small></div>';
             }

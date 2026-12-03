@@ -19,7 +19,7 @@ require __DIR__ . '/includes/layout_publik_atas.php';
             <a class="btn btn-outline-primary btn-lg mb-2" href="<?= url('lapor.php') ?>">Buat laporan</a>
         </div>
         <div class="col-lg-7">
-            <section class="lp-lens" aria-label="Bedah alamat tautan">
+            <section class="lp-lens" aria-label="Bedah alamat tautan" data-akhiran="<?= e(json_encode(AKHIRAN_DOMAIN)) ?>">
                 <form id="bedahForm" class="d-flex flex-column flex-sm-row gap-2" autocomplete="off">
                     <label class="visually-hidden" for="bedahInput">Tautan yang ingin dibedah</label>
                     <input class="form-control lp-mono" id="bedahInput" type="text" spellcheck="false" value="https://login.kampus-sso.verifikasi-akun.top/masuk">
