@@ -95,7 +95,7 @@ Penyesuaian berikut belum diperlukan di localhost, tetapi dikerjakan sebelum apl
 | No | Penyesuaian | Alasan |
 |---|---|---|
 | P1 | Cookie session diberi atribut `secure` saat diakses lewat HTTPS | Cookie login tidak terkirim lewat koneksi tanpa enkripsi |
-| P2 | Token CSRF pada semua form admin | Saat ini perlindungan bergantung pada cookie `SameSite=Lax` (karena itu tombol Keluar memakai POST: cookie tidak ikut pada POST dari situs lain). Token CSRF menambah lapisan pengaman yang tidak bergantung pada browser |
+| P2 | Token CSRF pada semua form admin | Saat ini perlindungan bergantung pada cookie `SameSite=Lax` (karena itu tombol Keluar memakai POST: cookie tidak ikut pada POST dari situs lain). Token CSRF menambah lapisan pengaman yang tidak bergantung pada browser. Token yang sama bisa dibuat sekali pakai, sehingga kiriman ganda juga ditolak di server (saat ini dicegah lewat JavaScript, `04_pengujian.md` bagian 11) |
 | P3 | Batas percobaan login (misalnya jeda setelah 5 kali gagal) | Mencegah tebak password berulang |
 | P4 | Pembatasan kiriman di formulir Lapor (misalnya *honeypot* dan batas kiriman per sesi) | Formulir publik tanpa login rawan dikirimi laporan sampah |
 | P5 | User database khusus dengan hak terbatas (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) | Di XAMPP aplikasi memakai `root`. Di server unit TI dibuat user khusus. Di hosting, user diberikan oleh panel |
