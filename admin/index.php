@@ -1,7 +1,7 @@
 <?php
 /**
  * A2: Dashboard rekap (FR-07)
- * Kartu "Perlu tindakan" dan "Total laporan" beserta komposisi statusnya, grafik garis per bulan beserta keterangan angka yang belum final, dan batang per kategori
+ * Kartu "Total laporan" yang dibagi menjadi "Perlu tindakan" dan "Sudah diputuskan", grafik garis per bulan beserta keterangan angka yang belum final, dan batang per kategori
  * serta kanal. Semua angka dihitung langsung dengan kueri GROUP BY, tanpa tabel tambahan.
  * Grafik dibuat sendiri (SVG, HTML, dan CSS) tanpa library, dan angkanya tetap tertulis sebagai teks.
  */
@@ -82,7 +82,7 @@ function pil_status(string $kunci, int $n): string
 {
     return '<a class="lp-pil" href="' . url('admin/laporan.php?status=' . $kunci) . '">'
         . '<span class="lp-titik lp-titik-' . e($kunci) . '" aria-hidden="true"></span>'
-        . e(REPORT_STATUSES[$kunci]['label']) . ' <strong>' . $n . '</strong><span class="panah" aria-hidden="true">&rsaquo;</span></a>';
+        . e(REPORT_STATUSES[$kunci]['label']) . ' <strong>' . $n . '</strong><span class="panah" aria-hidden="true"></span></a>';
 }
 
 /**
@@ -188,28 +188,31 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 ?>
 <div class="page-head"><h1 class="h4 fw-bold mb-0">Dashboard</h1><span class="small text-muted-lp">Data per <?= e(date('d/m/Y H.i')) ?></span></div>
 
-<div class="row g-3 mb-4">
-    <div class="col-lg-5">
-        <div class="card stat lp-kartu-tindakan p-3 h-100">
-            <h2 class="lab">Perlu tindakan</h2>
-            <div class="num"><?= $perluTindakan ?></div>
-            <p class="ket"><?= e($ketTindakan) ?></p>
-            <?php if ($perluTindakan > 0): ?>
-                <div class="lp-pil-baris"><?= pil_status('baru', $byStatus['baru']) ?><?= pil_status('ditinjau', $byStatus['ditinjau']) ?></div>
-            <?php endif; ?>
-        </div>
+<?php // Satu kartu: total di atas, batang komposisi, lalu total dibagi dua kelompok (belum dan sudah diputuskan).
+      // Setiap status hanya muncul sekali. Kelompok "Perlu tindakan" diberi latar dan angka terbesar: titik baca pertama. ?>
+<div class="card stat lp-ringkasan p-3 mb-4">
+    <div class="lp-total"><h2 class="lab">Total laporan</h2><span class="num-total"><?= $total ?></span></div>
+    <?php // Batang komposisi hanya gambaran; jumlah tiap status ditulis di pil di bawahnya. ?>
+    <div class="lp-komposisi" aria-hidden="true">
+        <?php foreach ($byStatus as $kunci => $n): if ($n > 0): ?>
+            <span class="lp-titik-<?= e($kunci) ?>" style="flex-grow: <?= $n ?>"></span>
+        <?php endif; endforeach; ?>
     </div>
-    <div class="col-lg-7">
-        <div class="card stat p-3 h-100">
-            <h2 class="lab">Total laporan</h2>
-            <div class="num"><?= $total ?></div>
-            <?php // Batang komposisi hanya gambaran; jumlah tiap status ditulis di pil di bawahnya. ?>
-            <div class="lp-komposisi" aria-hidden="true">
-                <?php foreach ($byStatus as $kunci => $n): if ($n > 0): ?>
-                    <span class="lp-titik-<?= e($kunci) ?>" style="flex-grow: <?= $n ?>"></span>
-                <?php endif; endforeach; ?>
+    <div class="row g-3">
+        <div class="col-sm-6">
+            <div class="lp-kelompok lp-kelompok-tindakan">
+                <h3 class="lab">Perlu tindakan</h3>
+                <div class="num"><?= $perluTindakan ?></div>
+                <p class="ket"><?= e($ketTindakan) ?></p>
+                <div class="lp-pil-baris"><?= pil_status('baru', $byStatus['baru']) ?><?= pil_status('ditinjau', $byStatus['ditinjau']) ?></div>
             </div>
-            <div class="lp-pil-baris"><?php foreach ($byStatus as $kunci => $n): ?><?= pil_status($kunci, $n) ?><?php endforeach; ?></div>
+        </div>
+        <div class="col-sm-6">
+            <div class="lp-kelompok">
+                <h3 class="lab">Sudah diputuskan</h3>
+                <div class="num"><?= $byStatus['valid'] + $byStatus['tidak_valid'] ?></div>
+                <div class="lp-pil-baris"><?= pil_status('valid', $byStatus['valid']) ?><?= pil_status('tidak_valid', $byStatus['tidak_valid']) ?></div>
+            </div>
         </div>
     </div>
 </div>

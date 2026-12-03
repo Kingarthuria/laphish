@@ -294,19 +294,27 @@ if ($awal) {
     }
     uji('TC-102', 'Batang per kategori dan kanal sesuai database', $cocok);
 
-    // TC-103 kartu "Perlu tindakan": jumlah Baru + Ditinjau, umur laporan tertua yang belum diputuskan, dan dua pil
-    // yang menuju daftar laporan Baru dan Ditinjau. Umur dihitung dengan selisih detik dibagi 86.400 (cara berbeda dari aplikasi).
+    // TC-103 kartu ringkasan: kelompok "Perlu tindakan" (jumlah Baru + Ditinjau, umur laporan tertua yang belum diputuskan,
+    // pil Baru dan Ditinjau) dan kelompok "Sudah diputuskan" (jumlah Valid + Tidak valid, pil keduanya). Setiap status
+    // hanya punya satu pil di halaman. Umur dihitung dengan selisih detik dibagi 86.400 (cara berbeda dari aplikasi).
     $belumPutus = $pdo->query("SELECT COUNT(*) n, MIN(r.created_at) tertua FROM reports r JOIN v_report_status v ON v.report_id = r.report_id
                                WHERE v.status IN ('baru', 'ditinjau')")->fetch();
     $hari = $belumPutus['tertua'] ? intdiv(time() - (new DateTime($belumPutus['tertua'], $zona))->getTimestamp(), 86400) : null;
     $harapKet = $hari === null ? 'Semua laporan sudah diputuskan.'
         : ($hari === 0 ? 'Yang tertua masuk kurang dari sehari lalu.' : "Yang tertua sudah $hari hari belum diputuskan.");
-    $kartu = preg_match('/lp-kartu-tindakan(.*?)Total laporan/s', $dh, $mk) ? $mk[1] : '';
+    $kartu = preg_match('/lp-kelompok-tindakan(.*?)Sudah diputuskan/s', $dh, $mk) ? $mk[1] : '';
+    $putus = preg_match('/Sudah diputuskan(.*?)Laporan masuk dan terbukti/s', $dh, $mp) ? $mp[1] : '';
+    $nValid = (int) ($st['valid'] ?? 0); $nTidak = (int) ($st['tidak_valid'] ?? 0);
     $cocok = ada(teks($kartu), "Perlu tindakan {$belumPutus['n']} $harapKet")
-        && ($belumPutus['n'] == 0 ? !ada($kartu, 'lp-pil')
-            : ada($kartu, 'laporan.php?status=baru"') && ada($kartu, 'laporan.php?status=ditinjau"')
-              && ada(teks($kartu), 'Baru ' . ($st['baru'] ?? 0)) && ada(teks($kartu), 'Ditinjau ' . ($st['ditinjau'] ?? 0)));
-    uji('TC-103', 'Kartu Perlu tindakan sesuai database', $cocok, teks($kartu));
+        && ada($kartu, 'laporan.php?status=baru"') && ada($kartu, 'laporan.php?status=ditinjau"')
+        && ada(teks($kartu), 'Baru ' . ($st['baru'] ?? 0)) && ada(teks($kartu), 'Ditinjau ' . ($st['ditinjau'] ?? 0))
+        && str_starts_with(teks($putus), (string) ($nValid + $nTidak))
+        && ada($putus, 'laporan.php?status=valid"') && ada($putus, 'laporan.php?status=tidak_valid"')
+        && ada(teks($putus), "Valid $nValid") && ada(teks($putus), "Tidak valid $nTidak");
+    foreach (['baru', 'ditinjau', 'valid', 'tidak_valid'] as $k) {
+        $cocok = $cocok && substr_count($dh, 'laporan.php?status=' . $k . '"') === 1;
+    }
+    uji('TC-103', 'Kartu ringkasan: Perlu tindakan dan Sudah diputuskan sesuai database', $cocok, teks($kartu) . ' | Sudah diputuskan ' . teks($putus));
 } else {
     foreach (['TC-32', 'TC-101', 'TC-102', 'TC-103', 'TC-59', 'TC-60', 'TC-61', 'TC-62'] as $id) {
         echo "[LEWAT] $id (butuh data awal)\n";
