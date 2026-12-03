@@ -4,6 +4,8 @@
  * Mode tambah : jenis, nilai, status verifikasi, catatan sumber.
  * Mode edit   : jenis dan nilai dikunci; hanya status verifikasi dan catatan yang bisa diubah
  *               (aturan integritas nomor 8 di docs/02a_desain_database.md).
+ *               Di bawah form ada bagian Hapus: tombolnya hanya untuk indikator yang belum dipakai laporan,
+ *               selain itu ditulis alasan tidak bisa dihapus.
  */
 require __DIR__ . '/../includes/init.php';
 require_admin();
@@ -22,6 +24,10 @@ if ($editing) {
         flash('galat', 'Indikator tidak ditemukan.');
         redirect('admin/indikator.php');
     }
+    // Menentukan isi bagian Hapus di bawah form: hanya indikator yang belum dipakai laporan yang bisa dihapus
+    $n = $pdo->prepare('SELECT COUNT(*) FROM report_indicators WHERE indicator_id = ?');
+    $n->execute([$id]);
+    $dipakai = (int) $n->fetchColumn();
 }
 
 $errors = [];
@@ -140,5 +146,23 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
             <button class="btn btn-primary" type="submit">Simpan</button>
         </div>
     </form>
+    <?php if ($editing): ?>
+        <?php // Hapus dipisah dari Simpan: tindakan langka yang tidak bisa dibatalkan. Pemrosesnya tetap di indikator.php. ?>
+        <section class="border-top mt-4 pt-3" aria-labelledby="judulHapus">
+            <h2 class="h6 fw-bold mb-1" id="judulHapus">Hapus indikator</h2>
+            <?php if ($dipakai > 0): ?>
+                <p class="small text-muted-lp mb-0">Dipakai <?= $dipakai ?> laporan, jadi tidak bisa dihapus. Jika ternyata aman, ubah verifikasinya menjadi Bukan phishing.</p>
+            <?php else: ?>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <p class="small text-muted-lp mb-0">Indikator ini belum dipakai laporan mana pun.</p>
+                    <form method="post" action="<?= url('admin/indikator.php') ?>" data-confirm="Hapus indikator ini? Tindakan ini tidak bisa dibatalkan.">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id" value="<?= $id ?>">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Hapus indikator</button>
+                    </form>
+                </div>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
 </div>
 <?php require __DIR__ . '/../includes/layout_admin_bawah.php'; ?>

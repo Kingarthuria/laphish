@@ -198,7 +198,7 @@ if ($awal) {
     $nInd = $hitung('indicators');
     $jumlah = [];
     for ($h = 1; $h <= (int) ceil($nInd / 10); $h++) {
-        // Dihitung dari tautan Edit (ada di setiap baris). Form Hapus hanya ada di indikator yang tidak dipakai laporan.
+        // Dihitung dari tautan Edit (satu-satunya tombol di setiap baris).
         $jumlah[] = substr_count($admin->get("admin/indikator.php?halaman=$h")['isi'], 'indikator_form.php?id=');
     }
     uji('TC-60', 'Daftar indikator dibagi halaman', $jumlah === $perHalaman($nInd), json_encode($jumlah));
@@ -494,8 +494,12 @@ $v = $baris('SELECT verification_status, verified_by, verified_at FROM indicator
 $cekPhish = $cek('url', $ind['value']);
 uji('TC-40', 'Verifikasi indikator dari detail laporan',
     $v['verification_status'] === 'phishing' && $v['verified_by'] !== null && $v['verified_at'] !== null && ada($cekPhish['isi'], 'Terverifikasi phishing'));
+// Halaman Edit tidak menampilkan tombol Hapus, hanya alasannya; kiriman langsung tetap ditolak server
+$nPakai = (int) $satu('SELECT COUNT(*) FROM report_indicators WHERE indicator_id = ?', [$ind['indicator_id']]);
+$form = $admin->get('admin/indikator_form.php?id=' . $ind['indicator_id'])['isi'];
 $r = $admin->post('admin/indikator.php', ['action' => 'delete', 'id' => $ind['indicator_id']]);
-uji('TC-44', 'Menghapus indikator yang masih menjadi bukti laporan', ada($r['isi'], 'tidak bisa dihapus karena masih menjadi bukti') && (int) $satu('SELECT COUNT(*) FROM indicators WHERE indicator_id = ?', [$ind['indicator_id']]) === 1);
+uji('TC-44', 'Menghapus indikator yang masih menjadi bukti laporan', ada($form, "Dipakai $nPakai laporan, jadi tidak bisa dihapus") && !ada($form, 'value="delete"')
+    && ada($r['isi'], 'tidak bisa dihapus karena masih menjadi bukti') && (int) $satu('SELECT COUNT(*) FROM indicators WHERE indicator_id = ?', [$ind['indicator_id']]) === 1);
 
 // TC-41 .. TC-43, TC-45, TC-53 indikator
 $r = $admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => 'HTTPS://www.BB-Admin.example/masuk/', 'verification_status' => 'phishing', 'note' => 'Sumber: uji']);
@@ -508,8 +512,10 @@ $v = $baris('SELECT verification_status, verified_by FROM indicators WHERE indic
 uji('TC-43', 'Mengubah indikator kembali ke Belum diverifikasi', $v['verification_status'] === 'belum' && $v['verified_by'] === null);
 $admin->get("admin/indikator.php?action=delete&id=$idAdm");
 uji('TC-53', 'Menghapus lewat link GET', (int) $satu('SELECT COUNT(*) FROM indicators WHERE indicator_id = ?', [$idAdm]) === 1);
+// Tombol Hapus ada di halaman Edit indikator yang belum dipakai laporan
+$form = $admin->get("admin/indikator_form.php?id=$idAdm")['isi'];
 $r = $admin->post('admin/indikator.php', ['action' => 'delete', 'id' => $idAdm]);
-uji('TC-45', 'Menghapus indikator yang tidak dipakai', (int) $satu('SELECT COUNT(*) FROM indicators WHERE indicator_id = ?', [$idAdm]) === 0);
+uji('TC-45', 'Menghapus indikator yang tidak dipakai', ada($form, 'value="delete"') && ada($form, "name=\"id\" value=\"$idAdm\"") && (int) $satu('SELECT COUNT(*) FROM indicators WHERE indicator_id = ?', [$idAdm]) === 0);
 
 // TC-37 hapus laporan (laporan TC-02)
 $ni = $hitung('indicators');
