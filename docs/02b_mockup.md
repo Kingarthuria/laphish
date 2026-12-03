@@ -33,7 +33,7 @@ Konteks klien: lingkungan **Universitas Gunadarma**. Warna diambil dari file log
 | Teks redup | `#6F6B80` | Warna teks sekunder situs UG |
 | Merah | `#DC2626` | Bahaya / terbukti phishing |
 | Oranye tua | `#B45309` | Sedang diproses. Sengaja dibedakan dari kuning aksen |
-| Hijau | `#15803D` | Aman / tidak terbukti. Lebih gelap dari rancangan awal (`#16A34A`) agar teks putih di lencana lolos kontras |
+| Hijau | `#15803D` | Aman / tidak terbukti. Lebih gelap dari rancangan awal (`#16A34A`) agar teks putih di lencana lolos kontras (sejak 2026-12-03 lencana memakai teks gelap di latar muda, lihat riwayat di bawah) |
 | Abu | `#6B7280` | Netral / tidak ada data |
 | Biru | `#1D4ED8` | Status laporan Baru. Sengaja bukan ungu agar tidak terbaca sebagai tombol |
 | Batas isian | `#8A839C` | Batas kolom isian, menu pilihan, dan tombol menu ponsel. Bawaan Bootstrap (`#DEE2E6`) terlalu pucat terhadap putih |
@@ -45,15 +45,14 @@ Pemetaan warna status:
 | Hasil Cek / verifikasi indikator | Terverifikasi phishing | Tercatat, masih ditinjau | Tidak terbukti phishing | Belum ada data | – |
 | Status laporan | Valid (terbukti phishing) | Ditinjau | – | Tidak valid | Baru |
 
-Status laporan "Valid" diberi merah, bukan hijau, karena artinya laporan terbukti berisi phishing. Hijau hanya dipakai untuk arti "aman". Badge status selalu berisi **teks** (tanpa ikon), jadi artinya tidak bergantung pada warna saja. Kuning `#E5BD36` tidak boleh dipakai sebagai warna teks di atas latar putih karena kontrasnya rendah; yang di atasnya selalu teks gelap (`#231F40`, sekitar 8,7:1).
+Status laporan "Valid" diberi merah, bukan hijau, karena artinya laporan terbukti berisi phishing. Hijau hanya dipakai untuk arti "aman". Badge status selalu berisi **teks** (tanpa ikon), jadi artinya tidak bergantung pada warna saja. Sejak 2026-12-03 badge berupa teks gelap di atas latar muda warna status, tanpa bingkai, bersudut 4 px (bukan kapsul berwarna penuh). Kuning `#E5BD36` tidak boleh dipakai sebagai warna teks di atas latar putih karena kontrasnya rendah; yang di atasnya selalu teks gelap (`#231F40`, sekitar 8,7:1).
 
 Kontras yang diukur dari aplikasi yang berjalan (2026-11-21):
 
 | Pasangan | Kontras | Catatan |
 |---|---|---|
 | Teks putih di atas ungu `#653F99` | 7,71:1 | Tombol utama, nomor seksi |
-| Teks putih di atas lencana merah, oranye, hijau, abu | 4,83 / 5,02 / 5,02 / 4,83:1 | Teks 12 px. Semua di atas batas 4,5:1 |
-| Teks putih di atas lencana biru `#1D4ED8` | 6,70:1 | Status Baru |
+| Teks gelap di atas latar lencana merah, oranye, hijau, abu, biru (sejak 2026-12-03) | 6,80 / 6,19 / 6,49 / 8,33 / 7,15:1 | Teks 12 px, diukur dari warna yang dipakai peramban. Sebelumnya teks putih di lencana berwarna penuh: 4,83 / 5,02 / 5,02 / 4,83 / 6,70:1 |
 | Teks redup `#6F6B80` di atas latar `#F7F5FB` | 4,74:1 | Lolos, tetapi tipis |
 | Batas isian `#8A839C` di atas putih | 3,62:1 | Elemen non-teks, batas 3:1 |
 
@@ -66,7 +65,7 @@ Kontras yang diukur dari aplikasi yang berjalan (2026-11-21):
 | Identitas header | Ikon `bi-shield-check` + tulisan **LaPhish**, identik di header publik, sidebar admin, dan halaman login: glyph, ukuran (22,4 px), dan ukuran teks (19,2 px, tebal) sama. Warnanya satu skema logo satu warna: gelap `#231F40` di atas latar terang dan putih di atas latar gelap (sidebar), kontrasnya 15,65:1. Sebelumnya ikon ungu di header dan kuning di sidebar, dan itu dinilai tidak konsisten |
 | Garis aksen | **Tidak dipakai.** Kotak hasil Cek dan pesan (berhasil, galat, info, peringatan) berbingkai tipis penuh (1,5 px) berwarna status di atas latar tipis, bukan garis tebal di satu sisi. Kartu dashboard tidak punya garis atas berwarna |
 | Tanda baca | Tanpa em dash dan titik tengah (·) di teks yang terlihat. Pemisah memakai koma atau kata (misalnya "Diverifikasi oleh Petugas pada 10/08/2026 19.48"). Judul tab memakai `|` ("Cek indikator \| LaPhish"). Data kosong ditulis dengan kata atau dikosongkan, bukan tanda "–" |
-| Bentuk komponen | Kartu bertepi tinta tipis (1,5 px `#231F40`), sudut 16 px, **tanpa bayangan**. Kolom isian, tombol, dan menu pilihan bersudut sedang (sekitar 8 px, bawaan Bootstrap). Satu-satunya bayangan geser ungu ada pada kartu alat bedah alamat di beranda |
+| Bentuk komponen | Kartu bertepi tinta tipis (1,5 px `#231F40`), sudut 16 px, **tanpa bayangan**. Kolom isian, tombol, dan menu pilihan bersudut sedang (sekitar 8 px, bawaan Bootstrap). Satu-satunya bayangan geser ungu ada pada kartu alat bedah alamat di beranda. Lencana status bersudut kecil (4 px), tanpa bingkai. Bentuk kapsul hanya dipakai untuk tombol contoh di alat bedah alamat, karena itu memang tombol |
 | Judul | Tebal dan rapat (jarak huruf negatif). Judul beranda paling besar, diikuti judul halaman publik, lalu judul halaman admin |
 | Tata letak publik | Header terang bergaris tipis (Beranda, Lapor, Cek, Lacak; menu aktif bergaris bawah kuning), isinya sejajar dengan konten halaman. Footer terang dengan tautan "Masuk admin" |
 | Tata letak admin | Sidebar kiri gelap: Dashboard, Laporan, Indikator, Kategori, Kanal, lalu Keluar. Menu aktif ditandai nada latar yang lebih terang (putih transparan 12%) dengan huruf tebal, bukan ungu. Hover memakai nada yang sama tetapi lebih halus (6%). Di layar di bawah 768 px sidebar menjadi laci yang digeser dari kiri: bar atas gelap berisi tulisan LaPhish dan tombol menu, laci ditutup lewat tombol silang, klik di luar laci, atau Escape. Tanpa JavaScript sidebar tetap tampil biasa di atas isi |
@@ -105,6 +104,24 @@ Kontras yang diukur dari aplikasi yang berjalan (2026-11-21):
 | Lebar daftar Kanal (A10) | Kartu tabel dibatasi 760 px, sementara judul dan tombol "Tambah kanal" selebar halaman | Kartu selebar halaman seperti daftar admin lain. Kolom Laporan dan aksi berlebar tetap (9 dan 13 rem), juga di daftar Kategori | Di layar lebar tombol terpisah jauh dari tabel dan halaman berbeda dari yang lain. Tepi kanan kartu dan tombol kini sejajar di semua daftar |
 
 Yang **tidak** berubah: palet warna kampus, pemetaan warna status (kecuali Baru yang kini biru), Plus Jakarta Sans, Bootstrap Icons, sapaan formal, struktur menu sidebar admin, dan logika aplikasi.
+
+### Riwayat perubahan panduan (2026-12-03): lencana status
+
+Hasil kritik desain sebelum pengumpulan: lencana status berbentuk kapsul berwarna penuh dipakai di hampir semua halaman (kartu dashboard, tabel, detail, riwayat, legenda), dengan lima ukuran sudut berbeda di seluruh aplikasi. Bentuk kapsul berwarna penuh mirip tombol. Rujukan yang dipakai:
+
+- GOV.UK Design System, komponen Tag: tag status bersudut hampir siku (`border-radius: 1px` di kode govuk-frontend) dan tidak boleh dipakai sebagai tombol atau tautan.
+- GOV.UK Design Notes (2023): pengguna mencoba mengklik tag status berwarna penuh, lalu tag diubah menjadi teks gelap di atas latar warna muda agar berbeda dari tombol.
+- IBM Carbon, pola indikator status: warna saja tidak cukup untuk menyampaikan status, jadi selalu disertai label.
+
+| Bagian | Sebelum | Sesudah | Alasan |
+|---|---|---|---|
+| Lencana status | Kapsul (`border-radius: 999px`), latar warna penuh, teks putih | Sudut 4 px, latar warna muda, teks gelap warna status, tanpa bingkai. Kontras teks 6,19 sampai 8,33:1 | Tidak mirip tombol, dan lebih kontras. Versi berbingkai dicoba lebih dulu, tetapi di daftar laporan mirip tombol Detail di sebelahnya |
+| Kartu status dashboard | Lencana status, lalu angka | Nama status dengan titik warna, lalu angka | Lencana dipakai untuk status satu laporan atau indikator, bukan sebagai judul kartu rekap |
+| Status utama di Lacak dan judul detail admin | Lencana ukuran biasa (12 px) | Lencana lebih besar (15,2 px) | Status adalah jawaban yang dicari pelapor. Lencana muda ukuran kecil kurang menonjol |
+| Penanda "terkini" di riwayat Lacak | Kapsul bergaris gelap | Teks tebal kecil tanpa bingkai | Kapsul bergaris lebih menonjol dari lencana status dan mirip tombol |
+| Ikon di lencana | Tidak ada | Tetap tidak ada | Keputusan 2026-11-21 (ikon dekoratif dihapus) dipertahankan. Teks di lencana sudah menyampaikan artinya, sama seperti tag GOV.UK |
+
+Mockup hi-fi di `docs/mockup/` masih menampilkan lencana kapsul (rancangan 2026-11-21) dan tidak diubah.
 
 ## 1. Peta halaman
 
@@ -158,9 +175,9 @@ Menu admin → A6/A8/A10 (daftar) → A7/A9/A11 (form). Hapus dilakukan dari hal
 | Halaman | Keputusan |
 |---|---|
 | A1 | Pesan galat login sama untuk username maupun password yang salah, agar tidak membocorkan username yang terdaftar. Kolom kata sandi punya tombol mata untuk menampilkan atau menyembunyikan isinya (ikon dan label berganti, status `aria-pressed` ikut berubah). |
-| A2 | Lima kartu (total dan empat status) yang bisa diklik untuk membuka A3 dengan filter status. Kartu status memakai lencana status yang sama dengan daftar laporan, lalu angka besar; kartu total hanya bertuliskan "Total laporan". Tanpa ikon dan tanpa garis atas berwarna. Tiga tabel angka: per kategori, per kanal, dan per bulan (enam bulan terakhir, berdasarkan tanggal laporan masuk). Jumlah terbanyak di tiap tabel diberi penanda kuning dan teks "(terbanyak)" untuk pembaca layar. Tanpa grafik. |
+| A2 | Lima kartu (total dan empat status) yang bisa diklik untuk membuka A3 dengan filter status. Kartu status bertuliskan nama status dengan titik warna status (sejak 2026-12-03; sebelumnya lencana), lalu angka besar; kartu total hanya bertuliskan "Total laporan". Tanpa ikon dan tanpa garis atas berwarna. Tiga tabel angka: per kategori, per kanal, dan per bulan (enam bulan terakhir, berdasarkan tanggal laporan masuk). Jumlah terbanyak di tiap tabel diberi penanda kuning dan teks "(terbanyak)" untuk pembaca layar. Tanpa grafik. |
 | A3 | Pencarian dan filter dalam satu baris. Diurutkan dari laporan terbaru. Dibagi 10 baris per halaman (parameter `halaman`), dengan navigasi Sebelumnya, nomor halaman, dan Berikutnya di bawah tabel. Keterangan di atas tabel menyebut rentang baris ("Laporan 11 sampai 20 dari 42"), dan jumlah halaman mengikuti hasil filter. Navigasi tidak tampil bila hanya satu halaman. Tidak ada tombol tambah, karena laporan dibuat lewat P2. |
-| A4 | Dua kolom: kiri berisi data laporan dan daftar indikator (verifikasi cepat lewat dropdown), kanan berisi form ubah status dan riwayat. Tombol "Ubah kategori dan kanal" dan Hapus di kanan atas. |
+| A4 | Dua kolom: kiri berisi data laporan dan daftar indikator (verifikasi cepat lewat dropdown), kanan berisi form ubah status dan riwayat. Jika kartu indikator lebih sempit dari 520 px (ponsel, tablet, laptop 1024 px), tiap indikator disusun dua tingkat: jenis dan nilai di atas, form verifikasi di bawah. Status laporan di judul memakai lencana yang lebih besar. Tombol "Ubah kategori dan kanal" dan Hapus di kanan atas. |
 | A5 | Hanya kategori dan kanal yang bisa diubah. Tanggal kejadian dan kronologi tampil sebagai teks hanya baca karena keterangan pelapor tidak boleh diubah admin. |
 | A6 | Tombol Hapus nonaktif jika indikator masih terkait laporan. Kolom "Laporan" menampilkan jumlah laporan terkait. Dibagi 10 baris per halaman dengan navigasi yang sama seperti A3. Kolom "Nilai" punya lebar minimum agar tidak menyusut menjadi beberapa huruf per baris di layar sedang. |
 | A7 | Satu form untuk dua mode. Mode edit mengunci jenis dan nilai. Mode tambah menampilkan pesan "sudah tercatat" jika nilainya sudah ada. |
