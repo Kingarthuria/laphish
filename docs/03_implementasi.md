@@ -31,7 +31,7 @@ Proyek_Akhir/
 │   ├── laporan_detail.php A4 Detail + ubah status + verifikasi cepat + hapus
 │   ├── laporan_edit.php   A5
 │   ├── indikator.php      A6 (+ hapus)
-│   ├── indikator_form.php A7 (tambah dan edit)
+│   ├── indikator_form.php A7 (tambah, edit, dan bagian hapus)
 │   ├── kategori.php       A8 (+ hapus)
 │   ├── kategori_form.php  A9
 │   ├── kanal.php          A10 (+ hapus)

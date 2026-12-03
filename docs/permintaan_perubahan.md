@@ -34,6 +34,12 @@ Daftar masalah yang ditemukan saat simulasi tanya jawab dengan penguji. Setiap b
 - **Dampak:** mengubah batasan di dokumen 01, mockup A2 di 02b, laporan Bab 3 dan 4, gambar 4.5, dan menambah kasus uji.
 - **Keputusan (2026-12-03):** grafik garis dua seri (laporan masuk dan laporan Valid menurut bulan masuk), batang mendatar CSS untuk kategori dan kanal, kartu atas tetap. SVG dibuat PHP tanpa library. Tabel angka tidak dipertahankan di bawah grafik: angka sudah tertulis di setiap titik dan batang, dan seluruh data grafik ada di `<desc>` untuk pembaca layar. Bulan berjalan tidak digambar karena di awal bulan garisnya akan terlihat anjlok. Diuji dengan TC-101 dan TC-102.
 - **Lanjutan (2026-12-03), setelah hasilnya ditinjau:** (A) grafik dibuat satu baris penuh, kategori dan kanal di baris kedua; judul kartu menyebut isinya; subjudul dan catatan abu-abu diganti satu kalimat ringkasan bulan terakhir yang dihitung dari database. (B) Data contoh diperbesar menjadi 116 laporan (Desember 2025 sampai November 2026) dengan jumlah per bulan yang naik, dan grafik menjadi 12 bulan. Hasil uji di `04_pengujian.md` bagian 12.
+- **Lanjutan kedua (2026-12-03), dari kritik desain:**
+  - (C) Grafik: sumbu Y dihapus karena setiap titik sudah berangka. Nama seri ditulis di ujung garis, jadi pembaca tidak perlu mencocokkan legenda (legenda kecil hanya di layar di bawah 576 px). Periode menjadi subjudul ("Desember 2025 sampai November 2026"). Kalimat ringkasan bulan terakhir dihapus karena mengulang angka yang sudah ada di grafik. Titik Valid di bulan yang masih punya laporan Baru atau Ditinjau digambar belah ketupat abu, dengan satu keterangan "Belum final" di bawah grafik.
+  - (D, lalu opsi A) Empat kartu status digabung menjadi satu kartu "Total laporan" yang dibagi dua kelompok. "Perlu tindakan" berisi Baru dan Ditinjau, ditambah umur laporan tertua yang belum diputuskan. "Sudah diputuskan" berisi Valid dan Tidak valid. Setiap status muncul sekali, sebagai tautan ke daftar laporan dengan filter status itu. Langkah D sempat memakai batang komposisi dan pil per status, tetapi status jadi tertulis dua kali dan labelnya jauh dari batangnya.
+  - (Rekomendasi 1 sampai 3) Setiap status menjadi satu baris berbatang dengan label menempel pada batangnya. Batang kategori dan kanal yang tertinggi digelapkan dan namanya ditebalkan, sedangkan yang lain abu. "Lainnya" selalu di akhir dan tidak ikut disorot, karena bukan kategori yang bisa ditindaklanjuti.
+  - Judul kartu kategori dan kanal dipersingkat menjadi "Laporan menurut kategori" dan "Laporan menurut kanal", dengan subjudul "Dari 116 laporan" sebagai pengganti "(semua status)".
+  - Diuji dengan TC-101 dan TC-102 yang diubah, serta TC-103 yang baru.
 
 ## PP-04 Indikator yang tidak bisa dihapus
 
@@ -42,6 +48,12 @@ Daftar masalah yang ditemukan saat simulasi tanya jawab dengan penguji. Setiap b
 - **Masalah:** di halaman, alasannya hanya ada di `title` tombol nonaktif. Teks itu hanya muncul saat kursor diarahkan, tidak muncul di layar sentuh, dan tombol nonaktif tidak bisa dicapai dengan keyboard. Admin baru melihat tombol abu tanpa penjelasan.
 - **Pilihan:** (a) satu kalimat di atas tabel ("Indikator yang masih dipakai laporan tidak bisa dihapus. Tandai "Bukan phishing" jika aman."); (b) tombol nonaktif diganti teks kecil "Dipakai N laporan"; (c) keduanya.
 - **Disarankan:** (b). Penjelasan muncul tepat di baris yang bersangkutan, dan tidak ada tombol mati yang membingungkan.
+- **Lanjutan (2026-12-03), setelah hasilnya ditinjau:**
+  - **Putaran kedua.** Teks "Dipakai N laporan" berulang di hampir setiap baris (75 dari 77 indikator), dan isi kolom aksi tidak sejajar. Teks itu diganti satu kalimat di atas tabel, dan tombol Hapus hanya muncul di baris dengan 0 laporan. Hasilnya, isi dan lebar kolom aksi tetap berubah antarbaris dan antarhalaman.
+  - **Putaran ketiga (keputusan akhir).** Tabel hanya berisi tombol Edit di setiap baris. Hapus pindah ke bagian bawah halaman Edit indikator, dipisah garis dari tombol Simpan. Indikator yang belum dipakai laporan mendapat tombol "Hapus indikator" dengan dialog konfirmasi. Indikator yang dipakai mendapat kalimat "Dipakai N laporan, jadi tidak bisa dihapus. Jika ternyata aman, ubah verifikasinya menjadi Bukan phishing."
+  - **Alasan putaran ketiga.** Hapus adalah tindakan langka yang tidak bisa dibatalkan, jadi satu langkah tambahan justru melindungi. Kalimat di atas tabel juga dihapus.
+  - **Yang tidak berubah.** Pemroses hapus tetap di `admin/indikator.php`, dan database tetap menolak lewat RESTRICT. Kategori dan Kanal juga tidak diubah, karena Edit dan Hapus sudah ada di setiap barisnya.
+  - Diuji dengan TC-44 dan TC-45 yang diperluas.
 
 ## PP-05 Detail laporan terlalu padat
 
