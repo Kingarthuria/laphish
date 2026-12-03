@@ -112,7 +112,6 @@
     <li>Akun untuk pengunjung.</li>
     <li>Halaman kelola akun admin. Akun admin dibuat lewat file <code>.sql</code>.</li>
     <li>Unggah tangkapan layar atau file bukti, karena menambah risiko keamanan unggah file.</li>
-    <li>Grafik di dashboard. Fase ini memakai kartu dan tabel angka.</li>
     <li>Data peran pelapor (mahasiswa/dosen/staf) dan rekap per peran.</li>
     <li>Status lanjutan setelah Valid/Tidak valid (misalnya "Selesai").</li>
     <li>Deteksi otomatis atau model machine learning.</li>
@@ -136,7 +135,7 @@
     <thead><tr><th style="width:9%">Kode</th><th style="width:22%">Kebutuhan</th><th>Keterangan</th></tr></thead>
     <tbody>
       <tr><td>FR-06</td><td>Login dan logout</td><td>Memakai username dan password. Password disimpan dalam bentuk hash.</td></tr>
-      <tr><td>FR-07</td><td>Dashboard rekap</td><td>Kartu dan tabel angka: jumlah laporan per status, per kategori, per kanal, dan per bulan (berdasarkan tanggal laporan masuk).</td></tr>
+      <tr><td>FR-07</td><td>Dashboard rekap</td><td>Kartu jumlah laporan per status, grafik garis per bulan (laporan masuk dan laporan Valid, berdasarkan tanggal laporan masuk), dan batang mendatar per kategori dan per kanal. Angkanya tetap tertulis sebagai teks.</td></tr>
       <tr><td>FR-08</td><td>Kelola laporan (CRUD)</td><td><strong>Create</strong> dilakukan pengunjung lewat formulir lapor (FR-02). Admin melihat daftar dengan pencarian (kode tiket atau kata di kronologi) dan filter (status, kategori, rentang tanggal laporan masuk), melihat detail, mengubah kategori dan kanal, dan menghapus. Tanggal kejadian dan kronologi adalah keterangan pelapor, jadi admin tidak bisa mengubahnya (hanya bisa menghapus laporan). Indikator dikelola lewat FR-10.</td></tr>
       <tr><td>FR-09</td><td>Mengubah status laporan</td><td>Status: Baru, Ditinjau, Valid, Tidak valid. Status Baru diberikan sistem saat laporan masuk. Admin memilih Ditinjau, Valid, atau Tidak valid; alur umumnya Ditinjau lalu Valid / Tidak valid, tetapi urutannya bebas. Setiap perubahan dicatat beserta catatan admin dan waktunya. Memilih status yang sama dengan status sekarang hanya menambah riwayat jika ada catatan baru, supaya halaman Lacak tidak berisi baris kembar. Status laporan menggambarkan <strong>penanganan kasus</strong>. Jika laporan berstatus Valid atau Tidak valid tetapi ada indikator yang belum diverifikasi, detail laporan menampilkan pengingat. Saat mengubah status, admin bisa memilih untuk ikut menandai indikator yang masih Belum (Valid menjadi Phishing, Tidak valid menjadi Bukan phishing).</td></tr>
       <tr><td>FR-10</td><td>Kelola indikator (CRUD)</td><td>Satu indikator bisa terkait dengan banyak laporan. Admin menetapkan status verifikasi (Belum diverifikasi, Phishing, Bukan phishing). Status verifikasi menentukan <strong>hasil fitur Cek</strong>. Admin juga bisa menambah indikator tanpa laporan, misalnya dari peringatan resmi, dengan mengisi catatan sumbernya. Verifikasi bisa dilakukan langsung dari halaman detail laporan. Yang bisa diubah hanya status verifikasi dan catatan; nilai indikator tidak bisa diubah. Jika indikator yang ditambahkan sudah tercatat, sistem menampilkan pesan dan tautan ke data yang sudah ada. Indikator yang masih terkait laporan tidak bisa dihapus karena menjadi bukti laporan, tetapi bisa ditandai Bukan phishing.</td></tr>
@@ -222,7 +221,7 @@
     <tbody>
       <tr><td>Primer</td><td><code>#653F99</code></td><td>Ungu logo kampus. Tombol utama, link, nomor seksi di formulir Lapor</td></tr>
       <tr><td>Gelap</td><td><code>#231F40</code></td><td>Warna teks situs kampus. Sidebar admin, judul, teks utama, tepi kartu</td></tr>
-      <tr><td>Aksen</td><td><code>#E5BD36</code></td><td>Kuning logo kampus. Hanya dekorasi dan penanda (garis bawah menu aktif, sorotan domain pada bedah alamat, penanda jumlah terbanyak di dashboard), tidak pernah dipakai untuk status</td></tr>
+      <tr><td>Aksen</td><td><code>#E5BD36</code></td><td>Kuning logo kampus. Hanya dekorasi dan penanda (garis bawah menu aktif dan sorotan domain pada bedah alamat), tidak pernah dipakai untuk status</td></tr>
       <tr><td>Latar</td><td><code>#F7F5FB</code></td><td>Putih keunguan untuk latar halaman, header, dan footer</td></tr>
       <tr><td>Teks redup</td><td><code>#6F6B80</code></td><td>Teks sekunder</td></tr>
       <tr><td>Merah</td><td><code>#DC2626</code></td><td>Bahaya / terbukti phishing</td></tr>
@@ -320,7 +319,7 @@
     <thead><tr><th style="width:10%">Halaman</th><th>Keputusan rancangan</th></tr></thead>
     <tbody>
       <tr><td>A1</td><td>Pesan galat login sama untuk username maupun password yang salah, agar tidak membocorkan username yang terdaftar.</td></tr>
-      <tr><td>A2</td><td>Lima kartu (total dan empat status) yang bisa diklik untuk membuka A3 dengan filter status. Kartu status bertuliskan nama status dengan titik warna (sejak 3 Desember 2026; di mockup masih lencana). Tiga tabel angka: per kategori, per kanal, dan per bulan (enam bulan terakhir). Tanpa grafik.</td></tr>
+      <tr><td>A2</td><td>Lima kartu (total dan empat status) yang bisa diklik untuk membuka A3 dengan filter status. Kartu status bertuliskan nama status dengan titik warna (sejak 3 Desember 2026; di mockup masih lencana). Di bawahnya grafik garis enam bulan penuh terakhir (laporan masuk dan laporan Valid menurut bulan masuk, angka tertulis di setiap titik), serta batang mendatar per kategori dan per kanal. Bulan berjalan tidak digambar; jumlahnya ditulis di bawah grafik. Grafik berupa SVG yang dibuat PHP tanpa library (sejak 3 Desember 2026; di mockup masih tiga tabel angka).</td></tr>
       <tr><td>A3</td><td>Pencarian dan filter dalam satu baris, diurutkan dari laporan terbaru dan dibagi 10 baris per halaman. Tidak ada tombol tambah, karena laporan dibuat lewat P2.</td></tr>
       <tr><td>A4</td><td>Di bawah judul ada satu baris data ringkas: kategori, kanal, tanggal kejadian, tanggal masuk, tanggal edit (hanya jika pernah diedit), dan pelapor. Di bawahnya dua kolom: kiri berisi bahan pertimbangan (kronologi, lalu indikator dengan verifikasi cepat lewat dropdown), kanan berisi keputusan (form ubah status, lalu riwayat). Susunan ini sejak 3 Desember 2026 (PP-05); sebelumnya semua data laporan ada di satu tabel keterangan di atas indikator. Jika kartu indikator lebih sempit dari 640 px (ponsel, tablet, dan laptop sampai 1366 px), tiap indikator disusun dua tingkat: jenis dan nilai di atas, form verifikasi di bawah, dan alamat yang harus dilipat dipotong di tanda - atau /, bukan di tengah kata (sejak 3 Desember 2026). Kotak centang untuk ikut menandai indikator "Belum" hanya ada jika laporan masih punya indikator "Belum", dan hanya tampil saat status Valid atau Tidak valid dipilih (sejak 3 Desember 2026). Satu-satunya tombol ungu penuh adalah "Simpan status"; tombol Simpan di tiap indikator berupa tombol garis (sejak 3 Desember 2026). Tombol "Ubah kategori dan kanal" dan Hapus di kanan atas.</td></tr>
       <tr><td>A5</td><td>Hanya kategori dan kanal yang bisa diubah. Tanggal kejadian dan kronologi tampil sebagai teks hanya baca, karena keterangan pelapor tidak boleh diubah admin.</td></tr>
@@ -730,12 +729,12 @@ try {
   </table>
 
   <h2>4.5 Tampilan aplikasi</h2>
-  <p>Gambar berikut diambil dari aplikasi yang berjalan di <code>http://localhost/laphish/</code> dengan data contoh dari <code>database/laphish.sql</code>. Tampilannya mengikuti mockup di Bab 3, kecuali lencana status (bagian 3.1.1) dan susunan detail laporan A4 (peta halaman di Bab 3), yang diubah pada 3 Desember 2026.</p>
+  <p>Gambar berikut diambil dari aplikasi yang berjalan di <code>http://localhost/laphish/</code> dengan data contoh dari <code>database/laphish.sql</code>. Tampilannya mengikuti mockup di Bab 3, kecuali lencana status (bagian 3.1.1), grafik di dashboard A2, dan susunan detail laporan A4 (peta halaman di Bab 3), yang diubah pada 3 Desember 2026.</p>
   <figure><img class="layar" src="img/app_P1_beranda.png" alt="Beranda aplikasi"><figcaption>Gambar 4.1 Beranda (P1)</figcaption></figure>
   <figure><img class="layar" src="img/app_P3_terkirim.png" alt="Laporan terkirim"><figcaption>Gambar 4.2 Laporan berhasil dikirim dan kode tiket ditampilkan (P3)</figcaption></figure>
   <figure><img class="layar" src="img/app_P4_cek.png" alt="Hasil cek indikator"><figcaption>Gambar 4.3 Hasil Cek untuk URL yang ditulis dengan huruf besar dan <code>www.</code>: tetap cocok setelah dinormalisasi, dan ditampilkan dalam bentuk <em>defanged</em> (P4)</figcaption></figure>
   <figure><img class="layar" src="img/app_P5_lacak.png" alt="Lacak status"><figcaption>Gambar 4.4 Lacak status laporan dengan kode tiket. Blok "Lihat laporan saya" dibuka untuk menampilkan kronologi dan indikator, tanpa identitas pelapor (P5)</figcaption></figure>
-  <figure><img class="layar" src="img/app_A2_dashboard.png" alt="Dashboard admin"><figcaption>Gambar 4.5 Dashboard rekap per status, kategori, kanal, dan bulan (A2)</figcaption></figure>
+  <figure><img class="layar" src="img/app_A2_dashboard.png" alt="Dashboard admin"><figcaption>Gambar 4.5 Dashboard rekap: kartu per status, grafik per bulan, dan batang per kategori dan kanal (A2)</figcaption></figure>
   <figure><img class="layar" src="img/app_A3_laporan.png" alt="Daftar laporan"><figcaption>Gambar 4.6 Daftar laporan dengan filter status "Ditinjau" (A3)</figcaption></figure>
   <figure><img class="layar" src="img/app_A4_detail.png" alt="Detail laporan"><figcaption>Gambar 4.7 Detail laporan: verifikasi indikator, ubah status, dan riwayat penanganan (A4)</figcaption></figure>
   <figure><img class="layar" src="img/app_A8_restrict.png" alt="Hapus kategori ditolak"><figcaption>Gambar 4.8 Penghapusan kategori yang masih dipakai ditolak oleh aturan RESTRICT dengan pesan yang jelas (A8, FR-13)</figcaption></figure>
@@ -849,10 +848,11 @@ try {
       <tr><td>Perbaikan hasil tinjauan QA, TC-75 sampai TC-88 (bagian 5.5)</td><td>14</td><td>0</td><td>14</td><td>14</td></tr>
       <tr><td>Perbaikan sebelum pengumpulan, TC-89 sampai TC-95 (bagian 5.5)</td><td>7</td><td>0</td><td>7</td><td>7</td></tr>
       <tr><td>Tinjauan QA kedua, TC-96 sampai TC-100 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>100</strong></td><td><strong>1</strong></td><td><strong>99</strong></td><td><strong>99</strong></td></tr>
+      <tr><td>Simulasi penguji, TC-101 dan TC-102 (bagian 5.5)</td><td>2</td><td>0</td><td>2</td><td>2</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>102</strong></td><td><strong>1</strong></td><td><strong>101</strong></td><td><strong>101</strong></td></tr>
     </tbody>
   </table>
-  <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, dan setelah tinjauan QA kedua. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
+  <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, dan setelah simulasi penguji. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
   <p>Semua kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 punya minimal satu kasus uji.</p>
   <h3>Temuan dan perbaikan</h3>
   <table>
@@ -962,7 +962,16 @@ try {
     </tbody>
   </table>
   <h3>Perubahan tampilan setelah simulasi tanya jawab penguji</h3>
-  <p>Setelah tahap 3, aplikasi dicoba dengan simulasi tanya jawab penguji. Tiga perubahan tampilan dikerjakan tanpa menambah kasus uji: catatan peringatan per domain di bawah legenda Cek dihapus karena terbaca seperti pengakuan kekurangan (peringatannya sendiri tetap tampil di hasil); kotak centang "Tandai juga indikator" di detail laporan hanya ada jika masih ada indikator "Belum" dan hanya tampil saat status Valid atau Tidak valid dipilih; tombol Hapus yang nonaktif di daftar indikator diganti teks "Dipakai N laporan"; di detail laporan hanya "Simpan status" yang berupa tombol ungu penuh, sedangkan tombol Simpan di tiap indikator menjadi tombol garis; batas susunan dua tingkat tabel indikator dinaikkan dari 520 px ke 640 px agar alamat tidak terlipat di laptop 1280 sampai 1366 px; data laporan diringkas menjadi satu baris di bawah judul, sehingga kronologi dan indikator (bahan keputusan) ada di kiri dan form status serta riwayat (keputusan) di kanan. Skrip dijalankan ulang: 85 dari 85 lulus setelah TC-60 diubah agar menghitung baris dari tautan Edit, karena baris yang dipakai laporan kini tidak punya form Hapus (percobaan pertama 84 dari 85). Server tetap mengabaikan kotak centang untuk status Ditinjau (TC-88), karena kiriman bisa dibuat tanpa antarmuka.</p>
+  <p>Setelah tahap 3, aplikasi dicoba dengan simulasi tanya jawab penguji. Perubahan tampilan berikut dikerjakan tanpa menambah kasus uji: catatan peringatan per domain di bawah legenda Cek dihapus karena terbaca seperti pengakuan kekurangan (peringatannya sendiri tetap tampil di hasil); kotak centang "Tandai juga indikator" di detail laporan hanya ada jika masih ada indikator "Belum" dan hanya tampil saat status Valid atau Tidak valid dipilih; tombol Hapus yang nonaktif di daftar indikator diganti teks "Dipakai N laporan"; di detail laporan hanya "Simpan status" yang berupa tombol ungu penuh, sedangkan tombol Simpan di tiap indikator menjadi tombol garis; batas susunan dua tingkat tabel indikator dinaikkan dari 520 px ke 640 px agar alamat tidak terlipat di laptop 1280 sampai 1366 px; data laporan diringkas menjadi satu baris di bawah judul, sehingga kronologi dan indikator (bahan keputusan) ada di kiri dan form status serta riwayat (keputusan) di kanan. Skrip dijalankan ulang: 85 dari 85 lulus setelah TC-60 diubah agar menghitung baris dari tautan Edit, karena baris yang dipakai laporan kini tidak punya form Hapus (percobaan pertama 84 dari 85). Server tetap mengabaikan kotak centang untuk status Ditinjau (TC-88), karena kiriman bisa dibuat tanpa antarmuka.</p>
+  <p>Penguji juga menanyakan grafik di dashboard. Tiga tabel angka diganti grafik garis per bulan dan batang mendatar per kategori serta kanal (Gambar 4.5). Grafik memuat dua garis: laporan masuk dan laporan yang kini Valid, keduanya menurut bulan laporan masuk. Hanya enam bulan penuh terakhir yang digambar, karena bulan berjalan di awal bulan masih kecil angkanya dan garisnya akan terlihat anjlok; jumlah bulan berjalan ditulis di bawah grafik. Grafik dibuat sebagai SVG oleh PHP tanpa library, angka tertulis di setiap titik dan batang, dan seluruh data ada di teks <code>&lt;desc&gt;</code> untuk pembaca layar. Dua kasus ditambahkan ke skrip:</p>
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:8%">Kebutuhan</th><th style="width:14%">Skenario</th><th style="width:12%">Data uji</th><th style="width:22%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:7%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>TC-101</td><td>FR-07</td><td>Grafik per bulan sesuai database</td><td>Data awal, dijalankan 3 Desember 2026</td><td>Enam bulan penuh terakhir tertulis di grafik dengan jumlah laporan masuk dan Valid yang sama dengan kueri langsung. Bulan berjalan tidak digambar, jumlahnya tertulis di bawah grafik</td><td>Jun 6/6, Jul 8/7, Agu 7/6, Sep 5/4, Okt 7/6, Nov 9/3 (masuk/Valid), sama dengan kueri. Jumlah enam bulan 42 dan 32, sama dengan kartu Total dan Valid. Bulan berjalan: 0 laporan masuk</td><td>Lulus</td></tr>
+      <tr><td>TC-102</td><td>FR-07</td><td>Batang per kategori dan kanal sesuai database</td><td>Data awal</td><td>Nama dan angka sama dengan kueri, urut dari yang terbanyak</td><td>6 kategori dan 6 kanal sesuai, termasuk kanal dengan 0 laporan</td><td>Lulus</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hasil: skrip 87 dari 87 lulus. Total 102 kasus tercatat, 1 dicabut, 101 berlaku, 101 lulus.</strong> Kedua kasus juga dijalankan pada halaman dashboard yang sengaja dirusak (angka Valid per bulan dihitung dari status Ditinjau, dan urutan kategori dibalik) dan keduanya gagal (85 dari 87), jadi keduanya memang memeriksa angka. Grafik diperiksa di Chromium dari 320 sampai 1920 px: teks grafik tidak bertabrakan, halaman tidak melebar, dan di layar 375 px ke atas huruf grafik berukuran 12,5 sampai 17,3 px. Angka Valid per bulan bisa bertambah jika laporan lama baru diputuskan Valid, karena dihitung menurut bulan laporan masuk.</p>
   <h3>Catatan dan batasan</h3>
   <ul>
     <li><strong>Bergantung pada <code>intl</code>:</strong> TC-79 dan TC-80 butuh ekstensi <code>intl</code> di PHP yang dipakai Apache. Tanpa <code>intl</code>, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa <code>intl</code>).</li>
@@ -1086,7 +1095,7 @@ try {
   <li>Jejak audit perubahan laporan: tabel riwayat perubahan berisi nilai lama, nilai baru, admin, dan waktu, sehingga koreksi kategori dan kanal bisa ditelusuri. Saat ini hanya <code>updated_at</code> yang menunjukkan kapan terakhir diubah.</li>
   <li>Pembatasan percobaan di halaman Lacak: kode tiket adalah satu-satunya "kunci" dan kini membuka kronologi serta indikator laporan. Kode berbentuk <code>LP-</code> dan 8 karakter dari 32 pilihan (sekitar 1,1 triliun kemungkinan) sehingga sulit ditebak, tetapi belum ada batas jumlah percobaan. Rencananya: hitung kode salah per sesi dan tolak pencarian sementara. Untuk server kampus, hitungan per alamat IP lebih kuat. Pembatasan ini tidak mencegah kebocoran kode lewat screenshot atau grup chat.</li>
     <li>Jika demo ingin tetap gratis: mengganti view <code>v_report_status</code> dengan subquery di kode PHP, lalu mengulang uji Black-Box yang terdampak dan uji U1–U6 di hosting gratis.</li>
-    <li>Fitur yang ditunda dari fase ini: halaman kelola akun admin (termasuk ganti password lewat aplikasi), grafik di dashboard, dan status "Selesai".</li>
+    <li>Fitur yang ditunda dari fase ini: halaman kelola akun admin (termasuk ganti password lewat aplikasi) dan status "Selesai".</li>
   </ul>
   <h3>Fase 2: klasifikasi URL phishing</h3>
   <ul>
@@ -1111,7 +1120,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 100 kasus uji, 1 dicabut, dan 99 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, dan tinjauan QA kedua sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (85 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 102 kasus uji, 1 dicabut, dan 101 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, dan simulasi penguji sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (87 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 
@@ -1121,7 +1130,7 @@ try {
     <li><strong>Perluas pengujian</strong> ke MySQL 8 dan browser selain Chromium, serta tambahkan uji beban dan uji keamanan yang lebih menyeluruh sebelum aplikasi dipakai luas.</li>
     <li><strong>Kerjakan penyesuaian P1–P5</strong> (bagian 6.3) sebelum aplikasi bisa diakses publik, terutama token CSRF, batas percobaan login, dan batas percobaan kode tiket di Lacak.</li>
     <li><strong>Kembangkan klasifikasi URL phishing</strong> sebagai skor pendamping di halaman Cek (fase 2), dengan tetap menjadikan verifikasi admin sebagai acuan utama.</li>
-    <li><strong>Lengkapi fitur yang ditunda</strong>, yaitu kelola akun admin, grafik dashboard, dan status lanjutan, sesuai kebutuhan unit TI.</li>
+    <li><strong>Lengkapi fitur yang ditunda</strong>, yaitu kelola akun admin dan status lanjutan, sesuai kebutuhan unit TI.</li>
   </ol>
 </section>
 

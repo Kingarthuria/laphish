@@ -13,7 +13,7 @@ Peringatan phishing di kampus biasanya hanya beredar di grup chat, cepat tenggel
 - **Lacak**: lihat status dan riwayat penanganan laporan dengan kode tiket.
 
 **Admin (unit TI)**
-- Dashboard rekap per status, kategori, kanal, dan bulan.
+- Dashboard rekap: kartu per status, grafik garis per bulan, dan batang per kategori dan kanal (SVG tanpa library).
 - Kelola laporan: cari, filter, lihat detail, ubah status beserta catatan (sekaligus menandai indikator yang belum diverifikasi, jika dipilih), edit, dan hapus.
 - Kelola indikator, kategori, dan kanal (CRUD). Data yang masih dipakai laporan tidak bisa dihapus.
 
@@ -79,8 +79,8 @@ Semua data di `database/laphish.sql` **fiktif**: 42 laporan (Juni–November 202
 | [docs/02a_desain_database.md](docs/02a_desain_database.md) | ERD, kamus data, normalisasi, aturan relasi |
 | [docs/02b_mockup.md](docs/02b_mockup.md) | Panduan visual, peta halaman, wireframe dan mockup (`docs/mockup/`) |
 | [docs/03_implementasi.md](docs/03_implementasi.md) | Struktur kode, mekanisme koneksi database, progres implementasi |
-| [docs/04_pengujian.md](docs/04_pengujian.md) | Tabel pengujian Black-Box (100 kasus tercatat, 99 berlaku) |
-| [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (85 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
+| [docs/04_pengujian.md](docs/04_pengujian.md) | Tabel pengujian Black-Box (102 kasus tercatat, 101 berlaku) |
+| [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (87 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
 | [docs/05_deploy_pemeliharaan.md](docs/05_deploy_pemeliharaan.md) | Rencana deploy online, pemeliharaan, dan pengembangan |
 | [docs/laporan/laporan.pdf](docs/laporan/laporan.pdf) | Laporan proyek akhir lengkap (PDF). Sumbernya `docs/laporan/laporan.html` |
 

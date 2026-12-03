@@ -61,7 +61,6 @@ Perbandingan cara manual saat ini (peringatan lewat grup chat) dengan LaPhish:
 - Akun untuk pengunjung.
 - Halaman kelola akun admin. Akun admin dibuat lewat file `.sql`.
 - Unggah tangkapan layar atau file bukti, karena menambah risiko keamanan unggah file.
-- Grafik di dashboard. Fase ini memakai kartu dan tabel angka.
 - Data peran pelapor (mahasiswa/dosen/staf) dan rekap per peran.
 - Status lanjutan setelah Valid/Tidak valid (misalnya "Selesai").
 - Deteksi otomatis atau model machine learning.
@@ -82,7 +81,7 @@ Perbandingan cara manual saat ini (peringatan lewat grup chat) dengan LaPhish:
 | Kode | Kebutuhan | Keterangan |
 |---|---|---|
 | FR-06 | Login dan logout | Memakai username dan password. Password disimpan dalam bentuk hash. |
-| FR-07 | Dashboard rekap | Kartu dan tabel angka: jumlah laporan per status, per kategori, per kanal, dan per bulan (berdasarkan tanggal laporan masuk). |
+| FR-07 | Dashboard rekap | Kartu jumlah laporan per status, grafik garis per bulan (laporan masuk dan laporan Valid, berdasarkan tanggal laporan masuk), dan batang mendatar per kategori dan per kanal. Angkanya tetap tertulis sebagai teks. Grafik ditambah 2026-12-03 (PP-03); sebelumnya kartu dan tabel angka. |
 | FR-08 | Kelola laporan (CRUD) | **Create** dilakukan pengunjung lewat formulir lapor (FR-02). Admin melihat daftar dengan pencarian (kode tiket atau kata di kronologi) dan filter (status, kategori, rentang tanggal laporan masuk), melihat detail, mengubah kategori dan kanal, dan menghapus. Tanggal kejadian dan kronologi adalah keterangan pelapor, jadi admin tidak bisa mengubahnya (hanya bisa menghapus laporan). Indikator dikelola lewat FR-10. |
 | FR-09 | Mengubah status laporan | Status: Baru, Ditinjau, Valid, Tidak valid. Status Baru diberikan sistem saat laporan masuk. Admin memilih Ditinjau, Valid, atau Tidak valid; alur umumnya Ditinjau lalu Valid / Tidak valid, tetapi urutannya bebas. Setiap perubahan dicatat beserta catatan admin dan waktunya. Memilih status yang sama dengan status sekarang hanya menambah riwayat jika ada catatan baru, supaya halaman Lacak tidak berisi baris kembar. Status laporan menggambarkan **penanganan kasus**. Jika laporan berstatus Valid atau Tidak valid tetapi ada indikator yang belum diverifikasi, detail laporan menampilkan pengingat. Saat mengubah status, admin bisa memilih untuk ikut menandai indikator yang masih Belum (Valid menjadi Phishing, Tidak valid menjadi Bukan phishing). |
 | FR-10 | Kelola indikator (CRUD) | Satu indikator bisa terkait dengan banyak laporan. Admin menetapkan status verifikasi (Belum diverifikasi, Phishing, Bukan phishing). Status verifikasi menentukan **hasil fitur Cek**. Admin juga bisa menambah indikator tanpa laporan, misalnya dari peringatan resmi, dengan mengisi catatan sumbernya. Verifikasi bisa dilakukan langsung dari halaman detail laporan. Yang bisa diubah hanya status verifikasi dan catatan; nilai indikator tidak bisa diubah. Jika indikator yang ditambahkan sudah tercatat, sistem menampilkan pesan dan tautan ke data yang sudah ada. Indikator yang masih terkait laporan tidak bisa dihapus karena menjadi bukti laporan, tetapi bisa ditandai Bukan phishing. |

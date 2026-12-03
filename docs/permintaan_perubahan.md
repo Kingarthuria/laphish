@@ -6,7 +6,7 @@ Daftar masalah yang ditemukan saat simulasi tanya jawab dengan penguji. Setiap b
 |---|---|---|---|
 | PP-01 | Cek | Catatan peringatan per domain di bawah legenda terbaca seperti keterbatasan | Selesai (2026-12-03), pilihan disarankan |
 | PP-02 | Detail laporan admin | Kotak centang "Tandai juga indikator" dan teks bantuan membuat form ubah status ramai | Selesai (2026-12-03), pilihan disarankan |
-| PP-03 | Dashboard admin | Rekap hanya berupa tabel angka, belum ada grafik | Menunggu keputusan |
+| PP-03 | Dashboard admin | Rekap hanya berupa tabel angka, belum ada grafik | Selesai (2026-12-03), pilihan (a) dengan SVG buatan PHP |
 | PP-04 | Indikator admin | Alasan tombol Hapus nonaktif tidak terlihat di halaman | Selesai (2026-12-03), pilihan disarankan |
 | PP-05 | Detail laporan admin | Terlalu banyak informasi dan tombol setara, admin tidak tahu urutan kerjanya | Selesai (2026-12-03), keempat langkah |
 
@@ -32,6 +32,7 @@ Daftar masalah yang ditemukan saat simulasi tanya jawab dengan penguji. Setiap b
 - **Pilihan:** (a) grafik garis per bulan (laporan masuk dan laporan Valid), grafik batang mendatar untuk kategori dan kanal, tabel angka tetap ada di bawahnya sebagai alternatif teks; (b) tetap tabel. Cara membuat grafik: Chart.js disimpan lokal (library baru, sekitar 200 KB, perlu persetujuan) atau SVG yang dibuat PHP (tanpa library, kode lebih panjang).
 - **Disarankan:** (a) dengan SVG buatan PHP jika ingin tanpa library, atau Chart.js lokal jika ingin cepat dan interaktif. Pie chart tidak disarankan untuk 6 kategori karena sulit dibandingkan.
 - **Dampak:** mengubah batasan di dokumen 01, mockup A2 di 02b, laporan Bab 3 dan 4, gambar 4.5, dan menambah kasus uji.
+- **Keputusan (2026-12-03):** grafik garis dua seri (laporan masuk dan laporan Valid menurut bulan masuk), batang mendatar CSS untuk kategori dan kanal, kartu atas tetap. SVG dibuat PHP tanpa library. Tabel angka tidak dipertahankan di bawah grafik: angka sudah tertulis di setiap titik dan batang, dan seluruh data grafik ada di `<desc>` untuk pembaca layar. Bulan berjalan tidak digambar karena di awal bulan garisnya akan terlihat anjlok. Diuji dengan TC-101 dan TC-102.
 
 ## PP-04 Indikator yang tidak bisa dihapus
 

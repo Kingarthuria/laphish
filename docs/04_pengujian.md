@@ -3,7 +3,7 @@
 Proyek: **LaPhish: Lapor dan Cek Phishing di Kampus**
 Dasar: kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 di `01_analisis_kebutuhan.md`.
 
-Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP, tabel detail laporan admin yang rusak di layar sempit, dan klik ganda yang membuat dua laporan (bagian 11). Ditambah TC-96 sampai TC-100. **Total 100 kasus tercatat, 1 dicabut (TC-36), 99 berlaku, 99 lulus.** Skrip otomatis `tests/uji_blackbox.php` (85 kasus HTTP) dijalankan 2026-12-03 pada data awal: **85 dari 85 lulus**.
+Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP, tabel detail laporan admin yang rusak di layar sempit, dan klik ganda yang membuat dua laporan (bagian 11). Ditambah TC-96 sampai TC-100. Terakhir, simulasi tanya jawab penguji menghasilkan perubahan tampilan, termasuk grafik di dashboard (bagian 12). Ditambah TC-101 dan TC-102. **Total 102 kasus tercatat, 1 dicabut (TC-36), 101 berlaku, 101 lulus.** Skrip otomatis `tests/uji_blackbox.php` (87 kasus HTTP) dijalankan 2026-12-03 pada data awal: **87 dari 87 lulus**.
 
 ## 1. Metode
 
@@ -104,7 +104,8 @@ Status: **Lulus** jika hasil aktual sama dengan hasil yang diharapkan.
 | Perbaikan hasil tinjauan QA, TC-75 sampai TC-88 (bagian 9) | 14 | 0 | 14 | 14 |
 | Perbaikan sebelum pengumpulan, TC-89 sampai TC-95 (bagian 10) | 7 | 0 | 7 | 7 |
 | Tinjauan QA kedua, TC-96 sampai TC-100 (bagian 11) | 5 | 0 | 5 | 5 |
-| **Total** | **100** | **1** | **99** | **99** |
+| Simulasi penguji, TC-101 dan TC-102 (bagian 12) | 2 | 0 | 2 | 2 |
+| **Total** | **102** | **1** | **101** | **101** |
 
 Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8 dan 9. Sebelum 2026-12-03 baris bagian 8 di tabel ini tertulis 15 kasus (TC-59 sampai TC-73) dan belum menghitung TC-74, sehingga totalnya tidak sama dengan keterangan di awal dokumen. Angkanya sudah dibetulkan.
 
@@ -305,7 +306,7 @@ Perbaikan: fungsi `teks_input()` di `includes/helpers.php` mengambil nilai teks 
 
 ## 12. Perubahan tampilan dari simulasi penguji (2026-12-03)
 
-Simulasi tanya jawab penguji menghasilkan daftar permintaan perubahan di `docs/permintaan_perubahan.md`. Perubahan yang dikerjakan di sini tidak menambah kasus uji:
+Simulasi tanya jawab penguji menghasilkan daftar permintaan perubahan di `docs/permintaan_perubahan.md`. Perubahan PP-01, PP-02, PP-04, dan PP-05 tidak menambah kasus uji. PP-03 (grafik dashboard) menambah TC-101 dan TC-102:
 
 | ID | Perubahan | Berkas |
 |---|---|---|
@@ -315,8 +316,16 @@ Simulasi tanya jawab penguji menghasilkan daftar permintaan perubahan di `docs/p
 | PP-05 langkah 2 | Tabel keterangan di detail laporan diganti satu baris data ringkas di bawah judul (kategori, kanal, kejadian, masuk, diedit jika pernah, pelapor). Kronologi menjadi kartu pertama di kolom kiri, di atas indikator. Kolom kanan tetap form status dan riwayat. Baris "Belum pernah diedit" tidak ditampilkan lagi | `admin/laporan_detail.php`, `assets/css/app.css` |
 | PP-05 langkah 4 | Batas susunan dua tingkat tabel indikator dinaikkan dari 520 px ke 640 px lebar kartu. Kolom verifikasi butuh sekitar 250 px (pilihan "Bukan phishing" sekitar 158 px dan tombol Simpan 68 px), jadi tidak bisa dipersempit. Di tabel ini alamat dilipat di tanda - atau / (`word-break: normal; overflow-wrap: anywhere`), bukan di sembarang huruf | `assets/css/app.css` |
 | PP-05 tahap 1 | Di detail laporan hanya "Simpan status" yang berupa tombol ungu penuh. Tombol Simpan di tiap indikator menjadi tombol garis, agar aksi utama halaman terlihat | `admin/laporan_detail.php` |
+| PP-03 | Tiga tabel angka di dashboard diganti grafik garis per bulan (laporan masuk dan laporan Valid, enam bulan penuh terakhir) serta batang mendatar per kategori dan per kanal. Grafik berupa SVG yang dibuat PHP, tanpa library. Bulan berjalan tidak digambar, jumlahnya ditulis di bawah grafik. Penanda kuning "terbanyak" dihapus karena urutan batang sudah menunjukkannya. Kartu status di atas tidak berubah | `admin/index.php`, `assets/css/app.css`, `tests/uji_blackbox.php` |
 
-**Hasil: percobaan pertama skrip 84 dari 85. TC-60 gagal karena skrip menghitung baris tabel indikator dari form Hapus, sedangkan baris yang dipakai laporan kini tidak punya form itu. Penghitung diubah ke tautan Edit (ada di setiap baris), database diimpor ulang, lalu skrip 85 dari 85 lulus.** Total kasus tidak berubah: 100 tercatat, 1 dicabut, 99 berlaku, 99 lulus.
+### Kasus tambahan (TC-101 dan TC-102)
+
+| ID | Kebutuhan | Skenario | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|---|---|
+| TC-101 | FR-07 | Grafik per bulan sesuai database | Data awal, dijalankan 2026-12-03 | Enam bulan penuh terakhir tertulis di `<desc>` grafik dengan jumlah laporan masuk dan Valid yang sama dengan kueri langsung per rentang tanggal. Bulan berjalan tidak ada di grafik, dan jumlahnya tertulis di bawah grafik | Jun 6/6, Jul 8/7, Agu 7/6, Sep 5/4, Okt 7/6, Nov 9/3 (masuk/Valid), sama dengan kueri. Jumlah enam bulan 42 dan 32, sama dengan kartu Total dan Valid. "Bulan berjalan (Des 2026): 0 laporan masuk" | Lulus |
+| TC-102 | FR-07 | Batang per kategori dan kanal sesuai database | Data awal | Nama dan angka tiap kategori dan kanal sama dengan kueri, urut dari yang terbanyak (nama A sampai Z jika sama) | 6 kategori dan 6 kanal sesuai, termasuk kanal dengan 0 laporan (Lainnya) | Lulus |
+
+**Hasil: percobaan pertama skrip 84 dari 85. TC-60 gagal karena skrip menghitung baris tabel indikator dari form Hapus, sedangkan baris yang dipakai laporan kini tidak punya form itu. Penghitung diubah ke tautan Edit (ada di setiap baris), database diimpor ulang, lalu skrip 85 dari 85 lulus.** Sampai PP-05 total kasus tidak berubah (100 tercatat, 1 dicabut, 99 berlaku, 99 lulus). Setelah PP-03 skrip 87 dari 87 lulus. **Total 102 tercatat, 1 dicabut, 101 berlaku, 101 lulus.**
 
 Pemeriksaan di Chromium (sesi admin):
 
@@ -330,4 +339,8 @@ Pemeriksaan di Chromium (sesi admin):
 
 ### Catatan
 
+- **Uji kepekaan PP-03:** TC-101 dan TC-102 juga dijalankan pada `admin/index.php` yang sengaja dirusak (angka Valid per bulan dihitung dari status Ditinjau, dan urutan kategori dibalik): keduanya gagal (85 dari 87). Artinya kedua kasus memang memeriksa angka, bukan hanya keberadaan grafik.
+- **TC-101 bergantung pada tanggal:** data awal berisi laporan Juni sampai November 2026. Jika skrip dijalankan di bulan lain, enam bulan yang digambar ikut bergeser dan sebagian bisa bernilai 0. Kasusnya tetap lulus karena angka pembanding dihitung dari database pada saat itu.
+- **Angka Valid per bulan bisa berubah:** grafik menghitung status terakhir laporan menurut bulan laporan itu masuk, bukan bulan diputuskan. Laporan lama yang baru diputuskan Valid menambah angka di bulan masuknya. Hal ini ditulis di bawah grafik.
+- Grafik diperiksa di Chromium pada 320, 375, 479, 480, 768, 1024, 1440, dan 1920 px: tidak ada teks grafik yang bertabrakan atau keluar dari bidang gambar, dan halaman tidak melebar. Ukuran huruf grafik di layar 12,5 sampai 17,3 px (375 px ke atas); di 320 px 10,3 px. Konsol tanpa galat.
 - Tanpa JavaScript, kotak centang tetap tampil (jika ada indikator "Belum") dengan label umum. Server tetap mengabaikannya untuk status Ditinjau (TC-88).
