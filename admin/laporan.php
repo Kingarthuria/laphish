@@ -10,11 +10,11 @@ require_admin();
 
 $categories = db()->query('SELECT category_id, name FROM categories ORDER BY name')->fetchAll();
 
-$q = trim((string) ($_GET['q'] ?? ''));
-$status = (string) ($_GET['status'] ?? '');
+$q = trim(teks_input($_GET, 'q'));
+$status = teks_input($_GET, 'status');
 $categoryId = (int) ($_GET['category_id'] ?? 0);
-$from = (string) ($_GET['from'] ?? '');
-$to = (string) ($_GET['to'] ?? '');
+$from = teks_input($_GET, 'from');
+$to = teks_input($_GET, 'to');
 
 $isDate = fn(string $d) => ($dt = DateTime::createFromFormat('!Y-m-d', $d)) && $dt->format('Y-m-d') === $d;
 

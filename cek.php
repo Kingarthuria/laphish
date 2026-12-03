@@ -20,8 +20,8 @@ $cekPetunjuk = [
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $type = (string) ($_POST['type'] ?? 'url');
-    $value = trim((string) ($_POST['value'] ?? ''));
+    $type = teks_input($_POST, 'type', 'url');
+    $value = trim(teks_input($_POST, 'value'));
 
     if (!isset(INDICATOR_TYPES[$type])) {
         $error = 'Pilih jenis yang tersedia.';

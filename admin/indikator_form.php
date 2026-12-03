@@ -28,8 +28,8 @@ $errors = [];
 $existingId = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $vs = (string) ($_POST['verification_status'] ?? '');
-    $note = trim((string) ($_POST['note'] ?? ''));
+    $vs = teks_input($_POST, 'verification_status');
+    $note = trim(teks_input($_POST, 'note'));
     $item['verification_status'] = $vs;
     $item['note'] = $note;
     if (!isset(VERIFICATION_STATUSES[$vs])) {
@@ -40,8 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$editing) {
-        $item['type'] = (string) ($_POST['type'] ?? '');
-        $item['value'] = trim((string) ($_POST['value'] ?? ''));
+        $item['type'] = teks_input($_POST, 'type');
+        $item['value'] = trim(teks_input($_POST, 'value'));
         if (!isset(INDICATOR_TYPES[$item['type']])) {
             $errors[] = 'Pilih jenis indikator.';
         } else {

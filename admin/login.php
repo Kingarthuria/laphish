@@ -14,8 +14,8 @@ $username = '';
 $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim((string) ($_POST['username'] ?? ''));
-    $password = (string) ($_POST['password'] ?? '');
+    $username = trim(teks_input($_POST, 'username'));
+    $password = teks_input($_POST, 'password');
 
     if ($username === '' || $password === '') {
         $error = 'Username dan password wajib diisi.';

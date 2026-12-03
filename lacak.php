@@ -15,7 +15,7 @@ $history = [];
 $indicators = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $ticket = strtoupper(trim((string) ($_POST['ticket'] ?? '')));
+    $ticket = strtoupper(trim(teks_input($_POST, 'ticket')));
 
     if (!preg_match('/^LP-[A-Z0-9]{8}$/', $ticket)) {
         $error = 'Format kode tiket tidak sesuai. Contoh: LP-7F3K9QX2';

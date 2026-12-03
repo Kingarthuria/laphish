@@ -23,8 +23,8 @@ if ($editing) {
 
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $item['name'] = trim((string) ($_POST['name'] ?? ''));
-    $item['description'] = trim((string) ($_POST['description'] ?? ''));
+    $item['name'] = trim(teks_input($_POST, 'name'));
+    $item['description'] = trim(teks_input($_POST, 'description'));
 
     if ($item['name'] === '' || mb_strlen($item['name']) > 100) {
         $errors[] = 'Nama kategori wajib diisi (maksimal 100 karakter).';

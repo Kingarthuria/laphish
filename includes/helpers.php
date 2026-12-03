@@ -32,6 +32,17 @@ function redirect(string $path): never
     exit;
 }
 
+/**
+ * Nilai teks dari $_GET atau $_POST (NFR-07).
+ * Form yang diubah sendiri bisa mengirim array (misalnya name[]=a). Array dianggap kosong,
+ * sehingga tidak memicu PHP Warning dan tidak tersimpan sebagai teks "Array".
+ */
+function teks_input(array $sumber, string $kunci, string $bawaan = ''): string
+{
+    $nilai = $sumber[$kunci] ?? $bawaan;
+    return is_string($nilai) ? $nilai : '';
+}
+
 /* ---------------- Pesan flash (tampil sekali setelah redirect) ---------------- */
 
 /** @param string $type sukses | galat | info | peringatan */

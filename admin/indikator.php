@@ -28,9 +28,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
     redirect('admin/indikator.php');
 }
 
-$q = trim((string) ($_GET['q'] ?? ''));
-$type = (string) ($_GET['type'] ?? '');
-$vs = (string) ($_GET['vs'] ?? '');
+$q = trim(teks_input($_GET, 'q'));
+$type = teks_input($_GET, 'type');
+$vs = teks_input($_GET, 'vs');
 
 $where = [];
 $params = [];

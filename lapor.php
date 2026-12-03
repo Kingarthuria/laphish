@@ -26,27 +26,28 @@ $old = [
 ];
 $errors = [];
 
-$action = $_POST['action'] ?? '';
+$action = teks_input($_POST, 'action');
 
 // Datang dari halaman Cek ("Laporkan nilai ini"): isi indikator pertama saja
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'prefill') {
-    $type = $_POST['type'] ?? 'url';
-    $old['indicators'] = [['type' => isset(INDICATOR_TYPES[$type]) ? $type : 'url', 'value' => trim((string) ($_POST['value'] ?? ''))]];
+    $type = teks_input($_POST, 'type', 'url');
+    $old['indicators'] = [['type' => isset(INDICATOR_TYPES[$type]) ? $type : 'url', 'value' => trim(teks_input($_POST, 'value'))]];
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
     // ---------- Ambil input ----------
-    $old['channel_id'] = (string) ($_POST['channel_id'] ?? '');
-    $old['category_id'] = (string) ($_POST['category_id'] ?? '');
-    $old['incident_date'] = trim((string) ($_POST['incident_date'] ?? ''));
-    $old['chronology'] = trim((string) ($_POST['chronology'] ?? ''));
-    $old['name'] = trim((string) ($_POST['name'] ?? ''));
-    $old['email'] = trim((string) ($_POST['email'] ?? ''));
+    $old['channel_id'] = teks_input($_POST, 'channel_id');
+    $old['category_id'] = teks_input($_POST, 'category_id');
+    $old['incident_date'] = trim(teks_input($_POST, 'incident_date'));
+    $old['chronology'] = trim(teks_input($_POST, 'chronology'));
+    $old['name'] = trim(teks_input($_POST, 'name'));
+    $old['email'] = trim(teks_input($_POST, 'email'));
     $types = (array) ($_POST['ind_type'] ?? []);
     $values = (array) ($_POST['ind_value'] ?? []);
     $old['indicators'] = [];
     foreach ($values as $i => $v) {
-        $old['indicators'][] = ['type' => (string) ($types[$i] ?? 'url'), 'value' => trim((string) $v)];
+        // Baris yang dikirim sebagai array (form diubah sendiri) dianggap kosong, sama seperti teks_input()
+        $old['indicators'][] = ['type' => teks_input($types, (string) $i, 'url'), 'value' => is_string($v) ? trim($v) : ''];
     }
     if (!$old['indicators']) {
         $old['indicators'] = [['type' => 'url', 'value' => '']];

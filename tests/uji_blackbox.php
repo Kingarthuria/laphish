@@ -3,7 +3,7 @@
  * Uji Black-Box otomatis lewat HTTP untuk LaPhish.
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
- * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, dan TC-82 sampai TC-95.
+ * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, dan TC-82 sampai TC-97.
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -619,6 +619,45 @@ uji('TC-95', 'Peringatan per domain pada hasil masih ditinjau, tidak pada hasil 
     $judul($r['isi']) === 'Tercatat, masih ditinjau' && $waspada($r)
     && $judul($r2['isi']) === 'Sudah diperiksa, tidak terbukti phishing' && !$waspada($r2),
     $judul($r['isi']) . ' | ' . $judul($r2['isi']));
+
+/* ================================================================== kiriman berbentuk array (TC-96 .. TC-97) */
+// Form yang diubah sendiri (DevTools, Burp) bisa mengirim name[]=a, bukan name=a.
+$galatPhp = fn(string $isi): bool => (bool) preg_match('/(Warning|Fatal error|Notice|Deprecated)(<\/b>)?:|Uncaught |on line (<b>)?\d+/', $isi);
+
+// TC-96: halaman publik dan admin tidak menampilkan pesan galat PHP (beserta path folder) saat menerima array
+$kiriman96 = [
+    'lacak ticket[]'         => [$anon, 'POST', 'lacak.php', ['ticket' => ['x']]],
+    'cek type[] value[]'     => [$anon, 'POST', 'cek.php', ['type' => ['url'], 'value' => ['a']]],
+    'lapor prefill type[]'   => [$anon, 'POST', 'lapor.php', ['action' => 'prefill', 'type' => ['x'], 'value' => ['a']]],
+    'lapor kirim'            => [$anon, 'POST', 'lapor.php', ['action' => 'kirim', 'ind_type' => [['url']], 'ind_value' => [['a']], 'name' => ['a'], 'email' => ['b'], 'chronology' => ['c'], 'incident_date' => ['d']]],
+    'login username[]'       => [$anon, 'POST', 'admin/login.php', ['username' => ['a'], 'password' => ['b']]],
+    'cari laporan'           => [$admin, 'GET', 'admin/laporan.php?q[]=a&status[]=a&from[]=x&to[]=y', []],
+    'cari indikator'         => [$admin, 'GET', 'admin/indikator.php?q[]=a&type[]=a&vs[]=a', []],
+    'indikator_form type[]'  => [$admin, 'POST', 'admin/indikator_form.php', ['type' => ['url'], 'value' => ['a'], 'verification_status' => ['x'], 'note' => ['y']]],
+];
+$galat96 = [];
+foreach ($kiriman96 as $nama => [$klien, $metode, $path, $data]) {
+    $r = $klien->minta($metode, $path, $data);
+    if ($r['kode'] >= 500 || $galatPhp($r['isi'])) {
+        $galat96[] = $nama;
+    }
+}
+$r = $anon->post('lapor.php', ['action' => 'prefill', 'type' => ['x'], 'value' => 'a']);
+uji('TC-96', 'Kiriman berbentuk array tidak memunculkan pesan galat PHP',
+    $galat96 === [] && ada($r['isi'], 'Laporkan Phishing'),
+    $galat96 ? 'galat di: ' . implode(', ', $galat96) : count($kiriman96) . ' kiriman bersih');
+
+// TC-97: array tidak tersimpan sebagai teks "Array" (kanal, kategori, catatan status)
+$kanal0 = $hitung('channels');
+$kat0 = $hitung('categories');
+$rK = $admin->post('admin/kanal_form.php', ['name' => ['BB Kanal Array']]);
+$rT = $admin->post('admin/kategori_form.php', ['name' => ['BB Kategori Array'], 'description' => ['x']]);
+$admin->post($det88, ['action' => 'status', 'status' => 'ditinjau', 'note' => ['catatan']]);
+$adaArray = (int) $satu("SELECT (SELECT COUNT(*) FROM channels WHERE name = 'Array') + (SELECT COUNT(*) FROM categories WHERE name = 'Array') + (SELECT COUNT(*) FROM status_histories WHERE note = 'Array')");
+uji('TC-97', 'Kiriman berbentuk array tidak tersimpan sebagai teks "Array"',
+    $adaArray === 0 && $hitung('channels') === $kanal0 && $hitung('categories') === $kat0
+    && !$galatPhp($rK['isi']) && !$galatPhp($rT['isi']),
+    "baris Array=$adaArray, kanal $kanal0 -> " . $hitung('channels') . ", kategori $kat0 -> " . $hitung('categories'));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {

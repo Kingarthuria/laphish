@@ -22,7 +22,7 @@ if ($editing) {
 
 $error = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $item['name'] = trim((string) ($_POST['name'] ?? ''));
+    $item['name'] = trim(teks_input($_POST, 'name'));
     if ($item['name'] === '' || mb_strlen($item['name']) > 50) {
         $error = 'Nama kanal wajib diisi (maksimal 50 karakter).';
     } else {

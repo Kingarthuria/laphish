@@ -30,12 +30,12 @@ if (!$report) {
 $self = 'admin/laporan_detail.php?id=' . $id;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = (string) ($_POST['action'] ?? '');
+    $action = teks_input($_POST, 'action');
     $admin = current_admin()['id'];
     try {
         if ($action === 'status') {
-            $newStatus = (string) ($_POST['status'] ?? '');
-            $note = trim((string) ($_POST['note'] ?? ''));
+            $newStatus = teks_input($_POST, 'status');
+            $note = trim(teks_input($_POST, 'note'));
             if ($newStatus === 'baru') {
                 flash('galat', 'Status Baru hanya diberikan sistem saat laporan masuk. Pilih Ditinjau, Valid, atau Tidak valid.');
             } elseif (!isset(STATUS_PILIHAN_ADMIN[$newStatus])) {
@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         } elseif ($action === 'verify') {
             $indicatorId = (int) ($_POST['indicator_id'] ?? 0);
-            $vs = (string) ($_POST['verification_status'] ?? '');
+            $vs = teks_input($_POST, 'verification_status');
             $owned = $pdo->prepare('SELECT 1 FROM report_indicators WHERE report_id = ? AND indicator_id = ?');
             $owned->execute([$id, $indicatorId]);
             if (!isset(VERIFICATION_STATUSES[$vs]) || !$owned->fetchColumn()) {
