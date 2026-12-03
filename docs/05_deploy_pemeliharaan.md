@@ -128,7 +128,7 @@ Laporan yang salah atau tidak terbukti tidak dihapus, tetapi diberi status **Tid
 - Kode tiketnya hilang. Halaman Lacak menjawab "Kode tiket tidak ditemukan", tanpa membedakan tiket yang dihapus dari tiket yang salah ketik.
 - Hasil fitur Cek tidak berubah, karena Cek membaca tabel `indicators`. Hanya jumlah laporan terkaitnya yang berkurang.
 
-**Kapan indikator bisa dihapus.** Hanya jika tidak terkait laporan mana pun (kolom "Laporan" bernilai 0), yaitu indikator yang dibuat admin sendiri dan belum dikaitkan, atau indikator milik laporan yang sudah dihapus. Selama masih terkait, database menolak penghapusannya (`ON DELETE RESTRICT`) dan tombol Hapus dinonaktifkan di antarmuka (FR-13).
+**Kapan indikator bisa dihapus.** Hanya jika tidak terkait laporan mana pun (kolom "Laporan" bernilai 0), yaitu indikator yang dibuat admin sendiri dan belum dikaitkan, atau indikator milik laporan yang sudah dihapus. Selama masih terkait, database menolak penghapusannya (`ON DELETE RESTRICT`) dan di antarmuka tombol Hapus diganti teks "Dipakai N laporan" (FR-13).
 
 **Hati-hati menghapus indikator yang sudah diverifikasi.** Indikator berstatus Phishing yang dihapus tidak lagi diperingatkan di Cek, dan pengguna berikutnya melihat "Belum ada data" untuk nilai yang pernah terbukti berbahaya. Indikator yang salah sebaiknya diubah menjadi "Bukan phishing" dengan catatan, bukan dihapus.
 

@@ -302,3 +302,26 @@ Perbaikan: fungsi `teks_input()` di `includes/helpers.php` mengambil nilai teks 
 - **Pesan galat PHP di server online:** perbaikan ini menutup sumber galatnya. Di server online, `display_errors` tetap harus mati agar galat lain yang belum ditemukan tidak menampilkan path (`05_deploy_pemeliharaan.md`, langkah deploy 5).
 - **TC-98 dan TC-99 uji peramban manual:** keduanya tidak ada di `tests/uji_blackbox.php`, karena butuh tata letak yang dihitung peramban. *Container query* butuh peramban tahun 2023 ke atas (Chrome 105, Firefox 110, Safari 16). Di peramban yang lebih lama tabel tampil seperti sebelum perbaikan.
 - **Kunci klik ganda bergantung pada JavaScript:** tanpa JavaScript klik ganda masih bisa membuat dua laporan. Pengaman di server (misalnya token sekali pakai per formulir) belum dibuat, dan dicatat sebagai pengembangan bersama token CSRF (`05_deploy_pemeliharaan.md` P2).
+
+## 12. Perubahan tampilan dari simulasi penguji (2026-12-03)
+
+Simulasi tanya jawab penguji menghasilkan daftar permintaan perubahan di `docs/permintaan_perubahan.md`. Tiga yang dikerjakan di sini tidak menambah kasus uji:
+
+| ID | Perubahan | Berkas |
+|---|---|---|
+| PP-01 | Catatan peringatan per domain di bawah legenda Cek dihapus. Peringatannya sendiri tetap tampil di hasil Cek (TC-93 sampai TC-95) | `cek.php` |
+| PP-02 | Kotak centang "Tandai juga indikator" hanya dibuat jika laporan masih punya indikator "Belum", hanya tampil saat status Valid atau Tidak valid dipilih, dan labelnya menyebut jumlah dan hasilnya. Teks bantuan yang dobel (placeholder dan teks di bawah kolom catatan) dijadikan satu | `admin/laporan_detail.php`, `assets/js/app.js` |
+| PP-04 | Tombol Hapus nonaktif di daftar indikator diganti teks "Dipakai N laporan" | `admin/indikator.php` |
+
+**Hasil: percobaan pertama skrip 84 dari 85. TC-60 gagal karena skrip menghitung baris tabel indikator dari form Hapus, sedangkan baris yang dipakai laporan kini tidak punya form itu. Penghitung diubah ke tautan Edit (ada di setiap baris), database diimpor ulang, lalu skrip 85 dari 85 lulus.** Total kasus tidak berubah: 100 tercatat, 1 dicabut, 99 berlaku, 99 lulus.
+
+Pemeriksaan di Chromium (sesi admin):
+
+- Laporan LP-GK3JGUC3 (1 indikator "Belum"): kotak centang tersembunyi saat Ditinjau, tampil dengan label "Tandai juga 1 indikator "Belum" sebagai Phishing" saat Valid dan "... sebagai Bukan phishing" saat Tidak valid. Centang dilepas saat kotak disembunyikan.
+- Laporan LP-ALFSKJP6 (semua indikator sudah diverifikasi): tidak ada kotak centang.
+- Daftar indikator: tidak ada tombol nonaktif. Baris dengan 0 laporan tetap punya tombol Hapus.
+- Cek: paragraf catatan tidak ada lagi. Konsol tanpa galat.
+
+### Catatan
+
+- Tanpa JavaScript, kotak centang tetap tampil (jika ada indikator "Belum") dengan label umum. Server tetap mengabaikannya untuk status Ditinjau (TC-88).
