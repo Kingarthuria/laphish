@@ -3,7 +3,7 @@
 Proyek: **LaPhish: Lapor dan Cek Phishing di Kampus**
 Dasar: kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 di `01_analisis_kebutuhan.md`.
 
-Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. **Total 88 kasus tercatat, 1 dicabut (TC-36), 87 berlaku, 87 lulus.** Skrip otomatis `tests/uji_blackbox.php` (76 kasus HTTP) dijalankan 2026-12-03 pada data awal: **76 dari 76 lulus**.
+Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. **Total 95 kasus tercatat, 1 dicabut (TC-36), 94 berlaku, 94 lulus.** Skrip otomatis `tests/uji_blackbox.php` (83 kasus HTTP) dijalankan 2026-12-03 pada data awal: **83 dari 83 lulus**.
 
 ## 1. Metode
 
@@ -59,7 +59,7 @@ Status: **Lulus** jika hasil aktual sama dengan hasil yang diharapkan.
 | TC-28 | NFR-04 | Membuka halaman admin tanpa login | `admin/index.php` | Dialihkan ke halaman login | Dialihkan ke `admin/login.php` | Lulus |
 | TC-29 | FR-06 | Login dengan password salah | Username `admin`, password salah | Ditolak tanpa menyebut bagian mana yang salah | "Username atau password salah" | Lulus |
 | TC-30 | FR-06 | Login dengan akun demo | Akun di README | Masuk ke dashboard | Dashboard tampil dengan pesan "Selamat datang, Petugas TI." | Lulus |
-| TC-31 | FR-06 | Logout lalu membuka admin lagi | Tombol Keluar, lalu `admin/index.php` | Keluar, dan halaman admin tidak bisa dibuka lagi | "Anda sudah keluar", lalu dialihkan ke login | Lulus |
+| TC-31 | FR-06 | Logout lalu membuka admin lagi | Tombol Keluar (sejak 2026-12-03 berupa form POST, bagian 10), lalu `admin/index.php` | Keluar, dan halaman admin tidak bisa dibuka lagi | "Anda sudah keluar", lalu dialihkan ke login | Lulus |
 | TC-32 | FR-07 | Angka di dashboard sesuai database | Data saat pengujian | Angka di kartu sama dengan hasil kueri langsung ke database | Kartu: total 45, Baru 6, Ditinjau 3, Valid 32, Tidak valid 4. Kueri database: angka yang sama | Lulus |
 | TC-33 | FR-08 | Mencari laporan dengan kode tiket | Kode tiket TC-02 | Satu laporan ditemukan | 1 laporan | Lulus |
 | TC-34 | FR-08 | Filter gabungan | Status Baru, kategori Pencurian akun, masuk 1–30 November 2026 | Jumlah hasil sama dengan kueri database | 3 laporan, kueri database juga 3 | Lulus |
@@ -102,7 +102,8 @@ Status: **Lulus** jika hasil aktual sama dengan hasil yang diharapkan.
 | Keamanan, konfigurasi, dan tampilan (bagian 4) | 7 | 0 | 7 | 7 |
 | Kasus tambahan, TC-59 sampai TC-74 (bagian 8) | 16 | 0 | 16 | 16 |
 | Perbaikan hasil tinjauan QA, TC-75 sampai TC-88 (bagian 9) | 14 | 0 | 14 | 14 |
-| **Total** | **88** | **1** | **87** | **87** |
+| Perbaikan sebelum pengumpulan, TC-89 sampai TC-95 (bagian 10) | 7 | 0 | 7 | 7 |
+| **Total** | **95** | **1** | **94** | **94** |
 
 Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8 dan 9. Sebelum 2026-12-03 baris bagian 8 di tabel ini tertulis 15 kasus (TC-59 sampai TC-73) dan belum menghitung TC-74, sehingga totalnya tidak sama dengan keterangan di awal dokumen. Angkanya sudah dibetulkan.
 
@@ -125,6 +126,10 @@ Semua FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 punya minimal satu kasus uji.
 | Tinjauan QA 2026-12-03: bedah alamat menunjuk `co.uk` sebagai pemilik `login.evil.co.uk`, dan `github.io` sebagai pemilik `nama.github.io`. Label "pemilik situs" menyesatkan pengguna | Daftar `AKHIRAN_DOMAIN` (akhiran bertingkat Indonesia dan luar negeri, serta layanan hosting) di `includes/helpers.php`, dipakai PHP dan dikirim ke beranda lewat `data-akhiran`. Akun di layanan hosting diberi label "akun hosting, bebas didaftar" | TC-85 lulus. Di layar 375 px label tetap satu baris dan halaman tidak melebar |
 | Tinjauan QA 2026-12-03: laporan bisa berstatus Valid sementara indikatornya masih "Belum", sehingga Cek tetap menampilkan "masih ditinjau" tanpa ada pengingat bagi admin | Pengingat di detail laporan, dan kotak centang di form ubah status untuk ikut menandai indikator "Belum" | TC-87 dan TC-88 lulus |
 | Tinjauan QA 2026-12-03: `#bagian` dan parameter pelacak (`utm_source`, `fbclid`) membuat alamat yang sama dianggap berbeda, sehingga Cek meleset | `buang_pelacak()` di normalisasi URL | TC-86 lulus |
+| Sebelum pengumpulan 2026-12-03: admin bisa menyimpan status yang sama berulang kali tanpa catatan, atau mengembalikan laporan ke Baru, sehingga riwayat di Lacak berisi baris kembar yang membingungkan | Status yang sama hanya menambah riwayat jika ada catatan baru. Status Baru dihapus dari pilihan admin dan ditolak di server (`STATUS_PILIHAN_ADMIN`) | TC-89 dan TC-90 lulus |
+| Sebelum pengumpulan 2026-12-03: kolom cari admin tidak meng-escape `%` dan `_`, sehingga mencari `_` mencocokkan semua laporan (42 dari 42) | `like_escape()` dan `like_mengandung()` di `includes/helpers.php` | TC-91 lulus |
+| Sebelum pengumpulan 2026-12-03: Keluar berupa tautan GET, sehingga situs lain bisa memaksa admin keluar (misalnya lewat gambar) | Keluar menjadi form POST. `admin/logout.php` menolak GET. Cookie session `SameSite=Lax` tidak ikut pada POST dari situs lain | TC-31 (diubah) dan TC-92 lulus |
+| Sebelum pengumpulan 2026-12-03: Cek hanya mencocokkan alamat persis, sehingga jalur lain di domain yang sudah terverifikasi phishing tampil "Belum ada data" | Peringatan per domain (`domain_tercatat_phishing()`) pada hasil "Belum ada data" dan "masih ditinjau", kecuali layanan bersama (`LAYANAN_BERSAMA`) | TC-93 sampai TC-95 lulus |
 
 ## 8. Uji ulang setelah perubahan tampilan (2026-11-21)
 
@@ -227,4 +232,33 @@ Tinjauan QA menemukan enam masalah (bagian 7): Cek dan Lapor menolak beberapa be
 - **Cara uji TC-84:** menunggu 10 menit tidak praktis, jadi skrip mengubah waktu kirim (`at`) di berkas session milik klien uji, lalu membuka halaman lagi. Cara ini menyentuh isi server, jadi bukan Black-Box murni, tetapi yang diuji tetap perilaku halaman dari luar.
 - **Batas 10 menit:** dalam 10 menit setelah laporan dikirim, pengguna berikutnya di komputer yang sama masih bisa membuka halaman tiket. Ini dipilih agar tiket tidak hilang jika halaman dimuat ulang sebelum disalin.
 - **TC-85 di beranda:** bedah alamat di beranda juga diperiksa di Chromium untuk `login.evil.co.uk`, `nama.github.io`, `a.b.nama.netlify.app`, alamat kampus, dan alamat IP. Hasilnya sama dengan PHP, tanpa galat di konsol.
-- **Pencocokan tetap persis:** perbaikan ini tidak mengubah batasan di `01_analisis_kebutuhan.md` bagian 8. Misalnya `pembayaran-ukt-online.example?tagihan=1` tetap "Belum ada data" walaupun `pembayaran-ukt-online.example/tagihan` terverifikasi phishing.
+- **Pencocokan tetap persis:** perbaikan ini tidak mengubah batasan di `01_analisis_kebutuhan.md` bagian 8. Misalnya `pembayaran-ukt-online.example?tagihan=1` tetap "Belum ada data" walaupun `pembayaran-ukt-online.example/tagihan` terverifikasi phishing. Sejak bagian 10, hasil itu diberi peringatan per domain.
+
+## 10. Uji setelah perbaikan sebelum pengumpulan (2026-12-03)
+
+Sebelum dikumpulkan, aplikasi ditinjau ulang untuk mencari hal yang ambigu bagi pengguna dan penilai. Lima hal diperbaiki (bagian 7): riwayat status kembar, status Baru yang bisa dipilih admin, tanda `%` dan `_` di pencarian admin, keluar lewat tautan GET, dan Cek yang tidak memberi tahu jika domain yang sama sudah terverifikasi phishing di alamat lain. Struktur database tidak berubah.
+
+| Bagian | Keterangan |
+|---|---|
+| Lingkungan dan data awal | Sama seperti bagian 9 |
+| Kasus HTTP | `tests/uji_blackbox.php`: seluruh 76 kasus sebelumnya (TC-31 diubah ke POST) ditambah TC-89 sampai TC-95 |
+| Pemeriksaan di peramban | Tombol Keluar di sidebar (1280 px) dan di laci menu (375 px). Peringatan per domain di Cek (desktop dan 375 px) |
+| Setelah uji | Database dikembalikan dengan mengimpor ulang `database/laphish.sql` setelah setiap putaran |
+
+**Hasil: skrip dijalankan setelah setiap perbaikan: 78 dari 78 (status), 79 dari 79 (pencarian), 80 dari 80 (keluar), dan 83 dari 83 (peringatan per domain). Total 95 kasus tercatat, 1 dicabut, 94 berlaku, 94 lulus.** Percobaan pertama setelah perbaikan pencarian memberi 78 dari 79: TC-91 gagal karena skrip mencari baris "Laporan 1 sampai 10 dari N", padahal baris itu memang tidak tampil jika hasilnya kosong (tabel menulis "Tidak ada laporan yang cocok"). Aplikasinya sudah benar. Skrip diubah agar hasil kosong dihitung 0, lalu dijalankan lagi. Sebagai pembanding, tanpa escape, pola `%_%` cocok dengan 42 dari 42 laporan.
+
+| ID | Kebutuhan | Skenario | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|---|---|
+| TC-89 | FR-09 | Menyimpan status yang sama dengan status sekarang | Laporan TC-88 (Tidak valid). Simpan Tidak valid tanpa catatan, lalu dengan catatan "Keterangan tambahan (uji)." | Tanpa catatan: tidak ada baris riwayat baru dan ada penjelasan. Dengan catatan: satu baris baru, status tetap | Tanpa catatan: riwayat tetap, pesan "tidak ada yang disimpan". Dengan catatan: riwayat bertambah 1, pesan "Catatan baru ditambahkan, status tetap "Tidak valid"" | Lulus |
+| TC-90 | FR-09, NFR-07 | Admin mengubah status kembali ke Baru | Kiriman POST buatan sendiri `status=baru` | Ditolak, riwayat tidak bertambah, dan Baru tidak ada di pilihan form | Pesan "Status Baru hanya diberikan sistem...", riwayat tetap, pilihan form hanya Ditinjau, Valid, Tidak valid | Lulus |
+| TC-91 | FR-08, FR-10 | Mencari tanda `_` dan `%` di daftar laporan dan indikator | Cari `_` di laporan, `%` di indikator | Jumlah hasil sama dengan kueri `LOCATE` ke database (tanda dicari apa adanya) | Laporan 0 (database 0), indikator 0 (database 0). Tanpa escape `_` akan cocok dengan 42 laporan | Lulus |
+| TC-92 | NFR-04 | Membuka alamat logout lewat GET | `GET admin/logout.php` dengan sesi admin | Admin tetap masuk. Menu memuat form POST, bukan tautan | Tidak ada pesan "Anda sudah keluar", dashboard masih terbuka, menu memuat `<form method="post" action=".../admin/logout.php">` | Lulus |
+| TC-93 | FR-05 | Peringatan per domain pada data awal | `portal-mahasiswa-update.example/login`, `akun.portal-mahasiswa-update.example/x`, `portal-mahasiswa-update.example/verifikasi`, `tautan-pendek.example/Ab12`, `portal-mahasiswa-update.example.bb-lain.test/verifikasi` | Jalur lain dan subdomain: peringatan. Alamat persis: Terverifikasi phishing tanpa peringatan tambahan. Layanan bersama dan domain tiruan: tanpa peringatan | Jalur lain: "Belum ada data" dengan "1 alamat lain di domain portal-mahasiswa-update[.]example sudah terverifikasi phishing". Subdomain: peringatan. Alamat persis: tanpa peringatan. `tautan-pendek` dan domain tiruan: tanpa peringatan | Lulus |
+| TC-94 | FR-05 | Peringatan per domain untuk akhiran bertingkat dan layanan hosting | Indikator phishing `login.bb-satu.co.uk/a` dan `bb-akun.github.io/a`. Cek `bb-satu.co.uk/lain`, `bb-dua.co.uk/a`, `bb-akun.github.io/b`, `bb-lain.github.io/a` | Peringatan hanya untuk domain pemilik yang sama (`bb-satu.co.uk`, `bb-akun.github.io`), tidak untuk sesama `co.uk` atau sesama `github.io` | Sesuai harapan pada keempat alamat | Lulus |
+| TC-95 | FR-05 | Peringatan per domain pada hasil masih ditinjau dan tidak terbukti phishing | Indikator `bb-domain.example/belum` (Belum), `/aman` (Bukan phishing), `/jahat` (Phishing) | "Tercatat, masih ditinjau" dengan peringatan. "Tidak terbukti phishing" tanpa peringatan | Sesuai harapan | Lulus |
+
+### Catatan dan batasan
+
+- **Peringatan per domain bukan vonis:** peringatan hanya muncul jika alamat lain dengan domain pemilik yang sama sudah diverifikasi admin sebagai phishing. Domain tiruan yang hanya mirip tetap tidak terdeteksi.
+- **Daftar layanan bersama sengaja ringkas:** layanan yang tidak ada di daftar `LAYANAN_BERSAMA` dianggap dimiliki satu pihak. Jika satu tautan di layanan seperti itu terverifikasi phishing, tautan lain di domain yang sama ikut diberi peringatan.
+- **`tautan-pendek.example`:** pemendek tautan tiruan di data contoh, dimasukkan ke daftar layanan bersama agar perilakunya sama dengan pemendek tautan sungguhan.
