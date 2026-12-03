@@ -37,7 +37,8 @@ $vs = teks_input($_GET, 'vs');
 $where = [];
 $params = [];
 if ($q !== '') {
-    $where[] = 'i.value LIKE ?';
+    // Kolom value dicocokkan persis (utf8mb4_bin), tetapi pencarian admin tetap tidak peka huruf besar-kecil
+    $where[] = 'i.value COLLATE utf8mb4_unicode_ci LIKE ?';
     $params[] = like_mengandung($q);
 }
 if (isset(INDICATOR_TYPES[$type])) {

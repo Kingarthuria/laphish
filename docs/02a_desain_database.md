@@ -157,7 +157,7 @@ Tabel ini tidak menyimpan status. Status terakhir dibaca dari `v_report_status`.
 |---|---|---|---|
 | indicator_id | INT | PK, AI | |
 | type | ENUM('url','email','phone') | NOT NULL | |
-| value | VARCHAR(500) | NOT NULL | Nilai yang sudah dinormalisasi |
+| value | VARCHAR(500) | NOT NULL, collation `utf8mb4_bin` | Nilai yang sudah dinormalisasi. Dicocokkan persis, huruf besar dan kecil dibedakan |
 | verification_status | ENUM('belum','phishing','bukan_phishing') | NOT NULL, DEFAULT 'belum' | Menentukan hasil fitur Cek. Juga menjadi label untuk fase DS nanti |
 | note | VARCHAR(255) | NULL | Catatan admin, misalnya alasan verifikasi atau sumber indikator yang ditambahkan admin ("peringatan resmi BSSN") |
 | verified_by | INT | FK → admins, NULL, ON DELETE SET NULL | |
@@ -304,7 +304,7 @@ Aturan ini diterapkan di PHP sebelum data disimpan ke `indicators.value` dan seb
 | email | Hapus spasi di tepi, kembalikan `[.]` menjadi `.`, ubah menjadi huruf kecil | `Admin.SSO@Kampus-Verify.example` → `admin.sso@kampus-verify.example`; `info@kampus-verify[.]example` → `info@kampus-verify.example` |
 | phone | Hapus semua karakter selain angka. Awalan `+` atau `00` berarti nomor ditulis dengan kode negara (`00` dibuang). Tanpa awalan itu, `0` di depan diganti `62`. Nomor Indonesia disimpan `62...` dan `0` yang tepat setelah `62` dibuang; nomor luar negeri disimpan dengan `+` (format E.164). Nomor valid bila berbentuk `62` diikuti 7 sampai 13 angka, atau `+` dan kode negara selain 62 dengan total 8 sampai 15 angka. Nomor tanpa `+`, `00`, `0`, atau `62` di depan ditolak karena kode negaranya tidak pasti | `0812-0000-1111` → `6281200001111`; `+62 0812-0000-1111` → `6281200001111`; `+1 (202) 555-0143` dan `001 202 555 0143` → `+12025550143`; `812-0000-1111` ditolak |
 
-Path URL tidak diubah menjadi huruf kecil, karena pada sebagian server path membedakan huruf besar dan kecil.
+Path URL tidak diubah menjadi huruf kecil, karena pada sebagian server path membedakan huruf besar dan kecil. Karena itu kolom `value` memakai collation `utf8mb4_bin`: `tautan-pendek.example/XY9K` dan `tautan-pendek.example/xY9k` dianggap dua alamat berbeda di Cek, Lapor, dan kunci unik. Sebelum 2026-12-03 kolom ini ikut collation tabel (`utf8mb4_unicode_ci`), sehingga keduanya dianggap sama (TC-105). Pencarian di daftar indikator admin tetap tidak peka huruf.
 
 Alasan aturan tambahan (2026-12-03):
 - **Bentuk defanged:** peringatan phishing, dan aplikasi ini sendiri (halaman Lacak dan admin), menulis alamat dalam bentuk `hxxp` dan `[.]`. Nilai yang disalin dari sana harus tetap bisa dicek dan dilaporkan.

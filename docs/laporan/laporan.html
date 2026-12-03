@@ -198,7 +198,7 @@
       </ul></li>
     <li>Akibat tanpa login, formulir Lapor bisa dikirimi laporan sampah, termasuk dari luar kampus. Setiap laporan tetap diverifikasi admin sebelum statusnya final. Pembatasan kiriman direncanakan sebelum aplikasi online (bagian 6.3, P4). Jika dipakai sungguhan, Cek tetap terbuka, sedangkan Lapor bisa ditambah verifikasi email kampus yang opsional.</li>
     <li>Email pelapor tidak diverifikasi. Siapa pun bisa mengetik email orang lain, dan laporannya akan tercatat pada pelapor dengan email itu (nama yang sudah tersimpan tidak ditimpa). Nama dan email pelapor hanya dipakai admin untuk menghubungi pelapor, bukan bukti identitas.</li>
-    <li>Pengecekan indikator memakai pencocokan persis setelah normalisasi (huruf kecil, tanpa <code>http://</code>/<code>https://</code>/<code>www.</code>, tanpa garis miring di akhir, nomor <code>08…</code> diubah menjadi <code>628…</code>; bentuk defanged dikembalikan, bagian sebelum <code>@</code> dibuang, <code>#bagian</code> dan parameter pelacak seperti <code>utm_source</code> dibuang, dan domain berhuruf non-Latin diubah ke punycode, lihat bagian 3.2.8). Variasi tautan yang sedikit berbeda tidak dianggap alamat yang sama. Untuk URL, halaman Cek memberi peringatan per domain jika alamat lain di domain pemilik yang sama sudah terverifikasi phishing, kecuali domain layanan bersama (<code>LAYANAN_BERSAMA</code> di <code>includes/helpers.php</code>). Domain tiruan yang hanya mirip (misalnya beda satu huruf) tetap tidak terdeteksi.</li>
+    <li>Pengecekan indikator memakai pencocokan persis setelah normalisasi (domain dan email huruf kecil, path URL tetap dibedakan huruf besar-kecilnya, tanpa <code>http://</code>/<code>https://</code>/<code>www.</code>, tanpa garis miring di akhir, nomor <code>08…</code> diubah menjadi <code>628…</code>; bentuk defanged dikembalikan, bagian sebelum <code>@</code> dibuang, <code>#bagian</code> dan parameter pelacak seperti <code>utm_source</code> dibuang, dan domain berhuruf non-Latin diubah ke punycode, lihat bagian 3.2.8). Variasi tautan yang sedikit berbeda tidak dianggap alamat yang sama. Untuk URL, halaman Cek memberi peringatan per domain jika alamat lain di domain pemilik yang sama sudah terverifikasi phishing, kecuali domain layanan bersama (<code>LAYANAN_BERSAMA</code> di <code>includes/helpers.php</code>). Domain tiruan yang hanya mirip (misalnya beda satu huruf) tetap tidak terdeteksi.</li>
     <li>Hasil "Belum ada data" dan "Tidak terbukti phishing" tidak berarti tautan itu pasti aman.</li>
   </ul>
 </section>
@@ -443,7 +443,7 @@
     <tbody>
       <tr><td>indicator_id</td><td>INT</td><td>PK, AI</td><td></td></tr>
       <tr><td>type</td><td>ENUM('url','email','phone')</td><td>NOT NULL</td><td></td></tr>
-      <tr><td>value</td><td>VARCHAR(500)</td><td>NOT NULL</td><td>Nilai yang sudah dinormalisasi</td></tr>
+      <tr><td>value</td><td>VARCHAR(500)</td><td>NOT NULL, collation <code>utf8mb4_bin</code></td><td>Nilai yang sudah dinormalisasi. Dicocokkan persis, huruf besar dan kecil dibedakan</td></tr>
       <tr><td>verification_status</td><td>ENUM('belum','phishing', 'bukan_phishing')</td><td>NOT NULL, DEFAULT 'belum'</td><td>Menentukan hasil fitur Cek</td></tr>
       <tr><td>note</td><td>VARCHAR(255)</td><td>NULL</td><td>Catatan admin, misalnya alasan verifikasi atau sumber indikator</td></tr>
       <tr><td>verified_by</td><td>INT</td><td>FK → admins, NULL, ON DELETE SET NULL</td><td></td></tr>
@@ -562,7 +562,7 @@ WHERE h.history_id = (
       <tr><td>phone</td><td>Hapus semua karakter selain angka. Awalan <code>+</code> atau <code>00</code> berarti nomor ditulis dengan kode negara (<code>00</code> dibuang). Tanpa awalan itu, <code>0</code> di depan diganti <code>62</code>. Nomor Indonesia disimpan <code>62...</code> dan <code>0</code> yang tepat setelah <code>62</code> dibuang; nomor luar negeri disimpan dengan <code>+</code> (format E.164). Nomor valid bila berbentuk <code>62</code> diikuti 7 sampai 13 angka, atau <code>+</code> dan kode negara selain 62 dengan total 8 sampai 15 angka. Nomor tanpa <code>+</code>, <code>00</code>, <code>0</code>, atau <code>62</code> di depan ditolak karena kode negaranya tidak pasti</td><td><code>0812-0000-1111</code> → <code>6281200001111</code>; <code>+62 0812-0000-1111</code> → <code>6281200001111</code>; <code>+1 (202) 555-0143</code> dan <code>001 202 555 0143</code> → <code>+12025550143</code>; <code>812-0000-1111</code> ditolak</td></tr>
     </tbody>
   </table>
-  <p>Path URL tidak diubah menjadi huruf kecil, karena pada sebagian server path membedakan huruf besar dan kecil. Semua contoh domain memakai akhiran <code>.example</code> yang memang dicadangkan untuk contoh (RFC 2606), sehingga tidak mengarah ke situs sungguhan.</p>
+  <p>Path URL tidak diubah menjadi huruf kecil, karena pada sebagian server path membedakan huruf besar dan kecil. Karena itu kolom <code>value</code> memakai collation <code>utf8mb4_bin</code>, sehingga <code>tautan-pendek.example/XY9K</code> dan <code>tautan-pendek.example/xY9k</code> dianggap dua alamat berbeda (TC-105). Semua contoh domain memakai akhiran <code>.example</code> yang memang dicadangkan untuk contoh (RFC 2606), sehingga tidak mengarah ke situs sungguhan.</p>
   <p>Alasan aturan tambahan (2026-12-03):</p>
   <ul>
     <li><strong>Bentuk defanged:</strong> peringatan phishing, dan aplikasi ini sendiri (halaman Lacak dan admin), menulis alamat dalam bentuk <code>hxxp</code> dan <code>[.]</code>. Nilai yang disalin dari sana harus tetap bisa dicek dan dilaporkan.</li>
@@ -849,8 +849,8 @@ try {
       <tr><td>Perbaikan sebelum pengumpulan, TC-89 sampai TC-95 (bagian 5.5)</td><td>7</td><td>0</td><td>7</td><td>7</td></tr>
       <tr><td>Tinjauan QA kedua, TC-96 sampai TC-100 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
       <tr><td>Simulasi penguji, TC-101 sampai TC-103 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
-      <tr><td>Tinjauan QA ketiga, TC-104 (bagian 5.5)</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>104</strong></td><td><strong>1</strong></td><td><strong>103</strong></td><td><strong>103</strong></td></tr>
+      <tr><td>Tinjauan QA ketiga, TC-104 dan TC-105 (bagian 5.5)</td><td>2</td><td>0</td><td>2</td><td>2</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>105</strong></td><td><strong>1</strong></td><td><strong>104</strong></td><td><strong>104</strong></td></tr>
     </tbody>
   </table>
   <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, dan setelah tinjauan QA ketiga. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
@@ -874,6 +874,7 @@ try {
       <tr><td>Tinjauan QA kedua 2026-12-03: di detail laporan admin, kolom nilai indikator menyempit sampai 3 huruf per baris (375 px), 119 px (768 px), dan 75 px (1024 px). Kronologi berisi tautan panjang tanpa spasi terpotong di tepi kartu</td><td>Tabel indikator disusun dua tingkat jika kartunya lebih sempit dari 520 px (<em>container query</em> di <code>assets/css/app.css</code>). Kolom isi tabel keterangan diberi <code>overflow-wrap: anywhere</code></td><td>TC-98 dan TC-99 lulus</td></tr>
       <tr><td>Tinjauan QA kedua 2026-12-03: klik kedua 100 ms setelah klik pertama (jawaban server sekitar 220 ms) membuat dua laporan dengan dua kode tiket. Hal yang sama berlaku untuk form ubah status</td><td><code>assets/js/app.js</code>: setiap form POST hanya dikirim sekali, kiriman berikutnya dibatalkan dan tombolnya diredupkan. Form yang batal dihapus tidak ikut terkunci, dan kunci dibuka lagi setelah tombol Kembali</td><td>TC-100 lulus</td></tr>
       <tr><td>Tinjauan QA ketiga 2026-12-03: kode tiket yang ditempel dengan spasi di tepi terpotong oleh batas kolom Lacak (11 karakter), sehingga kode yang benar ditolak sebagai format salah</td><td>Batas kolom di <code>lacak.php</code> dinaikkan menjadi 20 karakter. Spasi tetap dibuang di server</td><td>TC-104 lulus</td></tr>
+      <tr><td>Tinjauan QA ketiga 2026-12-03: path URL dicocokkan tanpa membedakan huruf besar-kecil karena collation kolom <code>value</code> <code>utf8mb4_unicode_ci</code>. Cek <code>tautan-pendek.example/XY9K</code> ikut "Terverifikasi phishing" karena data awal memuat <code>.../xY9k</code>, dan laporannya ditautkan ke indikator itu</td><td>Kolom <code>indicators.value</code> memakai <code>utf8mb4_bin</code> di <code>database/laphish.sql</code>. Pencarian daftar indikator admin tetap tidak peka huruf</td><td>TC-105 lulus</td></tr>
     </tbody>
   </table>
   <h3>Batasan pengujian</h3>
@@ -984,7 +985,16 @@ try {
       <tr><td>TC-104</td><td>FR-04</td><td>Melacak dengan kode tiket yang ditempel bersama spasi di tepi</td><td>Kode tiket dari TC-02 dengan dua spasi di depan dan satu di belakang, dipotong sepanjang batas kolom seperti yang dilakukan browser</td><td>Kode tidak terpotong dan laporan ditemukan, tanpa pesan format salah</td><td>Batas kolom 20, isian terkirim utuh, laporan ditemukan. Dengan batas lama 11, isian kehilangan 2 karakter terakhir kode dan ditolak</td><td>Lulus</td></tr>
     </tbody>
   </table>
-  <p><strong>Hasil: skrip 89 dari 89 lulus. Total 104 kasus tercatat, 1 dicabut, 103 berlaku, 103 lulus.</strong> Skrip tidak menjalankan browser, jadi pemotongan oleh browser ditiru di skrip: batas kolom dibaca dari halaman Lacak, lalu isian dipotong sepanjang batas itu. Jika batas dikembalikan ke 11, TC-104 gagal.</p>
+  <p><strong>Hasil: skrip 89 dari 89 lulus.</strong> Skrip tidak menjalankan browser, jadi pemotongan oleh browser ditiru di skrip: batas kolom dibaca dari halaman Lacak, lalu isian dipotong sepanjang batas itu. Jika batas dikembalikan ke 11, TC-104 gagal.</p>
+  <h3>Tinjauan QA ketiga: pencocokan path URL</h3>
+  <p>Normalisasi sengaja membiarkan path URL apa adanya, karena di server path membedakan huruf besar dan kecil. Namun kolom <code>indicators.value</code> memakai collation <code>utf8mb4_unicode_ci</code>, yang menganggap huruf besar dan kecil sama. Akibatnya Cek <code>tautan-pendek.example/XY9K</code> menghasilkan "Terverifikasi phishing" karena data awal memuat <code>.../xY9k</code>, padahal di pemendek tautan keduanya bisa menuju situs berbeda. Laporan dengan <code>.../XY9K</code> juga ditautkan ke indikator <code>xY9k</code>. Kolom itu kini memakai <code>utf8mb4_bin</code> (dicocokkan persis), dan pencarian di daftar indikator admin tetap tidak peka huruf.</p>
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:8%">Kebutuhan</th><th style="width:14%">Skenario</th><th style="width:16%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:7%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>TC-105</td><td>FR-05, FR-02, FR-10</td><td>Path URL yang hanya beda huruf besar-kecil dianggap alamat berbeda</td><td>Data awal. Cek <code>.../XY9K</code> dan <code>.../xY9k</code>, kirim laporan dengan <code>.../XY9K</code>, cari "xy9k" di daftar indikator admin</td><td><code>XY9K</code> "Belum ada data", <code>xY9k</code> tetap "Terverifikasi phishing", laporan membuat indikator baru, dan pencarian admin menemukan keduanya</td><td>Sesuai harapan</td><td>Lulus</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hasil: skrip 90 dari 90 lulus. Total 105 kasus tercatat, 1 dicabut, 104 berlaku, 104 lulus.</strong> Collation lama dipasang kembali lewat <code>ALTER TABLE</code>, dan TC-105 gagal dengan gejala yang sama seperti bug yang ditemukan. Pencarian admin tanpa <code>COLLATE utf8mb4_unicode_ci</code> juga membuat TC-105 gagal.</p>
   <h3>Catatan dan batasan</h3>
   <ul>
     <li><strong>Bergantung pada <code>intl</code>:</strong> TC-79 dan TC-80 butuh ekstensi <code>intl</code> di PHP yang dipakai Apache. Tanpa <code>intl</code>, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa <code>intl</code>).</li>
@@ -1133,7 +1143,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 104 kasus uji, 1 dicabut, dan 103 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, dan tinjauan QA ketiga sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (89 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 105 kasus uji, 1 dicabut, dan 104 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, dan tinjauan QA ketiga sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (90 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 

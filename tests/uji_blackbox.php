@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-104.
+ * TC-101 sampai TC-105.
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -745,6 +745,31 @@ uji('TC-95', 'Peringatan per domain pada hasil masih ditinjau, tidak pada hasil 
     $judul($r['isi']) === 'Tercatat, masih ditinjau' && $waspada($r)
     && $judul($r2['isi']) === 'Sudah diperiksa, tidak terbukti phishing' && !$waspada($r2),
     $judul($r['isi']) . ' | ' . $judul($r2['isi']));
+
+// TC-105 path URL dibedakan huruf besar-kecilnya. Data awal: tautan-pendek.example/xY9k terverifikasi phishing.
+// Di pemendek tautan, /XY9K dan /xY9k bisa menuju situs berbeda, jadi /XY9K tidak boleh ikut dianggap phishing,
+// laporannya membuat indikator sendiri, dan pencarian admin tetap menemukan keduanya tanpa peduli huruf.
+$besar = $cek('url', 'https://tautan-pendek.example/XY9K');
+$asli = $cek('url', 'https://tautan-pendek.example/xY9k');
+$bin = fn(string $v): int => (int) $satu("SELECT COUNT(*) FROM indicators WHERE type = 'url' AND CAST(value AS BINARY) = CAST(? AS BINARY)", [$v]);
+$n105 = $hitung('indicators');
+$r = $anon->post('lapor.php', bentuk_lapor(['ind_value' => ['https://tautan-pendek.example/XY9K']]));
+$id105 = ($t = tiket_di($r['isi'])[0] ?? '') ? $idLaporan($t) : 0;
+$indLapor = (string) $satu('SELECT i.value FROM report_indicators ri JOIN indicators i ON i.indicator_id = ri.indicator_id WHERE ri.report_id = ?', [$id105]);
+$cari = teks($admin->get('admin/indikator.php?q=' . rawurlencode('xy9k'))['isi']);
+$hasil105 = [
+    'cek XY9K' => $judul($besar['isi']),
+    'cek xY9k' => $judul($asli['isi']),
+    'indikator baru' => $hitung('indicators') - $n105,
+    'indikator laporan' => $indLapor,
+    'cari xy9k' => [ada($cari, 'tautan-pendek[.]example/xY9k'), ada($cari, 'tautan-pendek[.]example/XY9K')],
+];
+uji('TC-105', 'Path URL yang hanya beda huruf besar-kecil dianggap alamat berbeda',
+    $hasil105['cek XY9K'] === 'Belum ada data' && $hasil105['cek xY9k'] === 'Terverifikasi phishing'
+    && $id105 > 0 && $hasil105['indikator baru'] === 1 && $indLapor === 'tautan-pendek.example/XY9K'
+    && $bin('tautan-pendek.example/XY9K') === 1 && $bin('tautan-pendek.example/xY9k') === 1
+    && $hasil105['cari xy9k'] === [true, true],
+    json_encode($hasil105, JSON_UNESCAPED_SLASHES));
 
 /* ================================================================== kiriman berbentuk array (TC-96 .. TC-97) */
 // Form yang diubah sendiri (DevTools, Burp) bisa mengirim name[]=a, bukan name=a.

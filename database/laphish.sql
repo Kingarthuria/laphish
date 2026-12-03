@@ -79,10 +79,13 @@ CREATE TABLE reports (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- URL, email, atau nomor yang dilaporkan (nilai sudah dinormalisasi)
+-- Kolom value memakai utf8mb4_bin (dicocokkan persis, huruf besar dan kecil dibedakan). Domain dan email sudah
+-- dikecilkan saat normalisasi, tetapi path URL tidak: di server, /XY9K dan /xY9k bisa menuju halaman berbeda.
+-- Dengan collation _ci keduanya dianggap sama, sehingga Cek, Lapor, dan kunci unik bisa salah cocok.
 CREATE TABLE indicators (
   indicator_id        INT AUTO_INCREMENT PRIMARY KEY,
   type                ENUM('url','email','phone') NOT NULL,
-  value               VARCHAR(500) NOT NULL,
+  value               VARCHAR(500) COLLATE utf8mb4_bin NOT NULL,
   verification_status ENUM('belum','phishing','bukan_phishing') NOT NULL DEFAULT 'belum',
   note                VARCHAR(255) NULL,
   verified_by         INT NULL,

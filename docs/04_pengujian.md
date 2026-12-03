@@ -3,7 +3,7 @@
 Proyek: **LaPhish: Lapor dan Cek Phishing di Kampus**
 Dasar: kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 di `01_analisis_kebutuhan.md`.
 
-Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP, tabel detail laporan admin yang rusak di layar sempit, dan klik ganda yang membuat dua laporan (bagian 11). Ditambah TC-96 sampai TC-100. Terakhir, simulasi tanya jawab penguji menghasilkan perubahan tampilan, termasuk grafik di dashboard (bagian 12). Ditambah TC-101 sampai TC-103, dan TC-44 serta TC-45 diperluas. Tinjauan QA ketiga menemukan kode tiket yang ditempel dengan spasi terpotong di kolom Lacak (bagian 13). Ditambah TC-104. **Total 104 kasus tercatat, 1 dicabut (TC-36), 103 berlaku, 103 lulus.** Data awal diperbesar menjadi 116 laporan (bagian 12). Hasil aktual di bagian 2 sampai 11 tetap dicatat seperti saat diuji pada data lama (42 laporan). Skrip otomatis `tests/uji_blackbox.php` (89 kasus HTTP) terakhir dijalankan 2026-12-03 pada data baru, setelah perbaikan kolom kode tiket: **89 dari 89 lulus**.
+Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP, tabel detail laporan admin yang rusak di layar sempit, dan klik ganda yang membuat dua laporan (bagian 11). Ditambah TC-96 sampai TC-100. Terakhir, simulasi tanya jawab penguji menghasilkan perubahan tampilan, termasuk grafik di dashboard (bagian 12). Ditambah TC-101 sampai TC-103, dan TC-44 serta TC-45 diperluas. Tinjauan QA ketiga menemukan kode tiket yang ditempel dengan spasi terpotong di kolom Lacak (bagian 13), dan pencocokan path URL yang tidak membedakan huruf besar-kecil (bagian 14). Ditambah TC-104 dan TC-105. **Total 105 kasus tercatat, 1 dicabut (TC-36), 104 berlaku, 104 lulus.** Data awal diperbesar menjadi 116 laporan (bagian 12). Hasil aktual di bagian 2 sampai 11 tetap dicatat seperti saat diuji pada data lama (42 laporan). Skrip otomatis `tests/uji_blackbox.php` (90 kasus HTTP) terakhir dijalankan 2026-12-03 pada data baru, setelah perbaikan pencocokan path URL: **90 dari 90 lulus**.
 
 ## 1. Metode
 
@@ -106,7 +106,8 @@ Status: **Lulus** jika hasil aktual sama dengan hasil yang diharapkan.
 | Tinjauan QA kedua, TC-96 sampai TC-100 (bagian 11) | 5 | 0 | 5 | 5 |
 | Simulasi penguji, TC-101 sampai TC-103 (bagian 12) | 3 | 0 | 3 | 3 |
 | Kolom kode tiket Lacak, TC-104 (bagian 13) | 1 | 0 | 1 | 1 |
-| **Total** | **104** | **1** | **103** | **103** |
+| Pencocokan path URL, TC-105 (bagian 14) | 1 | 0 | 1 | 1 |
+| **Total** | **105** | **1** | **104** | **104** |
 
 Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8 dan 9. Sebelum 2026-12-03 baris bagian 8 di tabel ini tertulis 15 kasus (TC-59 sampai TC-73) dan belum menghitung TC-74, sehingga totalnya tidak sama dengan keterangan di awal dokumen. Angkanya sudah dibetulkan.
 
@@ -394,3 +395,28 @@ Tinjauan QA ketiga, yang dilakukan sebagai pengguna, menemukan masalah di kolom 
 - **Uji kepekaan:** isian dipotong 11 karakter, lalu dikirim langsung ke `lacak.php`. Hasilnya "Format kode tiket tidak sesuai". Isian dipotong 20 karakter menampilkan "Riwayat penanganan". Jadi TC-104 gagal jika batas kolom dikembalikan ke 11.
 - Skrip tidak menjalankan peramban, jadi pemotongan `maxlength` ditiru di skrip. Yang diperiksa adalah nilai `maxlength` di halaman dan perilaku server terhadap isian sepanjang batas itu.
 - Tombol Salin kode tiket di halaman setelah melapor belum dibuat (temuan QA ketiga yang masih terbuka).
+
+## 14. Uji setelah perbaikan pencocokan path URL (2026-12-03)
+
+Tinjauan QA ketiga juga menemukan bahwa pencocokan indikator tidak membedakan huruf besar dan kecil pada path URL. Normalisasi sengaja membiarkan path apa adanya, tetapi kolom `indicators.value` memakai collation tabel `utf8mb4_unicode_ci` (`_ci` berarti huruf besar dan kecil dianggap sama). Akibatnya Cek `tautan-pendek.example/XY9K` menghasilkan "Terverifikasi phishing" karena dianggap sama dengan `tautan-pendek.example/xY9k` di data awal, padahal di pemendek tautan keduanya bisa menuju situs berbeda. Laporan dengan `.../XY9K` juga ditautkan ke indikator `xY9k`, dan admin tidak bisa menambah path yang hanya beda huruf karena kunci unik menolaknya.
+
+| Berkas | Perubahan |
+|---|---|
+| `database/laphish.sql` | Kolom `indicators.value` memakai `COLLATE utf8mb4_bin`, sehingga Cek, Lapor, cek duplikat di form admin, dan kunci unik `(type, value)` mencocokkan persis |
+| `admin/indikator.php` | Pencarian daftar indikator memakai `value COLLATE utf8mb4_unicode_ci LIKE ?`, agar admin tetap bisa mencari tanpa memperhatikan huruf besar-kecil |
+
+Database yang sudah berjalan bisa diubah tanpa impor ulang dengan `ALTER TABLE indicators MODIFY value VARCHAR(500) COLLATE utf8mb4_bin NOT NULL;`. Perintah ini tidak gagal karena data ganda, sebab kunci unik lama sudah mencegah nilai yang hanya beda huruf.
+
+| ID | Kebutuhan | Skenario | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|---|---|
+| TC-105 | FR-05, FR-02, FR-10 | Path URL yang hanya beda huruf besar-kecil dianggap alamat berbeda | Data awal (`tautan-pendek.example/xY9k` terverifikasi phishing). Cek `https://tautan-pendek.example/XY9K` dan `.../xY9k`, kirim laporan dengan `.../XY9K`, lalu cari "xy9k" di daftar indikator admin | Cek `XY9K`: "Belum ada data" tanpa peringatan domain (pemendek tautan termasuk layanan bersama). Cek `xY9k`: "Terverifikasi phishing". Laporan membuat 1 indikator baru `tautan-pendek.example/XY9K`. Pencarian admin menemukan keduanya | Sesuai harapan. Pencarian "xy9k" menampilkan `tautan-pendek[.]example/xY9k` dan `tautan-pendek[.]example/XY9K` | Lulus |
+
+**Hasil:** skrip 90 dari 90 lulus pada data awal, lalu database diimpor ulang (116 laporan, 77 indikator, 38 pelapor, 332 riwayat, 181 penghubung; collation kolom `value` `utf8mb4_bin`). **Total 105 tercatat, 1 dicabut, 104 berlaku, 104 lulus.**
+
+### Catatan
+
+- **Uji kepekaan:** dua kerusakan dipasang satu per satu, lalu dipulihkan.
+  - Kolom `value` dikembalikan ke `utf8mb4_unicode_ci` lewat `ALTER TABLE`. TC-105 gagal (89 dari 90): Cek `XY9K` menjadi "Terverifikasi phishing", tidak ada indikator baru, dan laporan ditautkan ke `xY9k`. Ini sama dengan bug yang ditemukan.
+  - `COLLATE utf8mb4_unicode_ci` dihapus dari pencarian admin. TC-105 gagal (89 dari 90) karena pencarian "xy9k" tidak menemukan apa pun.
+- Domain dan email tetap dicocokkan tanpa peduli huruf, karena keduanya dikecilkan saat normalisasi sebelum dicocokkan. TC-20 (domain ditulis dengan huruf besar dan `www.`) tetap lulus.
+- `utf8mb4_bin` juga membedakan huruf beraksen dan spasi di akhir. Untuk nilai yang sudah dinormalisasi, perilaku ini sesuai, karena dua alamat itu memang berbeda.

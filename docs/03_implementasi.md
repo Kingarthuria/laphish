@@ -97,7 +97,7 @@ Setiap langkah ditunjukkan hasilnya dulu sebelum lanjut ke langkah berikutnya.
 | Hal | Ketentuan |
 |---|---|
 | File konfigurasi | `includes/config.example.php` di-commit dengan isi dan struktur yang **sama persis** dengan `config.php`, hanya nilainya bawaan XAMPP. Jika `config.php` belum ada, `db.php` menampilkan pesan jelas: "Salin includes/config.example.php menjadi includes/config.php". README menjelaskan langkah ini |
-| Kompatibilitas database | `laphish.sql` ditulis agar bisa dipakai di MariaDB (XAMPP) maupun MySQL 8 (Laragon): collation `utf8mb4_unicode_ci`, tanpa sintaks khusus MariaDB. File diawali `CREATE DATABASE IF NOT EXISTS laphish` dan `USE laphish`, sehingga cukup diimpor sekali lewat phpMyAdmin. Sudah diuji di MariaDB 10.4; MySQL 8 belum diuji langsung |
+| Kompatibilitas database | `laphish.sql` ditulis agar bisa dipakai di MariaDB (XAMPP) maupun MySQL 8 (Laragon): collation `utf8mb4_unicode_ci`, kecuali kolom `indicators.value` yang memakai `utf8mb4_bin` agar path URL dicocokkan persis (keduanya ada di MariaDB dan MySQL 8), tanpa sintaks khusus MariaDB. File diawali `CREATE DATABASE IF NOT EXISTS laphish` dan `USE laphish`, sehingga cukup diimpor sekali lewat phpMyAdmin. Sudah diuji di MariaDB 10.4; MySQL 8 belum diuji langsung |
 | Nama folder bebas | Semua tautan halaman dan aset memakai path relatif, sehingga aplikasi tetap berjalan walaupun foldernya diberi nama lain di htdocs |
 
 ## 6. Mekanisme koneksi aplikasi–database (untuk presentasi SDLC 3)
