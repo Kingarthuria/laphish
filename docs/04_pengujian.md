@@ -305,13 +305,14 @@ Perbaikan: fungsi `teks_input()` di `includes/helpers.php` mengambil nilai teks 
 
 ## 12. Perubahan tampilan dari simulasi penguji (2026-12-03)
 
-Simulasi tanya jawab penguji menghasilkan daftar permintaan perubahan di `docs/permintaan_perubahan.md`. Tiga yang dikerjakan di sini tidak menambah kasus uji:
+Simulasi tanya jawab penguji menghasilkan daftar permintaan perubahan di `docs/permintaan_perubahan.md`. Perubahan yang dikerjakan di sini tidak menambah kasus uji:
 
 | ID | Perubahan | Berkas |
 |---|---|---|
 | PP-01 | Catatan peringatan per domain di bawah legenda Cek dihapus. Peringatannya sendiri tetap tampil di hasil Cek (TC-93 sampai TC-95) | `cek.php` |
 | PP-02 | Kotak centang "Tandai juga indikator" hanya dibuat jika laporan masih punya indikator "Belum", hanya tampil saat status Valid atau Tidak valid dipilih, dan labelnya menyebut jumlah dan hasilnya. Teks bantuan yang dobel (placeholder dan teks di bawah kolom catatan) dijadikan satu | `admin/laporan_detail.php`, `assets/js/app.js` |
 | PP-04 | Tombol Hapus nonaktif di daftar indikator diganti teks "Dipakai N laporan" | `admin/indikator.php` |
+| PP-05 tahap 1 | Di detail laporan hanya "Simpan status" yang berupa tombol ungu penuh. Tombol Simpan di tiap indikator menjadi tombol garis, agar aksi utama halaman terlihat | `admin/laporan_detail.php` |
 
 **Hasil: percobaan pertama skrip 84 dari 85. TC-60 gagal karena skrip menghitung baris tabel indikator dari form Hapus, sedangkan baris yang dipakai laporan kini tidak punya form itu. Penghitung diubah ke tautan Edit (ada di setiap baris), database diimpor ulang, lalu skrip 85 dari 85 lulus.** Total kasus tidak berubah: 100 tercatat, 1 dicabut, 99 berlaku, 99 lulus.
 
@@ -321,6 +322,7 @@ Pemeriksaan di Chromium (sesi admin):
 - Laporan LP-ALFSKJP6 (semua indikator sudah diverifikasi): tidak ada kotak centang.
 - Daftar indikator: tidak ada tombol nonaktif. Baris dengan 0 laporan tetap punya tombol Hapus.
 - Cek: paragraf catatan tidak ada lagi. Konsol tanpa galat.
+- PP-05 tahap 1, laporan LP-GK3JGUC3: dari semua tombol di halaman, hanya "Simpan status" yang berlatar warna. Tombol Simpan indikator setinggi menu pilihan di sebelahnya (30 px). Skrip dijalankan ulang setelah perubahan ini: 85 dari 85.
 
 ### Catatan
 
