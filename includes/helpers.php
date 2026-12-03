@@ -40,6 +40,15 @@ function flash(string $type, string $message): void
     $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
 }
 
+/**
+ * Pola LIKE "mengandung teks". Tanda % dan _ dari pengguna di-escape (karakter escape bawaan MariaDB: \),
+ * supaya mencari "_" atau "%" mencari tanda itu sendiri, bukan "karakter apa saja".
+ */
+function like_mengandung(string $teks): string
+{
+    return '%' . addcslashes($teks, '\\%_') . '%';
+}
+
 function take_flashes(): array
 {
     $items = $_SESSION['flash'] ?? [];

@@ -331,6 +331,17 @@ uji('TC-31', 'Logout lalu membuka admin lagi', ada($r['isi'], 'Anda sudah keluar
 // TC-33 .. TC-34
 $r = $admin->get('admin/laporan.php?q=' . urlencode($T02));
 uji('TC-33', 'Mencari laporan dengan kode tiket', tiket_di($r['isi']) === [$T02]);
+
+// TC-91: tanda _ dan % di kolom cari dicari sebagai tanda itu sendiri, bukan "karakter apa saja"
+// Baris "Laporan 1 sampai 10 dari N" hanya tampil jika ada hasil; jika kosong, tabel menulis "Tidak ada ... yang cocok"
+$jumlahDari = fn(string $h, string $awal) => preg_match('/' . $awal . ' [^.]*? dari (\d+)/', teks($h), $m) ? (int) $m[1]
+    : (ada(teks($h), 'yang cocok') ? 0 : -1);
+$expL = (int) $satu("SELECT COUNT(*) FROM reports WHERE LOCATE('_', ticket_code) > 0 OR LOCATE('_', chronology) > 0");
+$expI = (int) $satu("SELECT COUNT(*) FROM indicators WHERE LOCATE('%', value) > 0");
+$gotL = $jumlahDari($admin->get('admin/laporan.php?q=' . urlencode('_'))['isi'], 'Laporan');
+$gotI = $jumlahDari($admin->get('admin/indikator.php?q=' . urlencode('%'))['isi'], 'Indikator');
+uji('TC-91', 'Mencari tanda _ dan % di daftar laporan dan indikator', $gotL === $expL && $gotI === $expI && $hitung('reports') > $expL,
+    "laporan $gotL (database $expL), indikator $gotI (database $expI)");
 $from = '2026-11-01';
 $to = '2026-11-30';
 $sql = "SELECT COUNT(*) FROM reports r JOIN v_report_status s ON s.report_id = r.report_id WHERE s.status = 'baru' AND r.category_id = ? AND DATE(r.created_at) BETWEEN ? AND ?";

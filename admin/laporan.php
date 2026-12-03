@@ -22,7 +22,7 @@ $where = [];
 $params = [];
 if ($q !== '') {
     $where[] = '(r.ticket_code LIKE ? OR r.chronology LIKE ?)';
-    $like = '%' . $q . '%';
+    $like = like_mengandung($q);
     array_push($params, $like, $like);
 }
 if (isset(REPORT_STATUSES[$status])) {

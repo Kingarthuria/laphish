@@ -36,7 +36,7 @@ $where = [];
 $params = [];
 if ($q !== '') {
     $where[] = 'i.value LIKE ?';
-    $params[] = '%' . $q . '%';
+    $params[] = like_mengandung($q);
 }
 if (isset(INDICATOR_TYPES[$type])) {
     $where[] = 'i.type = ?';
