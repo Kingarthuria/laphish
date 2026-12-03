@@ -127,5 +127,12 @@ Perbandingan cara manual saat ini (peringatan lewat grup chat) dengan LaPhish:
 
 - Aplikasi hanya berjalan di localhost untuk keperluan demo.
 - Hanya ada satu peran admin, tanpa pembagian hak akses yang lebih rinci. Akun admin dibuat lewat file `.sql`.
+- Pengunjung sengaja tidak perlu login. "Lingkungan kampus" menjelaskan target pengguna, bukan pembatasan akses. Alasannya:
+  - Cek dipakai tepat saat orang ragu sebelum mengklik, jadi harus secepat mungkin.
+  - Salah satu kasus utama adalah pencurian akun. Jika lapor wajib login dengan akun kampus, korban yang akunnya baru dicuri justru tidak bisa melapor.
+  - Lapor tanpa identitas mengurangi rasa malu korban, sehingga lebih banyak yang melapor (NFR-09).
+  - Halaman publik tidak membuka data sensitif. Cek hanya menampilkan status indikator, dan Lacak membutuhkan kode tiket.
+  - Situs anti-phishing yang meminta password kampus mudah tertukar dengan halaman phishing.
+- Akibat tanpa login, formulir Lapor bisa dikirimi laporan sampah, termasuk dari luar kampus. Setiap laporan tetap diverifikasi admin sebelum statusnya final. Pembatasan kiriman direncanakan sebelum aplikasi online (`05_deploy_pemeliharaan.md` P4). Jika dipakai sungguhan, Cek tetap terbuka, sedangkan Lapor bisa ditambah verifikasi email kampus yang opsional.
 - Pengecekan indikator memakai pencocokan persis setelah normalisasi (huruf kecil, tanpa `http://`/`https://`/`www.`, tanpa garis miring di akhir, nomor `08…` diubah menjadi `628…`; bentuk defanged dikembalikan, bagian sebelum `@` dibuang, `#bagian` dan parameter pelacak seperti `utm_source` dibuang, dan domain berhuruf non-Latin diubah ke punycode, lihat `02a_desain_database.md` bagian 8). Variasi tautan yang sedikit berbeda tidak akan terdeteksi.
 - Hasil "Belum ada data" dan "Tidak terbukti phishing" tidak berarti tautan itu pasti aman.
