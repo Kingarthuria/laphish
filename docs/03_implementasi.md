@@ -106,7 +106,7 @@ halaman.php
   └─ require includes/init.php
         ├─ includes/db.php       → app_config() membaca includes/config.php
         │                        → db() membuat satu objek PDO (dipakai ulang)
-        ├─ includes/helpers.php  → e(), url(), refang(), normalize_indicator(), defang(), generate_ticket(), flash()
+        ├─ includes/helpers.php  → e(), url(), refang(), buang_pelacak(), normalize_indicator(), defang(), url_segments(), domain_pemilik(), generate_ticket(), flash()
         └─ includes/auth.php     → require_admin(), attempt_login(), logout()
 ```
 
