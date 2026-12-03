@@ -7,8 +7,8 @@ Peringatan phishing di kampus biasanya hanya beredar di grup chat, cepat tenggel
 ## Fitur
 
 **Pengunjung (tanpa login)**
-- **Lapor**: kirim laporan dengan 1–5 indikator (URL, email, atau nomor). Identitas boleh dikosongkan.
-- **Kode tiket**: setiap laporan mendapat kode acak `LP-XXXXXXXX` yang tidak bisa ditebak.
+- **Lapor**: kirim laporan dengan 1–5 indikator (URL, email, atau nomor, termasuk nomor luar negeri yang ditulis dengan tanda `+`). Identitas boleh dikosongkan.
+- **Kode tiket**: setiap laporan mendapat kode acak `LP-XXXXXXXX` yang tidak bisa ditebak. Halaman kode tiket hanya bisa dibuka ulang selama 10 menit, agar aman di komputer bersama.
 - **Cek**: periksa tautan, email, atau nomor. Hasilnya salah satu dari *Terverifikasi phishing*, *Tercatat, masih ditinjau*, *Sudah diperiksa, tidak terbukti phishing*, atau *Belum ada data*. Tautan selalu ditampilkan dalam bentuk *defanged* (tidak bisa diklik). Nilai yang disalin dari peringatan dalam bentuk defanged (`hxxps://situs[.]com`) juga diterima, begitu pula alamat yang menyisipkan nama kampus sebelum `@`.
 - **Lacak**: lihat status dan riwayat penanganan laporan dengan kode tiket.
 
@@ -79,8 +79,8 @@ Semua data di `database/laphish.sql` **fiktif**: 42 laporan (Juni–November 202
 | [docs/02a_desain_database.md](docs/02a_desain_database.md) | ERD, kamus data, normalisasi, aturan relasi |
 | [docs/02b_mockup.md](docs/02b_mockup.md) | Panduan visual, peta halaman, wireframe dan mockup (`docs/mockup/`) |
 | [docs/03_implementasi.md](docs/03_implementasi.md) | Struktur kode, mekanisme koneksi database, progres implementasi |
-| [docs/04_pengujian.md](docs/04_pengujian.md) | Tabel pengujian Black-Box (81 kasus tercatat, 80 berlaku) |
-| [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (69 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
+| [docs/04_pengujian.md](docs/04_pengujian.md) | Tabel pengujian Black-Box (84 kasus tercatat, 83 berlaku) |
+| [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (72 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
 | [docs/05_deploy_pemeliharaan.md](docs/05_deploy_pemeliharaan.md) | Rencana deploy online, pemeliharaan, dan pengembangan |
 | [docs/laporan/laporan.pdf](docs/laporan/laporan.pdf) | Laporan proyek akhir lengkap (PDF). Sumbernya `docs/laporan/laporan.html` |
 

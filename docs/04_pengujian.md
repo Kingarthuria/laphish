@@ -3,7 +3,7 @@
 Proyek: **LaPhish: Lapor dan Cek Phishing di Kampus**
 Dasar: kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 di `01_analisis_kebutuhan.md`.
 
-Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 aturan masukan indikator diperbaiki setelah tinjauan QA (bagian 9) dan ditambah TC-75 sampai TC-81. **Total 81 kasus tercatat, 1 dicabut (TC-36), 80 berlaku, 80 lulus.** Skrip otomatis `tests/uji_blackbox.php` (69 kasus HTTP) dijalankan 2026-12-03 pada data awal: **69 dari 69 lulus**.
+Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 masukan indikator, nomor luar negeri, dan halaman kode tiket diperbaiki setelah tinjauan QA (bagian 9), ditambah TC-75 sampai TC-84, dan harapan TC-73 diubah. **Total 84 kasus tercatat, 1 dicabut (TC-36), 83 berlaku, 83 lulus.** Skrip otomatis `tests/uji_blackbox.php` (72 kasus HTTP) dijalankan 2026-12-03 pada data awal: **72 dari 72 lulus**.
 
 ## 1. Metode
 
@@ -101,8 +101,8 @@ Status: **Lulus** jika hasil aktual sama dengan hasil yang diharapkan.
 | Halaman admin (bagian 3) | 24 | 1 (TC-36) | 23 | 23 |
 | Keamanan, konfigurasi, dan tampilan (bagian 4) | 7 | 0 | 7 | 7 |
 | Kasus tambahan, TC-59 sampai TC-74 (bagian 8) | 16 | 0 | 16 | 16 |
-| Perbaikan masukan indikator, TC-75 sampai TC-81 (bagian 9) | 7 | 0 | 7 | 7 |
-| **Total** | **81** | **1** | **80** | **80** |
+| Perbaikan hasil tinjauan QA, TC-75 sampai TC-84 (bagian 9) | 10 | 0 | 10 | 10 |
+| **Total** | **84** | **1** | **83** | **83** |
 
 Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8 dan 9. Sebelum 2026-12-03 baris bagian 8 di tabel ini tertulis 15 kasus (TC-59 sampai TC-73) dan belum menghitung TC-74, sehingga totalnya tidak sama dengan keterangan di awal dokumen. Angkanya sudah dibetulkan.
 
@@ -120,6 +120,8 @@ Semua FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 punya minimal satu kasus uji.
 |---|---|---|
 | Saat TC-58, di layar ponsel kode tiket pada tabel daftar laporan admin terpotong menjadi dua baris (`LP-` dan sisanya). Fungsi tidak terganggu | Kelas `text-nowrap` ditambahkan pada sel kode tiket di `admin/laporan.php` | Kode tiket tampil dalam satu baris. Halaman tetap selebar 375 px, dan tabel bisa digeser ke samping di dalam kotaknya |
 | Tinjauan QA 2026-12-03: Cek dan Lapor menolak bentuk alamat yang sering dipakai dalam kasus phishing, yaitu bentuk defanged (`hxxps://situs[.]example`, yang juga ditampilkan aplikasi ini di Lacak dan admin), alamat dengan nama kampus sebelum `@`, parameter tanpa jalur (`situs.example?x=1`), dan domain berhuruf mirip (huruf Kiril). Padahal alat bedah alamat di beranda menjelaskan trik `@`. Ke-73 kasus yang ada tidak memuat masukan seperti ini | Normalisasi di `includes/helpers.php` disamakan dengan bedah alamat di beranda: `refang()` baru, bagian sebelum `@` dibuang, domain berakhir di `/`, `?`, atau `#`, dan domain non-Latin diubah ke punycode lewat ekstensi `intl`. Bedah alamat di beranda juga mengubah domain non-Latin ke punycode | TC-75 sampai TC-81 lulus (bagian 9). Seluruh 69 kasus skrip lulus |
+| Tinjauan QA 2026-12-03: nomor luar negeri (`+1 ...`, `+44 ...`) ditolak di Cek dan Lapor, padahal penipuan lewat WhatsApp dari nomor asing umum terjadi | Nomor dengan awalan `+` atau `00` diterima dan disimpan dengan `+` (E.164). Nomor Indonesia tetap `62...`. Nomor tanpa kode negara yang jelas tetap ditolak | TC-82 lulus. Harapan TC-73 diubah (bagian 9) |
+| Tinjauan QA 2026-12-03: `terkirim.php` menyimpan kode tiket terakhir di session tanpa batas waktu. Di komputer bersama, pengguna berikutnya bisa membuka halaman itu lalu membaca kronologi laporan lewat Lacak | Kode tiket hanya tampil selama 10 menit sejak laporan dikirim, lalu dihapus dari session dan pengunjung diarahkan ke Lapor dengan penjelasan | TC-83 dan TC-84 lulus |
 
 ## 8. Uji ulang setelah perubahan tampilan (2026-11-21)
 
@@ -170,7 +172,7 @@ Kasus baru untuk perilaku yang ditambahkan setelah pengujian awal. Data uji: dat
 | TC-70 | FR-04 | Lacak menampilkan isi laporan | Kode tiket `LP-8ZJUVN8K`, klik "Lihat laporan saya" | Blok tertutup secara bawaan. Setelah dibuka tampil kronologi dan semua indikator laporan | Kronologi tampil utuh. Indikator 2 dari 2 (URL dan Email). Tombol tampil tertutup lalu terbuka setelah diklik | Lulus |
 | TC-71 | FR-04, NFR-03, NFR-09 | Nilai indikator di Lacak defanged dan identitas pelapor tidak tampil | Tiket `LP-8ZJUVN8K` (nilai indikator) dan `LP-3MNUDAKM` (pelapor punya nama dan email) | Tidak ada `http://` atau `https://` mentah. Nama dan email pelapor tidak ada di halaman | URL tampil `beasiswa-unggulan-2026[.]example/daftar`, email `info@beasiswa-unggulan-2026[.]example`. `http(s)://` mentah: 0. Nama dan email pelapor muncul 0 kali | Lulus |
 | TC-72 | FR-04 | Kode tiket tidak ditemukan tidak menampilkan blok isi | `LP-ZZZZZZZZ` | Pesan galat, tidak ada blok `<details>` | Blok isi tidak muncul (0) | Lulus |
-| TC-73 | FR-05, NFR-07 | Nomor telepon dengan berbagai format dan angka 0 berlebih setelah kode negara | Di Cek jenis Nomor: `+62 0858-0000-9999`, `0858-0000-9999`, `+62 858 0000 9999`, dan `0858-0000-9998` (tidak ada di data) | Tiga bentuk pertama ditemukan sebagai nomor yang sama. Bentuk keempat "Belum ada data". Fungsi normalisasi: `812-3456-7890`, `+1 202 555 0143`, `12345`, `abc` ditolak | Tiga bentuk pertama: "Tercatat, masih ditinjau" dan semuanya menjadi `6285800009999`. Bentuk keempat: "Belum ada data". Empat masukan tidak valid ditolak. Sebelum perbaikan, `+62 0812-3456-7890` tersimpan sebagai `62081234567890` | Lulus |
+| TC-73 | FR-05, NFR-07 | Nomor telepon dengan berbagai format dan angka 0 berlebih setelah kode negara | Di Cek jenis Nomor: `+62 0858-0000-9999`, `0858-0000-9999`, `+62 858 0000 9999`, dan `0858-0000-9998` (tidak ada di data) | Tiga bentuk pertama ditemukan sebagai nomor yang sama. Bentuk keempat "Belum ada data". Fungsi normalisasi: `812-3456-7890`, `+1 202 555 0143`, `12345`, `abc` ditolak (diubah 2026-12-03: `+1 202 555 0143` kini diterima sebagai nomor luar negeri, diganti `1 202 555 0143` yang tanpa tanda +, lihat bagian 9) | Tiga bentuk pertama: "Tercatat, masih ditinjau" dan semuanya menjadi `6285800009999`. Bentuk keempat: "Belum ada data". Empat masukan tidak valid ditolak. Sebelum perbaikan, `+62 0812-3456-7890` tersimpan sebagai `62081234567890` | Lulus |
 | TC-74 | NFR-08 | Menu admin sebagai laci geser di layar kecil | Layar 375 px: tombol menu, tombol tutup, Escape, klik latar, dan klik menu Laporan. Lalu layar 768 dan 1280 px, dan jendela dilebarkan saat laci terbuka | Laci tertutup secara bawaan. Tombol menu membukanya, tiga cara menutup bekerja, fokus berpindah dengan benar, dan di layar 768 px ke atas sidebar tampil tetap tanpa bar atas | 375 px: laci tertutup (tersembunyi, geser -272 px), terbuka setelah tombol menu (geser 0, `aria-expanded` true, fokus ke tombol tutup). Escape, klik latar, dan tombol tutup masing-masing menutupnya dan mengembalikan fokus ke tombol menu. Klik menu Laporan pindah halaman dan laci tertutup. Lebar halaman tetap 375 px. 768 dan 1280 px: sidebar tampil di kiri, bar atas tersembunyi. Dilebarkan ke 1100 px saat terbuka: laci dianggap tertutup. Pusat tulisan LaPhish dan tombol tutup sama (36,8 px), jarak tombol dari tepi kanan 24 px | Lulus |
 
 ### Catatan dan batasan uji ulang
@@ -184,19 +186,19 @@ Kasus baru untuk perilaku yang ditambahkan setelah pengujian awal. Data uji: dat
 - **Pembagian halaman dan kasus lama:** TC-33, TC-34, dan TC-52 menghitung baris pada halaman pertama. Ketiganya tetap sah karena hasilnya di bawah 10 baris, jadi semuanya tampil di halaman 1.
 - Batasan di bagian 6 (satu peramban, tanpa uji beban dan uji keamanan menyeluruh) tetap berlaku.
 
-## 9. Uji setelah perbaikan masukan indikator (2026-12-03)
+## 9. Uji setelah perbaikan hasil tinjauan QA (2026-12-03)
 
-Tinjauan QA menemukan bahwa Cek dan Lapor menolak beberapa bentuk alamat yang sering dipakai dalam kasus phishing (bagian 7). Aturan normalisasi diperbaiki di `includes/helpers.php` dan `assets/js/bedah_alamat.js`, dan aturannya dicatat di `02a_desain_database.md` bagian 8. Struktur database tidak berubah.
+Tinjauan QA menemukan tiga masalah (bagian 7): Cek dan Lapor menolak beberapa bentuk alamat yang sering dipakai dalam kasus phishing, menolak nomor luar negeri, dan halaman kode tiket bisa dibuka ulang tanpa batas waktu di komputer yang sama. Aturan normalisasi diperbaiki di `includes/helpers.php` dan `assets/js/bedah_alamat.js` (dicatat di `02a_desain_database.md` bagian 8), dan `terkirim.php` kini menampilkan tiket hanya selama 10 menit. Struktur database tidak berubah.
 
 | Bagian | Keterangan |
 |---|---|
 | Lingkungan | Sama seperti bagian 1, dengan ekstensi PHP `intl` diaktifkan di `php.ini` XAMPP lalu Apache dimulai ulang |
 | Data awal | Impor `database/laphish.sql` (42 laporan, 31 indikator, 16 pelapor, 117 riwayat status, 6 kategori, 6 kanal) |
-| Kasus HTTP | `tests/uji_blackbox.php`: seluruh 63 kasus lama ditambah TC-75 sampai TC-80 |
+| Kasus HTTP | `tests/uji_blackbox.php`: seluruh 63 kasus lama ditambah TC-75 sampai TC-80 dan TC-82 sampai TC-84 |
 | Kasus browser | TC-81 di Chromium, dengan mengetik di kolom bedah alamat beranda |
 | Setelah uji | Database dikembalikan dengan mengimpor ulang `database/laphish.sql`. Jumlah baris enam tabel sama dengan data awal |
 
-**Hasil: skrip 69 dari 69 lulus pada putaran pertama, dan TC-81 lulus. Total 81 kasus tercatat, 1 dicabut, 80 berlaku, 80 lulus.** Sebelum perbaikan, masukan TC-75 sampai TC-80 ditolak dengan pesan "Format URL tidak dikenali" (diperiksa lewat fungsi `normalize_indicator()` dan `validate_indicator()` di PHP CLI).
+**Hasil: putaran 1 (setelah perbaikan alamat) skrip 69 dari 69 lulus, dan TC-81 lulus. Putaran 2 (setelah perbaikan nomor dan halaman tiket) skrip 72 dari 72 lulus. Keduanya lulus pada percobaan pertama. Total 84 kasus tercatat, 1 dicabut, 83 berlaku, 83 lulus.** TC-73 diubah: `+1 202 555 0143` tidak lagi diharapkan ditolak, dan diganti `1 202 555 0143` (tanpa tanda +) yang tetap harus ditolak. Sebelum perbaikan, masukan TC-75 sampai TC-80 ditolak dengan pesan "Format URL tidak dikenali" (diperiksa lewat fungsi `normalize_indicator()` dan `validate_indicator()` di PHP CLI).
 
 | ID | Kebutuhan | Skenario | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
 |---|---|---|---|---|---|---|
@@ -207,9 +209,14 @@ Tinjauan QA menemukan bahwa Cek dan Lapor menolak beberapa bentuk alamat yang se
 | TC-79 | FR-05, NFR-07 | Cek URL berhuruf mirip | `https://kаmpus.ac.id/` (huruf "а" Kiril) | Diterima dan ditampilkan dalam punycode sehingga terlihat berbeda dari `kampus.ac.id` | "Belum ada data". Domain tampil `xn--kmpus-4ve[.]ac[.]id` | Lulus |
 | TC-80 | FR-02 | Lapor dengan URL defanged, dengan `@`, dan berhuruf mirip | Dua indikator URL: `hxxps://sso.kampus.ac.id@bb-uji-a1[.]example/masuk` dan `https://bb-uji-kаmpus.example/` (huruf "а" Kiril) | Laporan tersimpan. Nilai indikator dinormalisasi, dan teks asli pelapor tetap ada di `raw_value` | Laporan terkirim. `indicators.value`: `bb-uji-a1.example/masuk` dan `xn--bb-uji-kmpus-49j.example`. `raw_value` memuat teks asli, termasuk `sso.kampus.ac.id@` dan huruf Kiril | Lulus |
 | TC-81 | FR-01 | Bedah alamat di beranda untuk alamat berhuruf mirip dengan `@` | `https://sso.kаmpus.ac.id@login.kаmpus.ac.id/masuk` (huruf "а" Kiril) | Bagian sebelum `@` ditandai diabaikan, domain pemilik situs dalam punycode, tanpa galat di konsol | `sso[.]kаmpus[.]ac[.]id@` berlabel "sebelum @: diabaikan", subdomain `login[.]`, domain pemilik situs `xn--kmpus-4ve[.]ac[.]id`, jalur `/masuk`. Konsol tanpa galat | Lulus |
+| TC-82 | FR-02, FR-05, NFR-07 | Nomor luar negeri dengan tanda + di Cek dan Lapor | Cek: `+1 (202) 555-0143` dan `001 202 555 0143`. Lapor: indikator Nomor `+44 7700 900123` | Diterima. Nomor disimpan dengan kode negara dan tanda + | Cek: keduanya "Belum ada data" (tidak galat format). Lapor terkirim dan `indicators.value` = `+447700900123` | Lulus |
+| TC-83 | FR-03 | Halaman tiket dimuat ulang sebelum 10 menit | Kirim laporan, lalu buka `terkirim.php` lagi dengan sesi yang sama | Kode tiket yang sama masih tampil | "Laporan berhasil dikirim" dan kode tiket yang sama tampil | Lulus |
+| TC-84 | FR-03, NFR-09 | Halaman tiket dibuka setelah lewat 10 menit | Sesi dari TC-83, waktu kirim di berkas session dimundurkan 11 menit, lalu `terkirim.php` dibuka dua kali | Dialihkan ke Lapor dengan penjelasan, kode tiket tidak tampil. Pembukaan berikutnya dialihkan tanpa penjelasan karena kodenya sudah dihapus | Pembukaan pertama: dialihkan ke `lapor.php` dengan pesan "hanya bisa dibuka 10 menit", kode tiket tidak ada di halaman. Pembukaan kedua: dialihkan tanpa pesan | Lulus |
 
 ### Catatan dan batasan
 
 - **Bergantung pada `intl`:** TC-79 dan TC-80 butuh ekstensi `intl` di PHP yang dipakai Apache. Tanpa `intl`, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa `intl`).
 - **Masukan dari terminal:** saat diuji dengan curl dari Git Bash, huruf Kiril rusak sebelum terkirim sehingga sempat ditolak. Masalahnya ada di terminal, bukan di aplikasi. Skrip uji mengirim huruf itu dalam bentuk UTF-8 yang benar.
+- **Cara uji TC-84:** menunggu 10 menit tidak praktis, jadi skrip mengubah waktu kirim (`at`) di berkas session milik klien uji, lalu membuka halaman lagi. Cara ini menyentuh isi server, jadi bukan Black-Box murni, tetapi yang diuji tetap perilaku halaman dari luar.
+- **Batas 10 menit:** dalam 10 menit setelah laporan dikirim, pengguna berikutnya di komputer yang sama masih bisa membuka halaman tiket. Ini dipilih agar tiket tidak hilang jika halaman dimuat ulang sebelum disalin.
 - **Pencocokan tetap persis:** perbaikan ini tidak mengubah batasan di `01_analisis_kebutuhan.md` bagian 8. Misalnya `pembayaran-ukt-online.example?tagihan=1` tetap "Belum ada data" walaupun `pembayaran-ukt-online.example/tagihan` terverifikasi phishing.
