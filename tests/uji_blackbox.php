@@ -223,29 +223,45 @@ if ($awal) {
 
     // TC-101 grafik per bulan sesuai database: enam bulan penuh terakhir (termasuk bulan tanpa laporan), bulan berjalan
     // tidak digambar. Dihitung ulang dengan rentang tanggal, bukan DATE_FORMAT seperti di aplikasi, agar caranya berbeda.
+    // Kalimat ringkasan di bawah grafik juga diperiksa: jumlah bulan terakhir, perbandingan dengan bulan sebelumnya,
+    // tanda "tertinggi", jumlah Valid, dan jumlah yang masih diproses (Baru atau Ditinjau).
     $dh = $admin->get('admin/index.php')['isi'];
     $namaBulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    $namaPenuh = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $zona = new DateTimeZone($cfg['app']['timezone'] ?? 'Asia/Jakarta');
-    $q = $pdo->prepare("SELECT COUNT(*) AS masuk, COALESCE(SUM(v.status = 'valid'), 0) AS valid
+    $q = $pdo->prepare("SELECT COUNT(*) AS masuk, COALESCE(SUM(v.status = 'valid'), 0) AS valid,
+                               COALESCE(SUM(v.status IN ('baru', 'ditinjau')), 0) AS proses
                         FROM reports r JOIN v_report_status v ON v.report_id = r.report_id
                         WHERE r.created_at >= ? AND r.created_at < ?");
-    $cocok = true; $nol = 0; $ringkas = [];
+    $cocok = true; $nol = 0; $ringkas = []; $bulanUji = [];
     for ($i = 6; $i >= 0; $i--) {
         $awal = (new DateTime('first day of this month', $zona))->setTime(0, 0)->modify("-$i months");
         $akhir = (clone $awal)->modify('+1 month');
         $q->execute([$awal->format('Y-m-d H:i:s'), $akhir->format('Y-m-d H:i:s')]);
         $m = $q->fetch();
-        $kalimat = $namaBulan[(int) $awal->format('n')] . ' ' . $awal->format('Y') . ': ' . $m['masuk'] . ' laporan masuk, ' . $m['valid'] . ' terbukti phishing.';
+        $label = $namaBulan[(int) $awal->format('n')] . ' ' . $awal->format('Y');
         if ($i === 0) {
-            $cocok = $cocok && !ada($dh, $namaBulan[(int) $awal->format('n')] . ' ' . $awal->format('Y') . ': ')
-                && ada(teks($dh), 'Bulan berjalan (' . $namaBulan[(int) $awal->format('n')] . ' ' . $awal->format('Y') . '): ' . $m['masuk'] . ' laporan masuk');
+            $cocok = $cocok && !ada($dh, $label . ': ');
         } else {
-            $cocok = $cocok && ada($dh, $kalimat);
+            $cocok = $cocok && ada($dh, $label . ': ' . $m['masuk'] . ' laporan masuk, ' . $m['valid'] . ' terbukti phishing.');
             $nol += (int) $m['masuk'] === 0 ? 1 : 0;
             $ringkas[] = $m['masuk'] . '/' . $m['valid'];
+            $bulanUji[] = ['nama' => $namaPenuh[(int) $awal->format('n')], 'tahun' => $awal->format('Y')] + array_map('intval', $m);
         }
     }
-    uji('TC-101', 'Grafik per bulan sesuai database', $cocok, implode(' ', $ringkas) . " (bulan tanpa laporan: $nol)");
+    [$sebelum, $terakhir] = array_slice($bulanUji, -2);
+    if ($terakhir['masuk'] === 0) {
+        $harap = "{$terakhir['nama']} {$terakhir['tahun']}: tidak ada laporan masuk.";
+    } else {
+        $banding = $terakhir['masuk'] <=> $sebelum['masuk'];
+        $harap = "{$terakhir['nama']} {$terakhir['tahun']}: {$terakhir['masuk']} laporan masuk, "
+            . [-1 => "turun dari {$sebelum['masuk']} di {$sebelum['nama']}", 0 => "sama dengan {$sebelum['nama']}", 1 => "naik dari {$sebelum['masuk']} di {$sebelum['nama']}"][$banding]
+            . ($terakhir['masuk'] > max(array_column(array_slice($bulanUji, 0, -1), 'masuk')) ? ', tertinggi dalam 6 bulan terakhir' : '')
+            . ". {$terakhir['valid']} terbukti phishing"
+            . ($terakhir['proses'] > 0 ? ", {$terakhir['proses']} masih diproses" : '') . '.';
+    }
+    $cocok = $cocok && ada(teks($dh), $harap);
+    uji('TC-101', 'Grafik per bulan dan kalimat ringkasannya sesuai database', $cocok, implode(' ', $ringkas) . " (bulan tanpa laporan: $nol). Ringkasan: $harap");
 
     // TC-102 batang per kategori dan kanal: nama dan angka sesuai database, urut dari terbesar
     $cocok = true;

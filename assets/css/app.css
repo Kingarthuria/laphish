@@ -242,22 +242,26 @@ a:hover > .stat { background: #F7F3FC; }
 .lp-pager a:focus-visible { outline: 3px solid var(--lp-primary); outline-offset: 2px; }
 .lp-pager .sekarang { background: var(--lp-dark); color: #fff; border: 1.5px solid var(--lp-dark); }
 .lp-pager .mati { color: var(--lp-muted); border: 1.5px solid transparent; }
-/* Dashboard: grafik garis per bulan (SVG dari PHP). Garis masuk utuh berwarna tinta, garis Valid merah putus-putus,
-   jadi keduanya tidak dibedakan oleh warna saja. */
-.lp-grafik { display: block; width: 100%; height: auto; max-height: 320px; font-family: inherit; }
-.lp-grafik .kisi { stroke: var(--lp-border); stroke-width: 1; }
-.lp-grafik .sumbu { font-size: 13px; fill: var(--lp-muted); }
-.lp-grafik polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+/* Dashboard: grafik garis per bulan. Garis dan kisi digambar SVG yang melar mengikuti kartu (preserveAspectRatio none),
+   tebal garisnya tetap (non-scaling-stroke). Titik, angka, dan label sumbu berupa teks HTML berukuran tetap,
+   jadi tidak ikut membesar atau mengecil seperti teks di dalam SVG. Garis masuk utuh berwarna tinta, garis Valid merah
+   putus-putus dengan titik berlubang, jadi keduanya tidak dibedakan oleh warna saja. */
+.lp-grafik { position: relative; height: clamp(240px, 22vw, 340px); }   /* lebih tinggi di layar lebar agar naik-turun tetap terlihat */
+.lp-grafik .bidang { position: absolute; top: 1.75rem; right: .75rem; bottom: 3.25rem; left: 2rem; }
+.lp-grafik svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lp-grafik .kisi { stroke: var(--lp-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.lp-grafik polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .lp-grafik .garis-masuk { stroke: var(--lp-dark); }
 .lp-grafik .garis-valid { stroke: var(--lp-red); stroke-dasharray: 6 4; }
-.lp-grafik .titik-masuk { fill: var(--lp-dark); }
-.lp-grafik .titik-valid { fill: #fff; stroke: var(--lp-red); stroke-width: 2; }
-.lp-grafik .angka-masuk { font-size: 13px; font-weight: 700; fill: var(--lp-dark); }
-.lp-grafik .angka-valid { font-size: 13px; font-weight: 700; fill: var(--lp-red-text); }
-/* Di layar HP (di bawah 480 px) grafik mengecil sampai sekitar 0,7 kali; huruf diperbesar agar tetap sekitar 12 px. */
-@media (max-width: 479.98px) {
-    .lp-grafik .sumbu, .lp-grafik .angka-masuk, .lp-grafik .angka-valid { font-size: 17px; }
-}
+.lp-grafik .titik { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%); }
+.lp-grafik .titik-masuk { background: var(--lp-dark); }
+.lp-grafik .titik-valid { background: #fff; border: 2px solid var(--lp-red); }
+.lp-grafik .nilai, .lp-grafik .label-x, .lp-grafik .label-y { position: absolute; font-size: .8125rem; line-height: 1; white-space: nowrap; }
+.lp-grafik .nilai { font-weight: 700; font-variant-numeric: tabular-nums; }
+.lp-grafik .nilai-masuk { color: var(--lp-dark); transform: translate(-50%, calc(-100% - 8px)); }
+.lp-grafik .nilai-valid { color: var(--lp-red-text); transform: translate(-50%, 8px); }
+.lp-grafik .label-x { top: calc(100% + 1.9rem); transform: translateX(-50%); color: var(--lp-muted); }
+.lp-grafik .label-y { right: calc(100% + .6rem); transform: translateY(-50%); color: var(--lp-muted); }
 .lp-legenda { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-bottom: .25rem; }
 .lp-legenda span { display: inline-flex; align-items: center; gap: .45rem; }
 .lp-legenda span::before { content: ""; width: 1.4rem; border-top: 2.5px solid var(--lp-dark); }
