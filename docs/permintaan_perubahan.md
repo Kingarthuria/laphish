@@ -8,7 +8,7 @@ Daftar masalah yang ditemukan saat simulasi tanya jawab dengan penguji. Setiap b
 | PP-02 | Detail laporan admin | Kotak centang "Tandai juga indikator" dan teks bantuan membuat form ubah status ramai | Selesai (2026-12-03), pilihan disarankan |
 | PP-03 | Dashboard admin | Rekap hanya berupa tabel angka, belum ada grafik | Menunggu keputusan |
 | PP-04 | Indikator admin | Alasan tombol Hapus nonaktif tidak terlihat di halaman | Selesai (2026-12-03), pilihan disarankan |
-| PP-05 | Detail laporan admin | Terlalu banyak informasi dan tombol setara, admin tidak tahu urutan kerjanya | Sebagian: langkah (1), (3), dan (4) selesai (2026-12-03), langkah (2) menunggu keputusan |
+| PP-05 | Detail laporan admin | Terlalu banyak informasi dan tombol setara, admin tidak tahu urutan kerjanya | Selesai (2026-12-03), keempat langkah |
 
 ## PP-01 Catatan peringatan per domain di halaman Cek
 
