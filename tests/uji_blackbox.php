@@ -3,7 +3,8 @@
  * Uji Black-Box otomatis lewat HTTP untuk LaPhish.
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
- * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, dan TC-68 sampai TC-73.
+ * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, dan TC-75 sampai TC-80.
+ * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74) tidak ada di sini.
  *
  * Cara pakai (aplikasi sudah berjalan di XAMPP, database berisi data awal):
@@ -432,6 +433,30 @@ foreach (['812-3456-7890', '+1 202 555 0143', '12345', 'abc'] as $v) {
 uji('TC-73', 'Nomor telepon dengan berbagai format dan angka 0 berlebih',
     $judulTerakhir[0] !== '' && $judulTerakhir[0] !== 'Belum ada data' && count(array_unique(array_slice($judulTerakhir, 0, 3))) === 1 && $judulTerakhir[3] === 'Belum ada data' && $tolak,
     json_encode($judulTerakhir));
+
+/* ================================================================== bentuk alamat yang sering dipakai phishing (TC-75 .. TC-80) */
+// Butuh ekstensi intl di PHP Apache untuk TC-79 dan TC-80 (huruf non-Latin diubah ke punycode).
+$r = $cek('url', 'hxxps://portal-mahasiswa-update[.]example/verifikasi');
+uji('TC-75', 'Cek URL dalam bentuk defanged', $judul($r['isi']) === 'Terverifikasi phishing', $judul($r['isi']));
+$r = $cek('url', 'https://sso.kampus.ac.id@portal-mahasiswa-update.example/verifikasi');
+uji('TC-76', 'Cek URL dengan nama kampus sebelum @',
+    $judul($r['isi']) === 'Terverifikasi phishing' && ada($r['isi'], '<code>portal-mahasiswa-update[.]example</code><small>domain: pemilik situs') && !ada($r['isi'], 'kampus[.]ac[.]id@'),
+    $judul($r['isi']));
+$r = $cek('url', 'https://bb-uji-param.example?ref=wa');
+uji('TC-77', 'Cek URL dengan parameter tanpa jalur', $judul($r['isi']) === 'Belum ada data' && ada($r['isi'], '<code>?ref=wa</code><small>jalur'), $judul($r['isi']));
+$r = $cek('email', 'keuangan@pembayaran-ukt-online[.]example');
+uji('TC-78', 'Cek email dalam bentuk defanged', $judul($r['isi']) === 'Terverifikasi phishing', $judul($r['isi']));
+$r = $cek('url', "https://k\u{0430}mpus.ac.id/");
+uji('TC-79', 'Cek URL berhuruf mirip (a Kiril)', $judul($r['isi']) === 'Belum ada data' && ada($r['isi'], '<code>xn--kmpus-4ve[.]ac[.]id</code>'), $judul($r['isi']) ?: 'ditolak (ekstensi intl aktif?)');
+$asliA1 = 'hxxps://sso.kampus.ac.id@bb-uji-a1[.]example/masuk';
+$r = $anon->post('lapor.php', bentuk_lapor(['ind_type' => ['url', 'url'], 'ind_value' => [$asliA1, "https://bb-uji-k\u{0430}mpus.example/"]]));
+$tA1 = tiket_di($r['isi'])[0] ?? '';
+$simpan = $tA1 ? $pdo->query('SELECT i.value, ri.raw_value FROM report_indicators ri JOIN indicators i ON i.indicator_id = ri.indicator_id WHERE ri.report_id = ' . $idLaporan($tA1) . ' ORDER BY i.value')->fetchAll() : [];
+$nilai = array_column($simpan, 'value');
+uji('TC-80', 'Lapor URL defanged, dengan @, dan berhuruf mirip',
+    ada($r['isi'], 'Laporan berhasil dikirim') && count($nilai) === 2 && $nilai[0] === 'bb-uji-a1.example/masuk' && str_starts_with($nilai[1], 'xn--bb-uji-kmpus-')
+    && in_array($asliA1, array_column($simpan, 'raw_value'), true),
+    json_encode($simpan));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
