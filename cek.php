@@ -10,7 +10,7 @@ require __DIR__ . '/includes/init.php';
 $type = 'url';
 $value = '';
 $error = null;
-$result = null; // ['kind' => phishing|belum|bukan_phishing|none, 'value' => ..., 'reports' => n]
+$result = null; // ['kind' => phishing|belum|bukan_phishing|none, 'value' => ..., 'reports' => n, 'domain' => null|[...]]
 
 // Petunjuk dan contoh isian mengikuti jenis yang dipilih (diganti oleh assets/js/app.js saat pilihan berubah)
 $cekPetunjuk = [
@@ -42,7 +42,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'kind'    => $row ? $row['verification_status'] : 'none',
                 'value'   => $normalized,
                 'reports' => $row ? (int) $row['total'] : 0,
+                'domain'  => null,
             ];
+            // Peringatan per domain hanya untuk "Belum ada data" dan "masih ditinjau". Hasil "tidak terbukti phishing"
+            // adalah keputusan admin untuk alamat persis ini, jadi tidak diberi peringatan yang bertentangan.
+            if ($type === 'url' && in_array($result['kind'], ['none', 'belum'], true)) {
+                $result['domain'] = domain_tercatat_phishing(db(), $normalized);
+            }
         }
     }
 }
@@ -62,6 +68,12 @@ if ($result) {
     } else {
         $valueBlock = '<div class="lp-defang my-1">' . e(defang($result['value'])) . '</div>';
     }
+}
+$domainBlock = '';
+if ($result && $result['domain']) {
+    $domainBlock = '<div class="alert alert-err small mt-3 mb-0" role="alert"><strong>Waspada:</strong> '
+        . $result['domain']['jumlah'] . ' alamat lain di domain <span class="font-monospace fw-bold text-break">' . e(defang($result['domain']['domain'])) . '</span>'
+        . ' sudah terverifikasi phishing. Jangan buka tautan ini sampai unit TI memeriksanya.</div>';
 }
 
 $pageTitle = 'Cek indikator';
@@ -105,6 +117,7 @@ require __DIR__ . '/includes/layout_publik_atas.php';
                 <div class="t fw-bold fs-5">Tercatat, masih ditinjau</div>
                 <?= $valueBlock ?>
                 <div><?= $result['reports'] > 0 ? 'Sudah dilaporkan (' . $result['reports'] . ' laporan) dan' : 'Sudah tercatat dan' ?> sedang diperiksa unit TI. Tetap waspada.</div>
+                <?= $domainBlock ?>
             </div>
         <?php elseif ($result['kind'] === 'bukan_phishing'): ?>
             <div class="res res-green" role="status">
@@ -117,6 +130,7 @@ require __DIR__ . '/includes/layout_publik_atas.php';
                 <div class="t fw-bold fs-5">Belum ada data</div>
                 <?= $valueBlock ?>
                 <div class="mb-2">Belum ada laporan atau data tentang nilai ini. Ini <strong>bukan</strong> jaminan aman.</div>
+                <?php if ($domainBlock): ?><div class="mb-3"><?= $domainBlock ?></div><?php endif; ?>
                 <form method="post" action="<?= url('lapor.php') ?>">
                     <input type="hidden" name="action" value="prefill">
                     <input type="hidden" name="type" value="<?= e($type) ?>">
@@ -134,5 +148,6 @@ require __DIR__ . '/includes/layout_publik_atas.php';
         <li><span class="st st-green">Sudah diperiksa, tidak terbukti phishing</span><span class="text-muted-lp">Sudah diperiksa dan tidak ditemukan bukti. Tetap periksa pengirimnya.</span></li>
         <li><span class="st st-grey">Belum ada data</span><span class="text-muted-lp">Belum pernah dilaporkan. Itu belum berarti aman.</span></li>
     </ul>
+    <p class="small text-muted-lp mt-3 mb-0">Untuk tautan, hasil "Belum ada data" dan "Tercatat, masih ditinjau" diberi peringatan tambahan jika alamat lain di domain yang sama sudah terverifikasi phishing. Pengecualian: layanan yang dipakai banyak orang, seperti pemendek tautan dan Google Forms.</p>
 </div>
 <?php require __DIR__ . '/includes/layout_publik_bawah.php'; ?>

@@ -41,12 +41,18 @@ function flash(string $type, string $message): void
 }
 
 /**
- * Pola LIKE "mengandung teks". Tanda % dan _ dari pengguna di-escape (karakter escape bawaan MariaDB: \),
- * supaya mencari "_" atau "%" mencari tanda itu sendiri, bukan "karakter apa saja".
+ * Escape tanda % dan _ (juga \, karakter escape bawaan MariaDB) supaya teks dicocokkan apa adanya di LIKE,
+ * bukan sebagai "karakter apa saja".
  */
+function like_escape(string $teks): string
+{
+    return addcslashes($teks, '\\%_');
+}
+
+/** Pola LIKE "mengandung teks", untuk kolom cari di halaman admin. */
 function like_mengandung(string $teks): string
 {
-    return '%' . addcslashes($teks, '\\%_') . '%';
+    return '%' . like_escape($teks) . '%';
 }
 
 function take_flashes(): array
@@ -202,6 +208,23 @@ const AKHIRAN_DOMAIN = [
 ];
 
 /**
+ * Layanan bersama: domain yang dipakai banyak orang untuk membuat tautan (pemendek tautan, formulir, penyimpanan
+ * berkas, media sosial). Satu tautan phishing di sana tidak berarti tautan lain di domain yang sama juga phishing,
+ * jadi halaman Cek tidak memberi peringatan per domain untuk domain pemilik di daftar ini.
+ * Dicocokkan dengan domain pemilik dari url_segments(), contoh docs.google.com -> google.com.
+ */
+const LAYANAN_BERSAMA = [
+    // Pemendek tautan
+    'bit.ly', 's.id', 'tinyurl.com', 'cutt.ly', 'rebrand.ly', 'shorturl.at', 'is.gd', 'ow.ly', 'rb.gy', 'tiny.cc', 't.co', 'goo.gl', 'lnkd.in', 'linktr.ee',
+    // Formulir, dokumen, dan penyimpanan berkas
+    'forms.gle', 'google.com', 'googleusercontent.com', 'office.com', 'live.com', 'sharepoint.com', 'dropbox.com', 'canva.com', 'notion.site',
+    // Pesan dan media sosial
+    'wa.me', 'whatsapp.com', 't.me', 'telegram.me', 'facebook.com', 'instagram.com', 'youtube.com', 'youtu.be', 'tiktok.com', 'x.com', 'twitter.com',
+    // Data contoh di database/laphish.sql: pemendek tautan tiruan
+    'tautan-pendek.example',
+];
+
+/**
  * Berapa label terakhir yang menjadi domain pemilik, dan apakah akhirannya layanan hosting.
  * Akhiran terpanjang yang cocok dipakai; tanpa akhiran yang cocok, pemilik = dua label terakhir.
  * @return array{0:int,1:bool}
@@ -223,7 +246,7 @@ function domain_pemilik(array $labels): array
 
 /**
  * Memecah URL yang sudah dinormalisasi (tanpa skema) menjadi subdomain, domain pemilik, port, dan jalur.
- * Hanya untuk tampilan "bedah alamat" di halaman Cek; tidak dipakai untuk keputusan apa pun.
+ * Dipakai untuk tampilan "bedah alamat" di halaman Cek dan untuk peringatan per domain (domain_tercatat_phishing()).
  * Domain pemilik ditentukan domain_pemilik() (contoh: kampus.ac.id, situs.co.uk, nama.github.io).
  */
 function url_segments(string $normalized): array
@@ -249,6 +272,34 @@ function url_segments(string $normalized): array
         'port'    => $port,
         'rest'    => $rest,
     ];
+}
+
+/**
+ * Peringatan per domain untuk halaman Cek: berapa alamat LAIN dengan domain pemilik yang sama
+ * yang sudah terverifikasi phishing. Mengembalikan null jika tidak ada, atau jika domainnya layanan bersama.
+ * Saringan LIKE di SQL hanya mempersempit kandidat; kecocokan domain pemilik dipastikan lewat url_segments(),
+ * supaya x.co.uk tidak cocok dengan y.co.uk dan a.github.io tidak cocok dengan b.github.io.
+ * @return array{domain:string,jumlah:int}|null
+ */
+function domain_tercatat_phishing(PDO $pdo, string $normalized): ?array
+{
+    $domain = url_segments($normalized)['domain'];
+    if ($domain === '' || in_array($domain, LAYANAN_BERSAMA, true)) {
+        return null;
+    }
+    $d = like_escape($domain);
+    $stmt = $pdo->prepare(
+        "SELECT value FROM indicators
+         WHERE type = 'url' AND verification_status = 'phishing' AND value <> ? AND (value LIKE ? OR value LIKE ?)"
+    );
+    $stmt->execute([$normalized, $d . '%', '%.' . $d . '%']);
+    $jumlah = 0;
+    foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $value) {
+        if (url_segments($value)['domain'] === $domain) {
+            $jumlah++;
+        }
+    }
+    return $jumlah > 0 ? ['domain' => $domain, 'jumlah' => $jumlah] : null;
 }
 
 /* ---------------- Pembagian halaman (daftar admin) ---------------- */

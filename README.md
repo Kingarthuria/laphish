@@ -9,7 +9,7 @@ Peringatan phishing di kampus biasanya hanya beredar di grup chat, cepat tenggel
 **Pengunjung (tanpa login)**
 - **Lapor**: kirim laporan dengan 1–5 indikator (URL, email, atau nomor, termasuk nomor luar negeri yang ditulis dengan tanda `+`). Identitas boleh dikosongkan.
 - **Kode tiket**: setiap laporan mendapat kode acak `LP-XXXXXXXX` yang tidak bisa ditebak. Halaman kode tiket hanya bisa dibuka ulang selama 10 menit, agar aman di komputer bersama.
-- **Cek**: periksa tautan, email, atau nomor. Hasilnya salah satu dari *Terverifikasi phishing*, *Tercatat, masih ditinjau*, *Sudah diperiksa, tidak terbukti phishing*, atau *Belum ada data*. Tautan selalu ditampilkan dalam bentuk *defanged* (tidak bisa diklik). Nilai yang disalin dari peringatan dalam bentuk defanged (`hxxps://situs[.]com`) juga diterima, begitu pula alamat yang menyisipkan nama kampus sebelum `@`.
+- **Cek**: periksa tautan, email, atau nomor. Hasilnya salah satu dari *Terverifikasi phishing*, *Tercatat, masih ditinjau*, *Sudah diperiksa, tidak terbukti phishing*, atau *Belum ada data*. Tautan selalu ditampilkan dalam bentuk *defanged* (tidak bisa diklik). Nilai yang disalin dari peringatan dalam bentuk defanged (`hxxps://situs[.]com`) juga diterima, begitu pula alamat yang menyisipkan nama kampus sebelum `@`. Jika alamat persisnya belum terverifikasi tetapi alamat lain di domain yang sama sudah terverifikasi phishing, hasil diberi peringatan tambahan (kecuali layanan bersama seperti pemendek tautan dan Google Forms).
 - **Lacak**: lihat status dan riwayat penanganan laporan dengan kode tiket.
 
 **Admin (unit TI)**

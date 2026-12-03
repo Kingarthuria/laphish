@@ -584,6 +584,42 @@ uji('TC-90', 'Admin mengubah status kembali ke Baru',
     && !preg_match('#<select[^>]*name="status"[^>]*>(?:(?!</select>).)*value="baru"#s', $r['isi']),
     'riwayat ' . $riwayat88());
 
+/* ================================================================== peringatan per domain di Cek (TC-93 .. TC-95) */
+$waspada = fn(array $r) => ada(teks($r['isi']), 'sudah terverifikasi phishing. Jangan buka tautan ini');
+// TC-93: data awal. portal-mahasiswa-update.example/verifikasi terverifikasi phishing; tautan-pendek.example layanan bersama (data contoh)
+$a = $cek('url', 'https://portal-mahasiswa-update.example/login');
+$b = $cek('url', 'https://akun.portal-mahasiswa-update.example/x');
+$c = $cek('url', 'https://portal-mahasiswa-update.example/verifikasi');
+$d = $cek('url', 'https://tautan-pendek.example/Ab12');
+$e = $cek('url', 'https://portal-mahasiswa-update.example.bb-lain.test/verifikasi');
+uji('TC-93', 'Peringatan per domain: jalur lain, subdomain, alamat persis, layanan bersama, dan domain tiruan',
+    $judul($a['isi']) === 'Belum ada data' && $waspada($a) && ada(teks($a['isi']), '1 alamat lain di domain portal-mahasiswa-update[.]example')
+    && $waspada($b) && $judul($c['isi']) === 'Terverifikasi phishing' && !$waspada($c)
+    && $judul($d['isi']) === 'Belum ada data' && !$waspada($d) && !$waspada($e),
+    json_encode([$waspada($a), $waspada($b), $waspada($c), $waspada($d), $waspada($e)]));
+
+// TC-94: akhiran bertingkat dan hosting. Domain pemilik harus sama persis, bukan hanya akhirannya.
+$admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => 'https://login.bb-satu.co.uk/a', 'verification_status' => 'phishing', 'note' => 'uji']);
+$admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => 'https://bb-akun.github.io/a', 'verification_status' => 'phishing', 'note' => 'uji']);
+$hasil94 = [
+    $waspada($cek('url', 'https://bb-satu.co.uk/lain')),
+    !$waspada($cek('url', 'https://bb-dua.co.uk/a')),
+    $waspada($cek('url', 'https://bb-akun.github.io/b')),
+    !$waspada($cek('url', 'https://bb-lain.github.io/a')),
+];
+uji('TC-94', 'Peringatan per domain untuk akhiran bertingkat (co.uk) dan layanan hosting (github.io)', $hasil94 === [true, true, true, true], json_encode($hasil94));
+
+// TC-95: hasil "masih ditinjau" diberi peringatan; hasil "tidak terbukti phishing" tidak
+$admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => 'bb-domain.example/belum', 'verification_status' => 'belum', 'note' => 'uji']);
+$admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => 'bb-domain.example/aman', 'verification_status' => 'bukan_phishing', 'note' => 'uji']);
+$admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => 'bb-domain.example/jahat', 'verification_status' => 'phishing', 'note' => 'uji']);
+$r = $cek('url', 'bb-domain.example/belum');
+$r2 = $cek('url', 'bb-domain.example/aman');
+uji('TC-95', 'Peringatan per domain pada hasil masih ditinjau, tidak pada hasil tidak terbukti phishing',
+    $judul($r['isi']) === 'Tercatat, masih ditinjau' && $waspada($r)
+    && $judul($r2['isi']) === 'Sudah diperiksa, tidak terbukti phishing' && !$waspada($r2),
+    $judul($r['isi']) . ' | ' . $judul($r2['isi']));
+
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
     $kodeF[$f] = $anon->get($f)['kode'];
