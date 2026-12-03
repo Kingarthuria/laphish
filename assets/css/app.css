@@ -245,9 +245,13 @@ a:hover > .stat { background: #F7F3FC; }
 /* Penanda jumlah terbanyak di tabel rekap (selalu disertai teks "terbanyak" untuk pembaca layar) */
 .lp-top { background: var(--lp-accent); padding: .05rem .5rem; border-radius: .25rem; }
 
-/* Tabel keterangan (detail laporan admin): teks panjang tanpa spasi, misalnya tautan di kronologi, dipatahkan
-   agar tabel tidak melebar dan terpotong oleh tepi kartu. "anywhere" ikut mengecilkan lebar minimum kolom, "break-word" tidak. */
-.lp-kv td:last-child { overflow-wrap: anywhere; }
+/* Detail laporan admin: data pelengkap satu baris di bawah judul, kronologi sebagai isi utama.
+   Teks panjang tanpa spasi (tautan di kronologi, email pelapor) dilipat di dalam kartu (TC-99). */
+.lp-meta { display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; margin: -.5rem 0 1.25rem; font-size: .9rem; }
+.lp-meta > div { display: flex; gap: .4rem; min-width: 0; }
+.lp-meta dt { font-weight: 400; color: var(--lp-muted); }
+.lp-meta dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.lp-kronologi { white-space: pre-line; overflow-wrap: anywhere; }
 
 /* Tabel indikator di detail laporan admin. Jika kartunya sempit (ponsel, tablet, dan laptop 1024 px yang
    memakai dua kolom), tiap baris menjadi susunan dua tingkat: jenis dan nilai di atas, form verifikasi di bawah.

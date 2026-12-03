@@ -145,6 +145,19 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
         </form>
     </div>
 </div>
+<?php // Data pelengkap diringkas satu baris di bawah judul, agar kronologi dan indikator (bahan keputusan) yang menonjol. ?>
+<dl class="lp-meta">
+    <div><dt>Kategori</dt><dd><?= e($report['category']) ?></dd></div>
+    <div><dt>Kanal</dt><dd><?= e($report['channel']) ?></dd></div>
+    <div><dt>Kejadian</dt><dd><?= e(format_date($report['incident_date'])) ?></dd></div>
+    <div><dt>Masuk</dt><dd><?= e(format_datetime($report['created_at'])) ?></dd></div>
+    <?php if ($report['updated_at']): ?><div><dt>Diedit</dt><dd><?= e(format_datetime($report['updated_at'])) ?></dd></div><?php endif; ?>
+    <div><dt>Pelapor</dt><dd>
+        <?php if ($report['reporter_id']): ?>
+            <?= e($report['reporter_name'] ?: '(tanpa nama)') ?><?php if ($report['reporter_email']): ?>, <span class="fw-normal"><?= e($report['reporter_email']) ?></span><?php endif; ?>
+        <?php else: ?>Anonim<?php endif; ?>
+    </dd></div>
+</dl>
 
 <?php if ($perluPengingat): ?>
     <div class="alert alert-warn small" role="status">
@@ -155,19 +168,8 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card p-3 mb-3">
-            <table class="table table-sm table-borderless mb-0 lp-kv">
-                <tr><td class="text-muted-lp" style="width: 150px">Tanggal masuk</td><td><?= e(format_datetime($report['created_at'])) ?></td></tr>
-                <tr><td class="text-muted-lp">Terakhir diedit</td><td><?= $report['updated_at'] ? e(format_datetime($report['updated_at'])) : '<span class="text-muted-lp">Belum pernah diedit</span>' ?></td></tr>
-                <tr><td class="text-muted-lp">Tanggal kejadian</td><td><?= e(format_date($report['incident_date'])) ?></td></tr>
-                <tr><td class="text-muted-lp">Kategori</td><td><?= e($report['category']) ?></td></tr>
-                <tr><td class="text-muted-lp">Kanal</td><td><?= e($report['channel']) ?></td></tr>
-                <tr><td class="text-muted-lp">Kronologi</td><td style="white-space: pre-line"><?= e($report['chronology']) ?></td></tr>
-                <tr><td class="text-muted-lp">Pelapor</td><td>
-                    <?php if ($report['reporter_id']): ?>
-                        <?= e($report['reporter_name'] ?: '(tanpa nama)') ?><?php if ($report['reporter_email']): ?>, <span class="text-muted-lp"><?= e($report['reporter_email']) ?></span><?php endif; ?>
-                    <?php else: ?><span class="text-muted-lp">Anonim</span><?php endif; ?>
-                </td></tr>
-            </table>
+            <div class="fw-bold mb-2">Kronologi</div>
+            <p class="mb-0 lp-kronologi"><?= e($report['chronology']) ?></p>
         </div>
 
         <div class="card lp-ind-kartu">
