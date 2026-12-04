@@ -4,12 +4,12 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127 sampai TC-134 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127 sampai TC-138 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
- * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74, TC-81, TC-98 sampai TC-100, TC-122) tidak ada di sini. TC-126 diuji manual dengan folder bayangan (junction) bernama admin.
+ * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74, TC-81, TC-98 sampai TC-100, TC-122, TC-139) tidak ada di sini. TC-126 diuji manual dengan folder bayangan (junction) bernama admin.
  *
  * Cara pakai (aplikasi sudah berjalan di XAMPP, database berisi data awal):
  *   php tests/uji_blackbox.php
@@ -1433,6 +1433,82 @@ $hasil134 = [
 uji('TC-134', 'Cari kode tiket di admin tanpa tanda - atau dengan spasi',
     $hasil134 === ['dengan -' => 1, 'tanpa -' => 1, 'huruf kecil dan spasi' => 1, 'bukan kode tiket' => 0],
     json_encode($hasil134) . " ($t134)");
+
+// TC-135 email yang disalin bersama nama pengirim ("Nama" <alamat>, bentuk dari Outlook atau Thunderbird) dicocokkan
+// dengan alamat di dalam <...>. Dulu ditolak "Format email tidak valid." Di Lapor, indikator yang sudah ada dipakai ulang,
+// teks asli tetap tersimpan, dan nama tampilan terlihat di detail laporan admin.
+$asli135 = '"Bagian Akademik" <HelpDesk@webmail-kampus.example>';
+$ind135 = $hitung('indicators');
+$r135 = $anon->post('lapor.php', bentuk_lapor(['ind_type' => ['email'], 'ind_value' => [$asli135]]));
+$id135 = $idLaporan(tiket_di($r135['isi'])[0] ?? '');
+$hasil135 = [
+    'cek dengan nama' => $judul($cek('email', $asli135)['isi']),
+    'cek dengan <>' => $judul($cek('email', '<helpdesk@webmail-kampus.example>')['isi']),
+    'cek berkutip' => $judul($cek('email', '"helpdesk@webmail-kampus.example"')['isi']),
+    'lapor: indikator lama dipakai' => $id135 > 0 && $hitung('indicators') === $ind135
+        && $satu('SELECT i.value FROM report_indicators ri JOIN indicators i ON i.indicator_id = ri.indicator_id WHERE ri.report_id = ?', [$id135]) === 'helpdesk@webmail-kampus.example',
+    'teks asli tersimpan' => $satu('SELECT raw_value FROM report_indicators WHERE report_id = ?', [$id135]) === $asli135,
+    'nama tampil di admin' => $id135 > 0 && ada($admin->get("admin/laporan_detail.php?id=$id135")['isi'], 'Bagian Akademik'),
+];
+uji('TC-135', 'Email dengan nama pengirim atau tanda <> dicocokkan dengan alamatnya',
+    $hasil135 === [
+        'cek dengan nama' => 'Terverifikasi phishing',
+        'cek dengan <>' => 'Terverifikasi phishing',
+        'cek berkutip' => 'Terverifikasi phishing',
+        'lapor: indikator lama dipakai' => true,
+        'teks asli tersimpan' => true,
+        'nama tampil di admin' => true,
+    ],
+    json_encode($hasil135));
+
+// TC-136 pembungkus alamat (< >, tanda kutip) dibuang saat normalisasi. Dulu alamat phishing yang sudah terverifikasi
+// dijawab "Belum ada data" jika ada " atau > di akhirnya, dan <https://...> ditolak.
+$url136 = 'https://webmail-kampus.example/reset-password';
+$hasil136 = [];
+foreach ([$url136 . '"', $url136 . '>', '<' . $url136 . '>', "'" . $url136 . "'", '<hxxps://webmail-kampus[.]example/reset-password>.'] as $v136) {
+    $hasil136[$v136] = $judul($cek('url', $v136)['isi']);
+}
+// Email bernama atau berkutip di jenis URL tetap ditolak seperti TC-132, bukan dibaca sebagai URL gmail.com
+$email136 = [];
+foreach (['"Bagian Akademik" <penipu@gmail.com>', '<penipu@gmail.com>', '"penipu@gmail.com"'] as $v136) {
+    $email136[$v136] = ada($cek('url', $v136)['isi'], $pesanEmail);
+}
+uji('TC-136', 'Tanda kutip dan < > di sekitar URL dibuang, alamat phishing tetap dikenali',
+    array_unique(array_values($hasil136)) === ['Terverifikasi phishing'] && array_unique(array_values($email136)) === [true],
+    json_encode($hasil136 + $email136));
+
+// TC-137 bentuk defanged lain di URL: (.), {.}, [dot], (dot), [://], dan [:]//. Dulu hanya [.] dan hxxp,
+// padahal Email sudah menerima [dot] dan (dot).
+$hasil137 = [];
+foreach (['webmail-kampus[dot]example/reset-password', 'hxxps[://]webmail-kampus(.)example/reset-password',
+    'hxxp[:]//webmail-kampus{.}example/reset-password', 'webmail-kampus(DOT)example/reset-password'] as $v137) {
+    $hasil137[$v137] = $judul($cek('url', $v137)['isi']);
+}
+uji('TC-137', 'Bentuk defanged (.), {.}, [dot], (dot), [://], dan [:] dikenali di URL',
+    array_unique(array_values($hasil137)) === ['Terverifikasi phishing'], json_encode($hasil137));
+
+// TC-138 indikator "Belum" yang tertinggal setelah laporannya dihapus. Dulu Cek tetap menulis "sedang diperiksa unit TI"
+// walau laporannya 0, dan pesan hapus tidak menyebutnya. Kini Cek menulis "belum diputuskan" dan pesan hapus memberi tahu admin.
+$url138 = 'bb-uji-138.example/hadiah';
+$r138 = $anon->post('lapor.php', bentuk_lapor(['ind_value' => [$url138]]));
+$id138 = $idLaporan(tiket_di($r138['isi'])[0] ?? '');
+$sebelum138 = teks($cek('url', $url138)['isi']);
+$h138 = $id138 > 0 ? $admin->post("admin/laporan_detail.php?id=$id138", ['action' => 'delete', 'konfirmasi' => '1']) : ['isi' => ''];
+$sesudah138 = teks($cek('url', $url138)['isi']);
+$hasil138 = [
+    'sebelum hapus' => ada($sebelum138, 'Sudah dilaporkan (1 laporan) dan sedang diperiksa unit TI.'),
+    'pesan hapus' => ada(teks($h138['isi']), '1 indikator berstatus Belum kini tidak punya laporan'),
+    'sesudah hapus' => [$judul($cek('url', $url138)['isi']), ada($sesudah138, 'Sudah tercatat, tetapi belum diputuskan unit TI.'), ada($sesudah138, 'sedang diperiksa')],
+    'indikator lama tidak disebut' => !ada(teks($admin->post('admin/laporan_detail.php?id=' . $id135, ['action' => 'delete', 'konfirmasi' => '1'])['isi']), 'tidak punya laporan'),
+];
+uji('TC-138', 'Indikator Belum tanpa laporan: Cek menulis belum diputuskan, pesan hapus memberi tahu admin',
+    $hasil138 === [
+        'sebelum hapus' => true,
+        'pesan hapus' => true,
+        'sesudah hapus' => ['Tercatat, masih ditinjau', true, false],
+        'indikator lama tidak disebut' => true,
+    ],
+    json_encode($hasil138));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
