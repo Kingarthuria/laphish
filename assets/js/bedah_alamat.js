@@ -35,8 +35,17 @@
     return text.replace(/^http/i, 'hxxp').replace(/\./g, '[.]');
   }
 
+  // Tanda baca yang ikut tersalin di akhir alamat (dari akhir kalimat): . , ; : ! dan ) tanpa pasangan (.
+  // Sama dengan buang_tanda_akhir() di PHP.
+  function buangTandaAkhir(s) {
+    while (s && ('.,;:!'.indexOf(s.slice(-1)) !== -1 || (s.slice(-1) === ')' && s.indexOf('(') === -1))) {
+      s = s.slice(0, -1);
+    }
+    return s;
+  }
+
   function parse(raw) {
-    var s = raw.trim().replace(/\[\.\]/g, '.').replace(/^hxxp/i, 'http');
+    var s = buangTandaAkhir(raw.trim().replace(/\[\.\]/g, '.').replace(/^hxxp/i, 'http'));
     if (!s) return null;
     // Garis miring terbalik (\) sebelum ? atau # dibaca peramban sebagai /, sama dengan garis_miring_url() di PHP.
     // Tanpa ini, https://situs-jahat.example\@kampus.ac.id tampak milik kampus.ac.id.

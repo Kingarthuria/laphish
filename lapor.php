@@ -45,8 +45,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'prefill') {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
     // ---------- Ambil input ----------
-    $old['channel_id'] = teks_input($_POST, 'channel_id');
-    $old['category_id'] = teks_input($_POST, 'category_id');
+    // Nomor id dibaca dengan id_input(), sama seperti halaman admin: "2abc" atau " 1.9" menjadi 0 (ditolak), bukan 2 atau 1.
+    $channelId = id_input($_POST, 'channel_id');
+    $categoryId = id_input($_POST, 'category_id');
+    $old['channel_id'] = $channelId > 0 ? (string) $channelId : '';
+    $old['category_id'] = $categoryId > 0 ? (string) $categoryId : '';
     $old['incident_date'] = trim(teks_input($_POST, 'incident_date'));
     $old['chronology'] = trim(teks_input($_POST, 'chronology'));
     $old['name'] = trim(teks_input($_POST, 'name'));
@@ -66,10 +69,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
     // Kunci $errors = nama kolom, agar kolom yang salah bisa ditandai di form (indikator: ind_<nomor baris>).
     $channelIds = array_column($channels, 'channel_id');
     $categoryIds = array_column($categories, 'category_id');
-    if (!in_array((int) $old['channel_id'], array_map('intval', $channelIds), true)) {
+    if (!in_array($channelId, array_map('intval', $channelIds), true)) {
         $errors['channel_id'] = 'Pilih kanal.';
     }
-    if (!in_array((int) $old['category_id'], array_map('intval', $categoryIds), true)) {
+    if (!in_array($categoryId, array_map('intval', $categoryIds), true)) {
         $errors['category_id'] = 'Pilih kategori.';
     }
     $date = DateTime::createFromFormat('!Y-m-d', $old['incident_date']);
@@ -153,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
             if ($ticket === null) {
                 throw new RuntimeException('Gagal membuat kode tiket unik.');
             }
-            $insertReport->execute([$ticket, $reporterId, (int) $old['category_id'], (int) $old['channel_id'], $old['incident_date'], $old['chronology']]);
+            $insertReport->execute([$ticket, $reporterId, $categoryId, $channelId, $old['incident_date'], $old['chronology']]);
             $reportId = (int) $pdo->lastInsertId();
 
             // 3. Indikator (pakai yang sudah ada jika sama) + 4. penghubung

@@ -44,10 +44,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'reports' => $row ? (int) $row['total'] : 0,
                 'domain'  => null,
             ];
-            // Peringatan per domain hanya untuk "Belum ada data" dan "masih ditinjau". Hasil "tidak terbukti phishing"
-            // adalah keputusan admin untuk alamat persis ini, jadi tidak diberi peringatan yang bertentangan.
-            if ($type === 'url' && in_array($result['kind'], ['none', 'belum'], true)) {
-                $result['domain'] = domain_tercatat_phishing(db(), $normalized);
+            // Peringatan per domain (URL dan email) hanya untuk "Belum ada data" dan "masih ditinjau". Hasil "tidak terbukti
+            // phishing" adalah keputusan admin untuk nilai persis ini, jadi tidak diberi peringatan yang bertentangan.
+            if (in_array($result['kind'], ['none', 'belum'], true)) {
+                $result['domain'] = domain_tercatat_phishing(db(), domain_indikator($type, $normalized), $type === 'url' ? $normalized : '');
             }
         }
     }
@@ -79,9 +79,14 @@ $laporBlock = '<form method="post" action="' . url('lapor.php') . '">'
     . '<button class="btn btn-outline-primary btn-sm" type="submit">Laporkan nilai ini</button></form>';
 $domainBlock = '';
 if ($result && $result['domain']) {
+    $namaDomain = '<span class="font-monospace fw-bold text-break">' . e(defang($result['domain']['domain'])) . '</span>';
     $domainBlock = '<div class="alert alert-err small mt-3 mb-0" role="alert"><strong>Waspada:</strong> '
-        . $result['domain']['jumlah'] . ' alamat lain di domain <span class="font-monospace fw-bold text-break">' . e(defang($result['domain']['domain'])) . '</span>'
-        . ' sudah terverifikasi phishing. Jangan buka tautan ini sampai unit TI memeriksanya.</div>';
+        . ($type === 'email'
+            ? $result['domain']['jumlah'] . ' tautan di domain ' . $namaDomain . ' sudah terverifikasi phishing.'
+                . ' Jangan balas email dari alamat ini dan jangan buka tautan atau lampirannya sampai unit TI memeriksanya.'
+            : $result['domain']['jumlah'] . ' alamat lain di domain ' . $namaDomain . ' sudah terverifikasi phishing.'
+                . ' Jangan buka tautan ini sampai unit TI memeriksanya.')
+        . '</div>';
 }
 
 $pageTitle = 'Cek indikator';

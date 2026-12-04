@@ -139,6 +139,26 @@ function garis_miring_url(string $value): string
 }
 
 /**
+ * Buang tanda baca yang ikut tersalin di akhir alamat: . , ; : ! dan ) yang tidak punya pasangan (.
+ * Tautan sering disalin dari akhir kalimat ("Klik https://situs.example/login."), dan tanpa ini alamat yang sama
+ * tersimpan dua kali (dengan dan tanpa titik), sehingga Cek alamat yang bersih menjawab "Belum ada data".
+ * Akibatnya, alamat yang memang berakhir dengan tanda itu dicocokkan tanpa tanda tersebut. Teks asli tetap di raw_value.
+ * Aturannya sama dengan buangTandaAkhir() di assets/js/bedah_alamat.js.
+ */
+function buang_tanda_akhir(string $value): string
+{
+    while ($value !== '') {
+        $akhir = substr($value, -1);
+        if (str_contains('.,;:!', $akhir) || ($akhir === ')' && !str_contains($value, '('))) {
+            $value = substr($value, 0, -1);
+            continue;
+        }
+        break;
+    }
+    return $value;
+}
+
+/**
  * Parameter pelacak kampanye dan klik. Nilainya berbeda di setiap tautan yang dibagikan, padahal tujuannya sama,
  * sehingga ikut dibuang saat normalisasi. Parameter lain (misalnya ?ref= atau ?id=) dibiarkan, karena bisa menjadi
  * bagian penting tautan phishing. Semua parameter berawalan utm_ juga dibuang.
@@ -185,7 +205,7 @@ function normalize_indicator(string $type, string $raw): string
     $raw = trim($raw);
     switch ($type) {
         case 'url':
-            $v = preg_replace('#^https?://#i', '', garis_miring_url(refang($raw)));
+            $v = preg_replace('#^https?://#i', '', garis_miring_url(buang_tanda_akhir(refang($raw))));
             // Alamat situs berakhir di garis miring, tanda tanya, atau pagar pertama
             $cut = strcspn($v, '/?#');
             $host = substr($v, 0, $cut);
@@ -284,7 +304,7 @@ function validate_indicator(string $type, string $normalized): ?string
 /**
  * Apakah teks asli pelapor (raw_value) memuat informasi yang hilang saat dinormalisasi, sehingga perlu
  * ditampilkan ke admin. Perbedaan kosmetik tidak dihitung: huruf besar-kecil, http(s)://, www., garis miring
- * atau tanda tanya di akhir, dan bentuk defanged (URL); huruf besar-kecil dan defanged (email); spasi, +, -,
+ * atau tanda tanya di akhir, tanda baca yang ikut tersalin di akhir (buang_tanda_akhir()), dan bentuk defanged (URL); huruf besar-kecil dan defanged (email); spasi, +, -,
  * tanda kurung, dan titik (nomor). Yang tetap dihitung, misalnya: bagian sebelum @, parameter pelacak,
  * #bagian, huruf non-Latin, garis miring terbalik (\) di alamat, atau teks tambahan di kolom nomor.
  * Garis miring terbalik sengaja tidak diubah di sini: tanda itu sering dipakai untuk menyamarkan situs tujuan,
@@ -295,7 +315,7 @@ function teks_asli_bermakna(string $type, string $raw, string $value): bool
     $raw = trim(refang($raw));
     switch ($type) {
         case 'url':
-            $r = preg_replace('#^www\.#i', '', preg_replace('#^https?://#i', '', $raw));
+            $r = preg_replace('#^www\.#i', '', preg_replace('#^https?://#i', '', buang_tanda_akhir($raw)));
             // Titik di akhir domain dan port bawaan :80/:443 juga kosmetik.
             $cut = strcspn($r, '/?#');
             [$host, $port] = pisah_port(substr($r, 0, $cut));
@@ -341,8 +361,8 @@ const AKHIRAN_DOMAIN = [
 ];
 
 /**
- * Layanan bersama: domain yang dipakai banyak orang untuk membuat tautan (pemendek tautan, formulir, penyimpanan
- * berkas, media sosial). Satu tautan phishing di sana tidak berarti tautan lain di domain yang sama juga phishing,
+ * Layanan bersama: domain yang dipakai banyak orang untuk membuat tautan atau alamat email (pemendek tautan, formulir,
+ * penyimpanan berkas, media sosial, layanan email umum). Satu tautan phishing di sana tidak berarti tautan lain di domain yang sama juga phishing,
  * jadi halaman Cek tidak memberi peringatan per domain untuk domain pemilik di daftar ini.
  * Dicocokkan dengan domain pemilik dari url_segments(), contoh docs.google.com -> google.com.
  */
@@ -353,6 +373,9 @@ const LAYANAN_BERSAMA = [
     'forms.gle', 'google.com', 'googleusercontent.com', 'office.com', 'live.com', 'sharepoint.com', 'dropbox.com', 'canva.com', 'notion.site',
     // Pesan dan media sosial
     'wa.me', 'whatsapp.com', 't.me', 'telegram.me', 'facebook.com', 'instagram.com', 'youtube.com', 'youtu.be', 'tiktok.com', 'x.com', 'twitter.com',
+    // Layanan email umum: siapa pun bisa membuat alamat di sana (dipakai saat Cek email)
+    'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.id', 'ymail.com', 'outlook.com', 'hotmail.com', 'icloud.com', 'me.com', 'aol.com',
+    'proton.me', 'protonmail.com', 'zoho.com', 'gmx.com', 'mail.com', 'yandex.com',
     // Data contoh di database/laphish.sql: pemendek tautan tiruan
     'tautan-pendek.example',
 ];
@@ -408,15 +431,31 @@ function url_segments(string $normalized): array
 }
 
 /**
- * Peringatan per domain untuk halaman Cek: berapa alamat LAIN dengan domain pemilik yang sama
- * yang sudah terverifikasi phishing. Mengembalikan null jika tidak ada, atau jika domainnya layanan bersama.
+ * Domain pemilik dari nilai indikator yang sudah dinormalisasi, untuk peringatan per domain di Cek.
+ * URL: domain pemilik alamatnya. Email: domain pemilik bagian setelah @ (penipu@login.situs.example -> situs.example).
+ * Nomor tidak punya domain, jadi hasilnya string kosong.
+ */
+function domain_indikator(string $type, string $normalized): string
+{
+    return match ($type) {
+        'url'   => url_segments($normalized)['domain'],
+        'email' => url_segments(substr($normalized, strrpos($normalized, '@') + 1))['domain'],
+        default => '',
+    };
+}
+
+/**
+ * Peringatan per domain untuk halaman Cek: berapa URL dengan domain pemilik $domain yang sudah terverifikasi phishing,
+ * selain $kecuali (alamat yang sedang dicek). Mengembalikan null jika tidak ada, atau jika domainnya layanan bersama.
+ * Yang dihitung hanya URL, juga saat yang dicek alamat email: URL phishing berarti domain itu memang dipakai situs
+ * penipu. Email phishing tidak dihitung karena alamat pengirim mudah dipalsukan (misalnya rektor@kampus.ac.id),
+ * sehingga domain resmi kampus bisa ikut diberi peringatan.
  * Saringan LIKE di SQL hanya mempersempit kandidat; kecocokan domain pemilik dipastikan lewat url_segments(),
  * supaya x.co.uk tidak cocok dengan y.co.uk dan a.github.io tidak cocok dengan b.github.io.
  * @return array{domain:string,jumlah:int}|null
  */
-function domain_tercatat_phishing(PDO $pdo, string $normalized): ?array
+function domain_tercatat_phishing(PDO $pdo, string $domain, string $kecuali = ''): ?array
 {
-    $domain = url_segments($normalized)['domain'];
     if ($domain === '' || in_array($domain, LAYANAN_BERSAMA, true)) {
         return null;
     }
@@ -425,7 +464,7 @@ function domain_tercatat_phishing(PDO $pdo, string $normalized): ?array
         "SELECT value FROM indicators
          WHERE type = 'url' AND verification_status = 'phishing' AND value <> ? AND (value LIKE ? OR value LIKE ?)"
     );
-    $stmt->execute([$normalized, $d . '%', '%.' . $d . '%']);
+    $stmt->execute([$kecuali, $d . '%', '%.' . $d . '%']);
     $jumlah = 0;
     foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $value) {
         if (url_segments($value)['domain'] === $domain) {
