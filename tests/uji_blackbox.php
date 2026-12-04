@@ -4,12 +4,12 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127, TC-128 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
- * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74, TC-81, TC-98 sampai TC-100, TC-122, TC-126) tidak ada di sini.
+ * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74, TC-81, TC-98 sampai TC-100, TC-122) tidak ada di sini. TC-126 diuji manual dengan folder bayangan (junction) bernama admin.
  *
  * Cara pakai (aplikasi sudah berjalan di XAMPP, database berisi data awal):
  *   php tests/uji_blackbox.php
@@ -1252,6 +1252,58 @@ uji('TC-125', 'Kolom yang salah di Cek dan Lacak disambungkan ke pesan galatnya 
         'lacak awal' => [false, 'ticketHint'],
     ],
     json_encode($hasil125));
+
+// TC-127 hasil Cek "Tercatat, masih ditinjau" juga punya tombol "Laporkan nilai ini", seperti hasil "Belum ada data".
+// Sebelumnya korban berikutnya harus mengetik ulang alamatnya di formulir Lapor. Hasil phishing dan tidak terbukti
+// phishing tetap tanpa tombol: alamatnya sudah diputuskan unit TI.
+$anon->post('lapor.php', bentuk_lapor(['ind_value' => ['bb-uji-127.example/masuk']]));
+$tombolLapor = function (string $html): ?array {
+    return preg_match('#<form method="post" action="lapor\.php"><input type="hidden" name="action" value="prefill"><input type="hidden" name="type" value="([^"]*)"><input type="hidden" name="value" value="([^"]*)"><button[^>]*>Laporkan nilai ini</button></form>#', $html, $m)
+        ? ['type' => html_entity_decode($m[1]), 'value' => html_entity_decode($m[2])] : null;
+};
+$ditinjau127 = $cek('url', 'HTTPS://bb-uji-127.example/masuk/');
+$tombol127 = $tombolLapor($ditinjau127['isi']);
+$isian127 = $tombol127 ? $anon->post('lapor.php', ['action' => 'prefill'] + $tombol127)['isi'] : '';
+$hasil127 = [
+    'masih ditinjau' => [$judul($ditinjau127['isi']), $tombol127],
+    'isian lapor' => (bool) preg_match('#<option value="url"[^>]*selected[^>]*>URL</option>.*name="ind_value\[\]"[^>]*value="HTTPS://bb-uji-127\.example/masuk/"#s', $isian127),
+    'belum ada data' => $tombolLapor($cek('url', 'bb-belum-pernah-127.example/x')['isi']) !== null,
+    'phishing' => $tombolLapor($cek('url', 'https://bantuan-kuota-mahasiswa.example/form')['isi']) !== null,
+    'tidak terbukti' => $tombolLapor($cek('url', $amanUrl)['isi']) !== null,
+];
+uji('TC-127', 'Hasil Cek "masih ditinjau" punya tombol Laporkan nilai ini yang mengisi formulir Lapor',
+    $hasil127 === [
+        'masih ditinjau' => ['Tercatat, masih ditinjau', ['type' => 'url', 'value' => 'HTTPS://bb-uji-127.example/masuk/']],
+        'isian lapor' => true, 'belum ada data' => true, 'phishing' => false, 'tidak terbukti' => false,
+    ],
+    json_encode($hasil127));
+
+// TC-128 kode tiket di Lacak boleh ditulis tanpa "-" atau dengan spasi di tengah. Sebelumnya hanya LP-XXXXXXXX yang
+// diterima, sehingga kode yang benar tetapi diketik tanpa "-" ditolak sebagai "Format kode tiket tidak sesuai".
+$lacak128 = function (string $kode) use ($anon): array {
+    $h = $anon->post('lacak.php', ['ticket' => $kode])['isi'];
+    $nilai = preg_match('#id="ticket"[^>]*value="([^"]*)"#', $h, $m) ? html_entity_decode($m[1]) : null;
+    return [ada($h, 'Laporan diterima'), ada($h, 'Format kode tiket tidak sesuai'), $nilai];
+};
+$t128 = tiket_di($anon->post('lapor.php', bentuk_lapor(['ind_value' => ['bb-uji-128.example/a']]))['isi'])[0] ?? '';
+$a128 = substr($t128, 3, 4);
+$b128 = substr($t128, 7);
+$hasil128 = [
+    'tanpa strip' => $lacak128('LP' . $a128 . $b128),
+    'spasi di tengah' => $lacak128('LP ' . $a128 . ' ' . $b128),
+    'strip tambahan, huruf kecil' => $lacak128(strtolower('lp-' . $a128 . '-' . $b128)),
+    'kurang satu karakter' => $lacak128('LP' . $a128 . substr($b128, 1)),
+    'huruf lain di depan' => $lacak128('XP' . $a128 . $b128),
+];
+uji('TC-128', 'Kode tiket tanpa tanda "-" atau dengan spasi di tengah tetap ditemukan di Lacak',
+    $hasil128 === [
+        'tanpa strip' => [true, false, $t128],
+        'spasi di tengah' => [true, false, $t128],
+        'strip tambahan, huruf kecil' => [true, false, $t128],
+        'kurang satu karakter' => [false, true, 'LP' . $a128 . substr($b128, 1)],
+        'huruf lain di depan' => [false, true, 'XP' . $a128 . $b128],
+    ],
+    json_encode($hasil128));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
