@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-152 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-153 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -1728,6 +1728,28 @@ $hasil152 = [
 ];
 uji('TC-152', 'Form Lapor mengingatkan isi kronologi',
     $hasil152 === ['form kosong' => true, 'setelah galat' => true], json_encode($hasil152));
+
+// TC-153 daftar Laporan dan Indikator mengingat filter terakhir. Dulu "Kembali ke daftar laporan" dan arahan setelah
+// Simpan indikator selalu membuka daftar tanpa filter, sehingga filter Baru atau Belum harus dipilih ulang setiap kali.
+// Indikator Belum disimpan tanpa perubahan (status dan catatan sama), jadi datanya tidak berubah.
+$ind153 = $pdo->query("SELECT indicator_id, note FROM indicators WHERE verification_status = 'belum' ORDER BY indicator_id LIMIT 1")->fetch();
+$admin->get('admin/indikator.php?vs=belum');
+$form153 = $admin->get('admin/indikator_form.php?id=' . $ind153['indicator_id'])['isi'];
+$simpan153 = $admin->post('admin/indikator_form.php?id=' . $ind153['indicator_id'], ['verification_status' => 'belum', 'note' => (string) $ind153['note']]);
+$idLaporanBaru153 = (int) $satu("SELECT report_id FROM v_report_status WHERE status = 'baru' ORDER BY report_id LIMIT 1");
+$admin->get('admin/laporan.php?q=a%22b&status=baru');
+$detail153 = $admin->get('admin/laporan_detail.php?id=' . $idLaporanBaru153)['isi'];
+$admin->get('admin/laporan.php');
+$detailReset153 = $admin->get('admin/laporan_detail.php?id=' . $idLaporanBaru153)['isi'];
+$hasil153 = [
+    'kembali indikator' => ada($form153, 'href="../admin/indikator.php?vs=belum" class="text-decoration-none">Kembali ke daftar indikator'),
+    'setelah simpan' => str_ends_with($simpan153['url'], 'admin/indikator.php?vs=belum') && ada($simpan153['isi'], 'Indikator berhasil diperbarui.'),
+    'kembali laporan' => ada($detail153, 'href="../admin/laporan.php?q=a%22b&amp;status=baru" class="text-decoration-none">Kembali ke daftar laporan'),
+    'setelah reset' => ada($detailReset153, 'href="../admin/laporan.php" class="text-decoration-none">Kembali ke daftar laporan'),
+];
+uji('TC-153', 'Daftar Laporan dan Indikator mengingat filter terakhir',
+    $hasil153 === ['kembali indikator' => true, 'setelah simpan' => true, 'kembali laporan' => true, 'setelah reset' => true],
+    json_encode($hasil153));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
