@@ -892,5 +892,5 @@ Tinjauan QA ketujuh memakai aplikasi sebagai pengguna (menempel alamat dari pesa
 - **Uji kepekaan:** berkas kode versi sebelum perbaikan dipasang sementara. Tepat TC-132, TC-133, dan TC-134 yang gagal (114 dari 117), lalu berkas dikembalikan dan database diimpor ulang.
 - **Akibat aturan baru:** penyamaran dengan `@` kini hanya dikenali jika ditulis dengan `https://` atau punya jalur. `kampus.ac.id@situs-palsu.example` tanpa keduanya ditolak dengan petunjuk, karena bentuknya sama persis dengan alamat email. Pengguna tinggal memilih jenis Email atau menambah `https://`.
 - **Di peramban (Chromium):** bedah alamat di beranda memberi label yang sama dengan halaman Cek untuk Google Forms, bit.ly, github.io, dan domain biasa, tanpa galat di konsol. Di layar ponsel (375 px) label layanan bersama terlipat menjadi dua baris tanpa membuat halaman melebar.
-- **Kiriman bersamaan:** 24 laporan dengan URL baru yang sama dikirim serentak, dan semuanya tersimpan tanpa galat dengan satu indikator.
+- **Kiriman bersamaan:** tiga putaran, masing-masing 8 laporan dengan URL baru yang sama dikirim serentak (24 laporan), dan semuanya tersimpan tanpa galat.
 - **Tidak diubah (dicatat saja):** hasil Cek "Terverifikasi phishing" belum menampilkan tanggal verifikasi atau jumlah laporan baru untuk alamat yang sama. Nama kampus di repo publik diserahkan ke pembuat.
