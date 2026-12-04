@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-117 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-120 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -988,6 +988,54 @@ uji('TC-117', 'Pencarian indikator admin menerima bentuk defanged, https://, dan
     $hasil117 === ['defanged' => 1, 'https://' => 1, 'nomor 0812-' => 1, 'nomor +62' => 1, 'email [at] [.]' => 1, 'nomor, filter URL' => 0,
         'teks biasa' => (int) $satu("SELECT COUNT(*) FROM indicators WHERE value LIKE '%portal-mahasiswa-update%'")],
     json_encode($hasil117, JSON_UNESCAPED_SLASHES));
+
+// TC-118 ?id= yang bukan angka di form Edit berarti data tidak ditemukan. Sebelum perbaikan, ?id=abc membuka mode Tambah,
+// sehingga admin yang mengira sedang mengedit justru menambah data baru saat menekan Simpan.
+$hasil118 = [];
+foreach (['indikator' => 'Indikator', 'kategori' => 'Kategori', 'kanal' => 'Kanal'] as $hal => $nama) {
+    foreach (['abc', '0'] as $nilaiId) {
+        $r = $admin->get("admin/{$hal}_form.php?id=$nilaiId");
+        $hasil118["$hal ?id=$nilaiId"] = str_contains($r['url'], "admin/$hal.php") && ada(teks($r['isi']), "$nama tidak ditemukan.");
+    }
+}
+$r = $admin->get('admin/kategori_form.php?id[]=1');
+$hasil118['kategori ?id[]=1'] = str_contains($r['url'], 'admin/kategori.php') && ada(teks($r['isi']), 'Kategori tidak ditemukan.');
+$kat118 = $hitung('categories');
+$admin->post('admin/kategori_form.php?id=abc', ['name' => 'BB Kategori 118', 'description' => '']);
+$hasil118['simpan ?id=abc tidak menambah'] = $hitung('categories') === $kat118;
+$hasil118['tanpa id tetap Tambah'] = ada($admin->get('admin/kategori_form.php')['isi'], 'Tambah kategori');
+uji('TC-118', 'Form Edit dengan id bukan angka menampilkan "tidak ditemukan", bukan mode Tambah',
+    !in_array(false, $hasil118, true) && count($hasil118) === 9, json_encode($hasil118));
+
+// TC-119 tanggal kejadian paling lama 1 tahun yang lalu. Sebelum perbaikan tidak ada batas bawah (1900-01-01 diterima).
+$awal119 = new DateTime('today -1 year');
+$tgl119 = fn(DateTime $d, string $geser = '') => ($geser ? (clone $d)->modify($geser) : $d)->format('Y-m-d');
+$lapor119 = fn(string $tgl, string $nilai) => $anon->post('lapor.php', bentuk_lapor(['incident_date' => $tgl, 'ind_value' => [$nilai]]));
+$hasil119 = [
+    'tepat 1 tahun diterima' => (bool) tiket_di($lapor119($tgl119($awal119), 'bb-uji-119a.example/a')['isi']),
+    'lewat 1 hari ditolak' => ada(teks($lapor119($tgl119($awal119, '-1 day'), 'bb-uji-119b.example/a')['isi']), 'Tanggal kejadian paling lama 1 tahun yang lalu'),
+    '1900-01-01 ditolak' => ada(teks($lapor119('1900-01-01', 'bb-uji-119c.example/a')['isi']), 'Tanggal kejadian paling lama 1 tahun yang lalu'),
+    'atribut min' => ada($anon->get('lapor.php')['isi'], 'min="' . $tgl119($awal119) . '"'),
+    'indikator ditolak tidak tersimpan' => (int) $satu("SELECT COUNT(*) FROM indicators WHERE value IN ('bb-uji-119b.example/a', 'bb-uji-119c.example/a')"),
+];
+uji('TC-119', 'Tanggal kejadian lebih dari 1 tahun yang lalu ditolak',
+    $hasil119 === ['tepat 1 tahun diterima' => true, 'lewat 1 hari ditolak' => true, '1900-01-01 ditolak' => true, 'atribut min' => true,
+        'indikator ditolak tidak tersimpan' => 0],
+    json_encode($hasil119));
+
+// TC-120 email dengan [dot]/(dot) dinormalisasi seperti [at]/(at). Data awal: admin.sso@kampus-verify.example terverifikasi phishing.
+// Sebelum perbaikan, "admin.sso [at] kampus-verify [dot] example" ditolak sebagai email tidak valid.
+$n120 = $hitung('indicators');
+$r = $anon->post('lapor.php', bentuk_lapor(['ind_type' => ['email'], 'ind_value' => ['Admin.SSO [at] kampus-verify [dot] example']]));
+$id120 = ($t = tiket_di($r['isi'])[0] ?? '') ? $idLaporan($t) : 0;
+$hasil120 = [
+    'cek [dot]' => $judul($cek('email', 'admin.sso [at] kampus-verify [dot] example')['isi']),
+    'cek (dot)' => $judul($cek('email', 'admin(dot)sso(at)kampus-verify(DOT)example')['isi']),
+    'lapor memakai indikator yang ada' => $id120 ? [(string) $satu('SELECT i.value FROM report_indicators ri JOIN indicators i ON i.indicator_id = ri.indicator_id WHERE ri.report_id = ?', [$id120]), $hitung('indicators') - $n120] : null,
+];
+uji('TC-120', 'Email dengan [dot] atau (dot) diterima seperti [at] atau (at)',
+    $hasil120 === ['cek [dot]' => 'Terverifikasi phishing', 'cek (dot)' => 'Terverifikasi phishing', 'lapor memakai indikator yang ada' => ['admin.sso@kampus-verify.example', 0]],
+    json_encode($hasil120));
 
 /* ================================================================== kiriman berbentuk array (TC-96 .. TC-97) */
 // Form yang diubah sendiri (DevTools, Burp) bisa mengirim name[]=a, bukan name=a.
