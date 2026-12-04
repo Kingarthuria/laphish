@@ -4,11 +4,12 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-113 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
+ * TC-101 sampai TC-114 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
- * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74, TC-98 sampai TC-100) tidak ada di sini.
+ * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74, TC-81, TC-98 sampai TC-100) tidak ada di sini.
  *
  * Cara pakai (aplikasi sudah berjalan di XAMPP, database berisi data awal):
  *   php tests/uji_blackbox.php
@@ -896,6 +897,34 @@ uji('TC-113', 'Port bawaan, titik di akhir domain, [at], dan mailto: dinormalisa
     && $hasil113['cek titik akhir'] === 'Terverifikasi phishing'
     && $id113 > 0 && $nilai113 === ['bb-uji-113.example:8080/a', 'user@bb-uji-113.example'] && $hasil113['ditulis pelapor'] === 0,
     json_encode($hasil113, JSON_UNESCAPED_SLASHES));
+
+// TC-114 garis miring terbalik (\) sebelum ?/# dibaca sebagai /, sama seperti peramban. Data awal:
+// karier-resmi-kampus.example/lowongan bukan phishing, portal-mahasiswa-update.example/verifikasi dan
+// tautan-pendek.example/xY9k phishing. Sebelum perbaikan, situs-jahat.example\@karier-resmi-kampus.example dibaca
+// milik karier-resmi-kampus.example dan diberi hasil hijau, padahal peramban membuka situs-jahat.example.
+$pemilik = fn(array $r, string $d): bool => ada($r['isi'], '<code>' . $d . '</code><small>domain: pemilik situs</small>');
+$a = $cek('url', 'https://situs-jahat.example\\@karier-resmi-kampus.example/lowongan');
+$b = $cek('url', 'https://portal-mahasiswa-update.example\\@portal-akademik.example/info');
+$c = $cek('url', 'https:\\\\tautan-pendek.example\\xY9k');
+$r = $anon->post('lapor.php', bentuk_lapor([
+    'ind_type' => ['url', 'url'],
+    'ind_value' => ['https://bb-uji-114.example\\@kampus.ac.id/login', 'https://bb-uji-114.example/a?next=c:\\x'],
+]));
+$id114 = ($t = tiket_di($r['isi'])[0] ?? '') ? $idLaporan($t) : 0;
+$hasil114 = [
+    'cek \\@ bukan phishing' => [$judul($a['isi']), $pemilik($a, 'situs-jahat[.]example')],
+    'cek \\@ domain phishing' => [$judul($b['isi']), $waspada($b)],
+    'cek https:\\\\' => $judul($c['isi']),
+    'indikator laporan' => array_column($pdo->query("SELECT i.value FROM report_indicators ri JOIN indicators i ON i.indicator_id = ri.indicator_id WHERE ri.report_id = $id114 ORDER BY i.value")->fetchAll(), 'value'),
+    'ditulis pelapor' => $id114 ? substr_count($admin->get("admin/laporan_detail.php?id=$id114")['isi'], 'Ditulis pelapor:') : -1,
+];
+uji('TC-114', 'Garis miring terbalik di alamat dibaca seperti peramban',
+    $hasil114['cek \\@ bukan phishing'] === ['Belum ada data', true]
+    && $hasil114['cek \\@ domain phishing'] === ['Belum ada data', true]
+    && $hasil114['cek https:\\\\'] === 'Terverifikasi phishing'
+    && $id114 > 0 && $hasil114['indikator laporan'] === ['bb-uji-114.example/@kampus.ac.id/login', 'bb-uji-114.example/a?next=c:\\x']
+    && $hasil114['ditulis pelapor'] === 1,
+    json_encode($hasil114, JSON_UNESCAPED_SLASHES));
 
 /* ================================================================== kiriman berbentuk array (TC-96 .. TC-97) */
 // Form yang diubah sendiri (DevTools, Burp) bisa mengirim name[]=a, bukan name=a.
