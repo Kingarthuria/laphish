@@ -5,9 +5,10 @@
 -- Cara pakai: impor file ini lewat phpMyAdmin (tab Import) atau
 --   mysql -u root < database/laphish.sql
 --
--- SEMUA DATA DI FILE INI FIKTIF: nama, email (@*.example), domain
+-- DATA DI FILE INI FIKTIF: nama, email (@*.example), domain
 -- (.example, dicadangkan RFC 2606), dan nomor telepon (pola 08xx-0000-xxxx).
--- Data contoh: 116 laporan, Desember 2025 sampai November 2026. 42 laporan pertama
+-- Pengecualian: 9 indikator kanal resmi Universitas Gunadarma (bagian paling bawah) asli.
+-- Data contoh: 124 laporan, Desember 2025 sampai November 2026. 42 laporan pertama
 --   (Juni sampai November 2026) ditulis tangan; sisanya dibuat skrip berseed tetap.
 -- Akun admin demo: username `admin`, password `LaPhish#Demo2026`
 --   (hanya untuk demo lokal; tersimpan sebagai hash bcrypt).
@@ -905,3 +906,66 @@ INSERT INTO status_histories (history_id, report_id, status, note, admin_id, cha
   (330, 115, 'ditinjau', 'Laporan sedang diperiksa unit TI.', 1, '2026-11-23 02:31:03'),
   (331, 116, 'baru', NULL, NULL, '2026-11-27 19:48:23'),
   (332, 116, 'ditinjau', 'Laporan sedang diperiksa unit TI.', 1, '2026-11-28 11:53:23');
+
+-- -------------------------------------------------------------
+-- KANAL RESMI UNIVERSITAS GUNADARMA (DATA ASLI)
+-- Alamat situs, email, dan nomor telepon di bawah ini asli, diambil dari beranda dan halaman
+-- Kontak Kami www.gunadarma.ac.id (dicek 2026-12-04). Semuanya berstatus bukan phishing.
+-- Delapan laporannya fiktif: skenario pengguna yang salah mengira kanal resmi sebagai phishing
+-- pada Maret 2026, sehingga grafik dashboard menunjukkan lonjakan laporan masuk tanpa kenaikan
+-- laporan Valid. Skenario ini dibuat untuk demo, bukan temuan nyata.
+-- -------------------------------------------------------------
+INSERT INTO reports (report_id, ticket_code, reporter_id, category_id, channel_id, incident_date, chronology, created_at) VALUES
+  (117, 'LP-VQZ5AK4K', NULL, 1, 1, '2026-03-02', 'Dapat email pengumuman dari mediacenter@gunadarma.ac.id. Alamat pengirim ini belum pernah saya lihat, jadi saya kira email palsu yang mengatasnamakan kampus.', '2026-03-02 19:12:40'),
+  (118, 'LP-RTYN3KYT', NULL, 1, 2, '2026-03-03', 'Ada tautan login studentsite di grup WhatsApp angkatan. Saya ragu karena diminta masuk dengan akun kampus.', '2026-03-03 08:25:11'),
+  (119, 'LP-X7KYKZDY', NULL, 1, 4, '2026-03-05', 'Tautan Virtual Class dibagikan akun media sosial yang tidak saya kenal, lalu diminta login.', '2026-03-05 21:47:03'),
+  (120, 'LP-2GSPZRRG', NULL, 6, 6, '2026-03-09', 'Mendapat telepon dari (021) 78881112 yang mengaku dari kampus. Saya tidak yakin nomor ini resmi, jadi saya laporkan dulu.', '2026-03-09 13:05:27'),
+  (121, 'LP-57L7DWQU', NULL, 2, 2, '2026-03-11', 'Pengumuman beasiswa dengan tautan www.gunadarma.ac.id dan baak.gunadarma.ac.id dibagikan ulang di grup WhatsApp. Saya kira situs tiruan.', '2026-03-11 16:38:52'),
+  (122, 'LP-2HEU7YXH', NULL, 6, 1, '2026-03-16', 'Tautan bapsi.gunadarma.ac.id dikirim lewat email. Saya belum pernah membuka situs ini, jadi saya curiga.', '2026-03-16 10:14:09'),
+  (123, 'LP-NZ7NUV49', NULL, 6, 4, '2026-03-19', 'Iklan pendaftaran mahasiswa baru di media sosial mengarah ke pendaftaran.gunadarma.ac.id. Saya ragu itu situs resmi.', '2026-03-19 20:56:44'),
+  (124, 'LP-SD3Y54LA', NULL, 6, 1, '2026-03-24', 'Email berisi tautan library.gunadarma.ac.id yang mirip situs perpustakaan, tetapi saya tidak yakin alamatnya benar.', '2026-03-24 09:31:18');
+INSERT INTO indicators (indicator_id, type, value, verification_status, note, verified_by, verified_at, created_at) VALUES
+  (78, 'url', 'gunadarma.ac.id', 'bukan_phishing', 'Kanal resmi Universitas Gunadarma (sumber: www.gunadarma.ac.id)', 1, '2026-03-12 20:38:52', '2026-03-11 16:38:52'),
+  (79, 'url', 'studentsite.gunadarma.ac.id', 'bukan_phishing', 'Kanal resmi Universitas Gunadarma (sumber: www.gunadarma.ac.id)', 1, '2026-03-04 14:25:11', '2026-03-03 08:25:11'),
+  (80, 'url', 'baak.gunadarma.ac.id', 'bukan_phishing', 'Kanal resmi Universitas Gunadarma (sumber: www.gunadarma.ac.id)', 1, '2026-03-12 20:38:52', '2026-03-11 16:38:52'),
+  (81, 'url', 'v-class.gunadarma.ac.id', 'bukan_phishing', 'Kanal resmi Universitas Gunadarma (sumber: www.gunadarma.ac.id)', 1, '2026-03-07 08:47:03', '2026-03-05 21:47:03'),
+  (82, 'url', 'bapsi.gunadarma.ac.id', 'bukan_phishing', 'Kanal resmi Universitas Gunadarma (sumber: www.gunadarma.ac.id)', 1, '2026-03-17 17:14:09', '2026-03-16 10:14:09'),
+  (83, 'url', 'pendaftaran.gunadarma.ac.id', 'bukan_phishing', 'Kanal resmi Universitas Gunadarma (sumber: www.gunadarma.ac.id)', 1, '2026-03-21 10:56:44', '2026-03-19 20:56:44'),
+  (84, 'email', 'mediacenter@gunadarma.ac.id', 'bukan_phishing', 'Kanal resmi Universitas Gunadarma (sumber: www.gunadarma.ac.id)', 1, '2026-03-04 11:12:40', '2026-03-02 19:12:40'),
+  (85, 'url', 'library.gunadarma.ac.id', 'bukan_phishing', 'Kanal resmi Universitas Gunadarma (sumber: www.gunadarma.ac.id)', 1, '2026-03-25 14:31:18', '2026-03-24 09:31:18'),
+  (86, 'phone', '622178881112', 'bukan_phishing', 'Kanal resmi Universitas Gunadarma (sumber: www.gunadarma.ac.id)', 1, '2026-03-10 15:05:27', '2026-03-09 13:05:27');
+INSERT INTO report_indicators (report_id, indicator_id, raw_value) VALUES
+  (117, 84, 'mediacenter@gunadarma.ac.id'),
+  (118, 79, 'https://studentsite.gunadarma.ac.id/'),
+  (119, 81, 'https://v-class.gunadarma.ac.id'),
+  (120, 86, '(021) 78881112'),
+  (121, 78, 'https://www.gunadarma.ac.id/'),
+  (121, 80, 'baak.gunadarma.ac.id'),
+  (122, 82, 'https://bapsi.gunadarma.ac.id/'),
+  (123, 83, 'pendaftaran.gunadarma.ac.id'),
+  (124, 85, 'https://library.gunadarma.ac.id/');
+INSERT INTO status_histories (history_id, report_id, status, note, admin_id, changed_at) VALUES
+  (333, 117, 'baru', NULL, NULL, '2026-03-02 19:12:40'),
+  (334, 117, 'ditinjau', 'Laporan sedang diperiksa unit TI.', 1, '2026-03-03 09:12:40'),
+  (335, 117, 'tidak_valid', 'Kanal resmi Universitas Gunadarma, bukan phishing.', 1, '2026-03-04 11:12:40'),
+  (336, 118, 'baru', NULL, NULL, '2026-03-03 08:25:11'),
+  (337, 118, 'ditinjau', 'Laporan sedang diperiksa unit TI.', 1, '2026-03-03 14:25:11'),
+  (338, 118, 'tidak_valid', 'Kanal resmi Universitas Gunadarma, bukan phishing.', 1, '2026-03-04 14:25:11'),
+  (339, 119, 'baru', NULL, NULL, '2026-03-05 21:47:03'),
+  (340, 119, 'ditinjau', 'Laporan sedang diperiksa unit TI.', 1, '2026-03-06 08:47:03'),
+  (341, 119, 'tidak_valid', 'Kanal resmi Universitas Gunadarma, bukan phishing.', 1, '2026-03-07 08:47:03'),
+  (342, 120, 'baru', NULL, NULL, '2026-03-09 13:05:27'),
+  (343, 120, 'ditinjau', 'Laporan sedang diperiksa unit TI.', 1, '2026-03-09 17:05:27'),
+  (344, 120, 'tidak_valid', 'Kanal resmi Universitas Gunadarma, bukan phishing.', 1, '2026-03-10 15:05:27'),
+  (345, 121, 'baru', NULL, NULL, '2026-03-11 16:38:52'),
+  (346, 121, 'ditinjau', 'Laporan sedang diperiksa unit TI.', 1, '2026-03-12 01:38:52'),
+  (347, 121, 'tidak_valid', 'Kanal resmi Universitas Gunadarma, bukan phishing.', 1, '2026-03-12 20:38:52'),
+  (348, 122, 'baru', NULL, NULL, '2026-03-16 10:14:09'),
+  (349, 122, 'ditinjau', 'Laporan sedang diperiksa unit TI.', 1, '2026-03-16 17:14:09'),
+  (350, 122, 'tidak_valid', 'Kanal resmi Universitas Gunadarma, bukan phishing.', 1, '2026-03-17 17:14:09'),
+  (351, 123, 'baru', NULL, NULL, '2026-03-19 20:56:44'),
+  (352, 123, 'ditinjau', 'Laporan sedang diperiksa unit TI.', 1, '2026-03-20 08:56:44'),
+  (353, 123, 'tidak_valid', 'Kanal resmi Universitas Gunadarma, bukan phishing.', 1, '2026-03-21 10:56:44'),
+  (354, 124, 'baru', NULL, NULL, '2026-03-24 09:31:18'),
+  (355, 124, 'ditinjau', 'Laporan sedang diperiksa unit TI.', 1, '2026-03-24 14:31:18'),
+  (356, 124, 'tidak_valid', 'Kanal resmi Universitas Gunadarma, bukan phishing.', 1, '2026-03-25 14:31:18');

@@ -5,7 +5,7 @@ Durasi sasaran sekitar 15 menit: bagian 1 (2 menit), bagian 2 (5 menit), bagian 
 ## Persiapan (30 menit sebelum tampil)
 
 1. Nyalakan **Apache** dan **MySQL** di XAMPP Control Panel.
-2. Impor ulang `database/laphish.sql` lewat phpMyAdmin (tab Import) agar data bersih: 116 laporan, 77 indikator.
+2. Impor ulang `database/laphish.sql` lewat phpMyAdmin (tab Import) agar data bersih: 124 laporan, 86 indikator.
 3. Pastikan `includes/config.php` ada, lalu buka `http://localhost/laphish/`.
 4. Siapkan empat tab browser:
    - Aplikasi publik: `http://localhost/laphish/`
@@ -42,6 +42,7 @@ Durasi sasaran sekitar 15 menit: bagian 1 (2 menit), bagian 2 (5 menit), bagian 
 | URL | `HTTPS://WWW.Portal-Mahasiswa-Update.example/verifikasi/` | Terverifikasi phishing. Tunjukkan bahwa huruf besar, `www`, dan garis miring akhir dinormalisasi |
 | URL | `siakad-login.example/masuk` | Tercatat, masih ditinjau |
 | URL | `portal-akademik.example/info` | Sudah diperiksa, tidak terbukti phishing |
+| URL | `https://www.gunadarma.ac.id/` | Sudah diperiksa, tidak terbukti phishing. Ini kanal resmi kampus yang asli; email `mediacenter@gunadarma.ac.id` dan telepon `(021) 78881112` memberi hasil yang sama |
 | URL | `portal-mahasiswa-update.example/login` | Belum ada data, tetapi ada peringatan merah: alamat lain di domain yang sama sudah terverifikasi phishing |
 | URL | `contoh-baru.example/promo` | Belum ada data, lalu klik **Laporkan nilai ini** |
 
@@ -99,7 +100,7 @@ Tempel kode tiket di halaman Lacak. Status "Baru" tampil. Buka "Lihat laporan sa
 
 ### F. Dashboard (penutup demo)
 
-Buka Dashboard, lalu cocokkan angkanya dengan database:
+Buka Dashboard, lalu tunjukkan lonjakan di bulan Maret 2026: 14 laporan masuk, tetapi yang terbukti phishing tetap 5. Delapan dari sembilan laporan sisanya ternyata kanal resmi kampus (skenario fiktif), jadi lonjakan laporan tidak selalu berarti lonjakan serangan. Setelah itu cocokkan angkanya dengan database:
 
 ```sql
 SELECT status, COUNT(*) FROM v_report_status GROUP BY status;

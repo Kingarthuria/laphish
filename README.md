@@ -48,7 +48,11 @@ Halaman admin: `http://localhost/laphish/admin/`
 
 ## Data contoh
 
-Semua data di `database/laphish.sql` **fiktif**: 116 laporan (Desember 2025 sampai November 2026), 77 indikator, 38 pelapor, 6 kategori, dan 6 kanal. 42 laporan pertama ditulis tangan; 74 sisanya dibuat dengan skrip berseed tetap agar grafik dashboard punya data 12 bulan. Skrip pembuatnya tidak disimpan di repo; acuannya adalah `database/laphish.sql`. Jumlah laporan per bulan sengaja dibuat naik untuk demo, jadi bukan temuan. Domain memakai akhiran `.example` yang memang dicadangkan untuk contoh (RFC 2606), dan nomor telepon memakai pola fiktif `08xx-0000-xxxx`. Tidak ada nama, email, atau nomor milik orang sungguhan.
+Isi `database/laphish.sql`: 124 laporan (Desember 2025 sampai November 2026), 86 indikator, 38 pelapor, 6 kategori, dan 6 kanal. 42 laporan pertama ditulis tangan; 74 berikutnya dibuat dengan skrip berseed tetap agar grafik dashboard punya data 12 bulan. Skrip pembuatnya tidak disimpan di repo; acuannya adalah `database/laphish.sql`. Jumlah laporan per bulan sengaja dibuat naik untuk demo, jadi bukan temuan.
+
+Data itu **fiktif**: domain memakai akhiran `.example` yang memang dicadangkan untuk contoh (RFC 2606), nomor telepon memakai pola `08xx-0000-xxxx`, dan tidak ada nama, email, atau nomor milik orang sungguhan.
+
+**Pengecualian: 9 kanal resmi Universitas Gunadarma.** Indikator gunadarma.ac.id, studentsite, baak, v-class, bapsi, pendaftaran, dan library (semuanya subdomain gunadarma.ac.id), email mediacenter@gunadarma.ac.id, dan telepon (021) 78881112 asli, diambil dari beranda dan halaman Kontak Kami www.gunadarma.ac.id (dicek 2026-12-04), dan semuanya berstatus bukan phishing. Jadi saat kanal resmi kampus dicek, hasilnya "Sudah diperiksa, tidak terbukti phishing". Delapan laporan yang memuatnya (Maret 2026) fiktif: skenario pengguna yang salah mengira kanal resmi sebagai phishing, sehingga grafik dashboard menunjukkan lonjakan laporan masuk di bulan Maret tanpa kenaikan laporan Valid.
 
 ## Struktur folder
 

@@ -814,7 +814,7 @@ try {
     <thead><tr><th style="width:26%">Bagian</th><th>Keterangan</th></tr></thead>
     <tbody>
       <tr><td>Lingkungan</td><td>Windows 11, XAMPP: Apache, PHP 8.2.12, MariaDB 10.4.32. Aplikasi di <code>http://localhost/laphish/</code></td></tr>
-      <tr><td>Data awal</td><td>Hasil impor <code>database/laphish.sql</code>. Saat uji 5.2 sampai 5.5: 42 laporan, 31 indikator, 6 kategori, 6 kanal. Sejak 3 Desember 2026 diperbesar menjadi 116 laporan dan 77 indikator (bagian 5.5)</td></tr>
+      <tr><td>Data awal</td><td>Hasil impor <code>database/laphish.sql</code>. Saat uji 5.2 sampai 5.5: 42 laporan, 31 indikator, 6 kategori, 6 kanal. Sejak 3 Desember 2026 diperbesar menjadi 116 laporan dan 77 indikator, dan sejak 4 Desember 2026 menjadi 124 laporan dan 86 indikator setelah 9 kanal resmi Universitas Gunadarma ditambahkan (bagian 5.5)</td></tr>
       <tr><td>Cara uji form dan halaman</td><td>Permintaan HTTP otomatis (curl) ke Apache, sama seperti yang dikirim browser. Hasil dicek dari halaman yang tampil dan dari isi tabel di database</td></tr>
       <tr><td>Cara uji interaksi JavaScript</td><td>Browser (Chromium): menambah baris indikator, teks bantuan kategori, dialog konfirmasi hapus, dan tampilan layar ponsel 375 px</td></tr>
       <tr><td>Kode tiket dan ID</td><td>Kode tiket dibuat acak, jadi nilainya berbeda setiap kali diuji. Yang dicek adalah formatnya</td></tr>
@@ -1337,7 +1337,8 @@ try {
     <li><strong>Aktifkan ekstensi <code>intl</code></strong> (dianjurkan): buka <code>php.ini</code> lewat tombol <strong>Config</strong> di baris Apache pada XAMPP Control Panel, ubah <code>;extension=intl</code> menjadi <code>extension=intl</code>, lalu Stop dan Start Apache. Tanpa <code>intl</code>, aplikasi tetap berjalan, tetapi domain berhuruf non-Latin ditolak.</li>
     <li><strong>Buka aplikasi</strong> di <code>http://localhost/laphish/</code>. Halaman admin ada di <code>http://localhost/laphish/admin/</code> dengan username <code>admin</code>; password akun demo tercantum di <code>README.md</code>.</li>
   </ol>
-  <p>Untuk mengembalikan database ke data awal, cukup impor ulang <code>database/laphish.sql</code>. Semua data contoh bersifat fiktif: domain memakai akhiran <code>.example</code> dan nomor telepon memakai pola <code>08xx-0000-xxxx</code>. Isinya 116 laporan (Desember 2025 sampai November 2026); jumlah laporan per bulan sengaja dibuat naik untuk demo grafik.</p>
+  <p>Untuk mengembalikan database ke data awal, cukup impor ulang <code>database/laphish.sql</code>. Isinya 124 laporan (Desember 2025 sampai November 2026) dan 86 indikator; jumlah laporan per bulan sengaja dibuat naik untuk demo grafik. Data contoh bersifat fiktif: domain memakai akhiran <code>.example</code> dan nomor telepon memakai pola <code>08xx-0000-xxxx</code>.</p>
+  <p>Pengecualiannya 9 indikator kanal resmi Universitas Gunadarma yang asli, berstatus bukan phishing: gunadarma.ac.id, studentsite, baak, v-class, bapsi, pendaftaran, dan library (semuanya subdomain gunadarma.ac.id), email mediacenter@gunadarma.ac.id, dan telepon (021) 78881112. Sumbernya beranda dan halaman Kontak Kami www.gunadarma.ac.id (dicek 4 Desember 2026). Delapan laporan yang memuatnya fiktif, yaitu skenario pengguna yang salah mengira kanal resmi sebagai phishing pada Maret 2026. Karena itu grafik dashboard menunjukkan lonjakan laporan masuk di bulan Maret (14 laporan) tanpa kenaikan laporan Valid (5): lonjakan laporan tidak selalu berarti lonjakan serangan.</p>
 
   <h2>B. Tautan luaran</h2>
   <p class="judul-tabel">Tabel B.1 Tautan luaran</p>

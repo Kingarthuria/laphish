@@ -12,7 +12,7 @@ Pengujian Black-Box: aplikasi diuji dari luar, lewat input dan output yang dilih
 | Bagian | Keterangan |
 |---|---|
 | Lingkungan | Windows 11, XAMPP: Apache, PHP 8.2.12, MariaDB 10.4.32. Aplikasi di `http://localhost/laphish/` |
-| Data awal | Hasil impor `database/laphish.sql`. Saat uji di bagian 2 sampai 8 dan awal bagian 9: 42 laporan, 31 indikator, 6 kategori, 6 kanal. Sejak 2026-12-03 diperbesar menjadi 116 laporan dan 77 indikator (bagian 9) |
+| Data awal | Hasil impor `database/laphish.sql`. Saat uji di bagian 2 sampai 8 dan awal bagian 9: 42 laporan, 31 indikator, 6 kategori, 6 kanal. Sejak 2026-12-03 diperbesar menjadi 116 laporan dan 77 indikator, dan sejak 2026-12-04 menjadi 124 laporan dan 86 indikator setelah 9 kanal resmi Universitas Gunadarma ditambahkan (bagian 9) |
 | Cara uji form dan halaman | Permintaan HTTP otomatis (curl) ke Apache, sama seperti yang dikirim browser. Hasil dicek dari halaman yang tampil dan dari isi tabel di database |
 | Cara uji interaksi JavaScript | Browser (Chromium): menambah baris indikator, teks bantuan kategori, dialog konfirmasi hapus, tampilan layar ponsel 375 px |
 | Kode tiket dan ID | Kode tiket dibuat acak, jadi nilainya berbeda setiap kali diuji. Yang dicek adalah formatnya |
@@ -202,7 +202,7 @@ Kasus baru untuk perilaku yang ditambahkan setelah pengujian awal. Data uji: dat
 
 ## 9. Uji lanjutan setelah tinjauan QA (2026-12-03 dan 2026-12-04)
 
-Setelah bagian 8, aplikasi ditinjau berulang kali seperti yang dilakukan QA dan calon pengguna: enam belas putaran tinjauan QA, perbaikan sebelum pengumpulan, simulasi tanya jawab penguji, uji perilaku pengguna sembarangan, dan uji keamanan terarah (XSS, CSRF, clickjacking). Setiap temuan diperbaiki lalu dijadikan kasus uji baru. Lingkungan sama seperti bagian 1, dengan ekstensi PHP `intl` diaktifkan. Sejak simulasi penguji, data awal diperbesar menjadi 116 laporan dan 77 indikator; TC-59 sampai TC-62 diubah agar angka harapannya dihitung dari database, lalu lulus pada data baru. Setiap putaran diakhiri dengan menjalankan seluruh skrip uji, lalu database dikembalikan dengan mengimpor ulang `database/laphish.sql`.
+Setelah bagian 8, aplikasi ditinjau berulang kali seperti yang dilakukan QA dan calon pengguna: enam belas putaran tinjauan QA, perbaikan sebelum pengumpulan, simulasi tanya jawab penguji, uji perilaku pengguna sembarangan, dan uji keamanan terarah (XSS, CSRF, clickjacking). Setiap temuan diperbaiki lalu dijadikan kasus uji baru. Lingkungan sama seperti bagian 1, dengan ekstensi PHP `intl` diaktifkan. Sejak simulasi penguji, data awal diperbesar menjadi 116 laporan dan 77 indikator, lalu 124 laporan dan 86 indikator setelah 9 kanal resmi Universitas Gunadarma ditambahkan; TC-59 sampai TC-62 diubah agar angka harapannya dihitung dari database, lalu lulus pada data baru. Setiap putaran diakhiri dengan menjalankan seluruh skrip uji, lalu database dikembalikan dengan mengimpor ulang `database/laphish.sql`.
 
 ### Putaran pengujian
 
@@ -345,4 +345,4 @@ Temuan yang tidak menambah kasus uji, misalnya perbaikan dokumen atau keputusan 
 - **Pencocokan tetap persis:** peringatan per domain hanya muncul jika alamat lain dengan domain pemilik yang sama sudah diverifikasi phishing, jadi bukan vonis, dan domain tiruan yang hanya mirip tetap tidak terdeteksi.
 - **Kiriman ganda:** kunci klik ganda di form bergantung pada JavaScript. Laporan berisi sama dari browser yang sama ditolak di server (TC-157); untuk form admin, pengaman di server masih rencana P2 di `05_deploy_pemeliharaan.md`.
 - **Peramban tanpa `Origin`:** peramban yang sangat lama tidak mengirim header `Origin`, sehingga perlindungan CSRF-nya kembali ke cookie `SameSite=Lax`. Token CSRF dicatat sebagai lapisan tambahan P2.
-- **Data contoh fiktif:** kenaikan laporan per bulan di data contoh sengaja dibuat untuk demo grafik, bukan hasil pengamatan.
+- **Data contoh fiktif:** kenaikan laporan per bulan di data contoh sengaja dibuat untuk demo grafik, bukan hasil pengamatan. Pengecualiannya 9 indikator kanal resmi Universitas Gunadarma yang asli (dicek 2026-12-04); delapan laporan Maret 2026 yang memuatnya tetap fiktif, begitu juga lonjakan laporan di bulan itu.

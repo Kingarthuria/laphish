@@ -183,9 +183,9 @@ $r = $admin->post('admin/login.php', ['username' => $ADMIN[0], 'password' => $AD
 $masuk = str_contains($r['url'], 'admin/index.php') && ada($r['isi'], 'Selamat datang');
 
 echo "== Uji Black-Box LaPhish ($BASE)\n";
-$awal = $hitung('reports') === 116 && $hitung('indicators') === 77 && $hitung('reporters') === 38;
+$awal = $hitung('reports') === 124 && $hitung('indicators') === 86 && $hitung('reporters') === 38;
 if (!$awal) {
-    echo "Catatan: database bukan data awal (116 laporan, 77 indikator, 38 pelapor). Kasus yang bergantung pada data awal akan dilewati.\n";
+    echo "Catatan: database bukan data awal (124 laporan, 86 indikator, 38 pelapor). Kasus yang bergantung pada data awal akan dilewati.\n";
 }
 uji('TC-30', 'Login dengan akun demo', $masuk, 'url=' . $r['url']);
 if (!$masuk) {
@@ -194,7 +194,7 @@ if (!$masuk) {
 
 /* ================================================================== data awal (hanya baca) */
 if ($awal) {
-    // Jumlah baris per halaman yang diharapkan untuk N data dan 10 baris per halaman, misalnya 116 -> [10 x 11, 6].
+    // Jumlah baris per halaman yang diharapkan untuk N data dan 10 baris per halaman, misalnya 124 -> [10 x 12, 4].
     $perHalaman = fn(int $n): array => $n === 0 ? [] : array_merge(array_fill(0, intdiv($n - 1, 10), 10), [$n - 10 * intdiv($n - 1, 10)]);
 
     // TC-59 daftar laporan dibagi halaman
