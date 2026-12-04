@@ -30,11 +30,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
     redirect('admin/kanal.php');
 }
 
-$rows = $pdo->query(
+// Urut abjad, kecuali "Lainnya" yang selalu paling bawah (NAMA_LAINNYA)
+$rows = $pdo->prepare(
     'SELECT ch.channel_id, ch.name, COUNT(r.report_id) AS report_count
      FROM channels ch LEFT JOIN reports r ON r.channel_id = ch.channel_id
-     GROUP BY ch.channel_id, ch.name ORDER BY ch.name'
-)->fetchAll();
+     GROUP BY ch.channel_id, ch.name ORDER BY ch.name = ?, ch.name'
+);
+$rows->execute([NAMA_LAINNYA]);
+$rows = $rows->fetchAll();
 
 $pageTitle = 'Kanal';
 $activeMenu = 'kanal';

@@ -12,8 +12,14 @@ const MAX_INDICATORS = 5;
 // Contoh isian per jenis indikator (placeholder). assets/js/app.js menggantinya saat jenis pada satu baris diubah.
 const CONTOH_INDIKATOR = ['url' => 'https://contoh.example/login', 'email' => 'penipu@contoh.example', 'phone' => '0812-3456-7890'];
 
-$categories = db()->query('SELECT category_id, name, description FROM categories ORDER BY category_id')->fetchAll();
-$channels = db()->query('SELECT channel_id, name FROM channels ORDER BY channel_id')->fetchAll();
+// Urut sesuai urutan dibuat, kecuali "Lainnya" yang selalu paling bawah. Tanpa ini, kategori yang ditambah admin
+// belakangan muncul setelah "Lainnya".
+$categories = db()->prepare('SELECT category_id, name, description FROM categories ORDER BY name = ?, category_id');
+$categories->execute([NAMA_LAINNYA]);
+$categories = $categories->fetchAll();
+$channels = db()->prepare('SELECT channel_id, name FROM channels ORDER BY name = ?, channel_id');
+$channels->execute([NAMA_LAINNYA]);
+$channels = $channels->fetchAll();
 
 $old = [
     'channel_id'    => '',

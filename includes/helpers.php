@@ -88,6 +88,13 @@ function take_flashes(): array
     return $items;
 }
 
+/**
+ * Nama kategori dan kanal "Lainnya". Isinya campuran, jadi di setiap daftar (pilihan di form Lapor dan admin,
+ * tabel kategori dan kanal, batang dashboard) selalu ditaruh paling bawah. Dashboard juga tidak pernah menyorotnya.
+ * Dikenali dari namanya: jangan ganti nama "Lainnya" (lihat docs/05_deploy_pemeliharaan.md bagian 6).
+ */
+const NAMA_LAINNYA = 'Lainnya';
+
 /* ---------------- Indikator ---------------- */
 
 const INDICATOR_TYPES = ['url' => 'URL', 'email' => 'Email', 'phone' => 'Nomor'];

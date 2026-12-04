@@ -31,11 +31,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
     redirect('admin/kategori.php');
 }
 
-$rows = $pdo->query(
+// Urut abjad, kecuali "Lainnya" yang selalu paling bawah (NAMA_LAINNYA)
+$rows = $pdo->prepare(
     'SELECT c.category_id, c.name, c.description, COUNT(r.report_id) AS report_count
      FROM categories c LEFT JOIN reports r ON r.category_id = c.category_id
-     GROUP BY c.category_id, c.name, c.description ORDER BY c.name'
-)->fetchAll();
+     GROUP BY c.category_id, c.name, c.description ORDER BY c.name = ?, c.name'
+);
+$rows->execute([NAMA_LAINNYA]);
+$rows = $rows->fetchAll();
 
 $pageTitle = 'Kategori';
 $activeMenu = 'kategori';

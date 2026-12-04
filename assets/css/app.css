@@ -196,8 +196,11 @@ body.lp-public { min-height: 100vh; display: flex; flex-direction: column; }
 .lp-steps li { counter-increment: lp-langkah; border-top: 1.5px solid var(--lp-dark); padding-top: .9rem; }
 .lp-steps li::before { content: counter(lp-langkah); display: block; font-weight: 700; font-size: 1.5rem; line-height: 1; color: var(--lp-dark); margin-bottom: .5rem; }
 @media (max-width: 767.98px) { .lp-steps { grid-template-columns: 1fr; gap: 1.25rem; } }
-.lp-ticket { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; font-size: 2rem; font-weight: 700; letter-spacing: .2em; color: var(--lp-primary); border: 2px dashed var(--lp-primary); border-radius: .5rem; padding: .75rem 1.5rem; display: inline-block; background: #fff; }
+.lp-ticket { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; font-size: 2rem; font-weight: 700; letter-spacing: .2em; color: var(--lp-primary); border: 2px dashed var(--lp-primary); border-radius: .5rem; padding: .75rem 1.5rem; display: inline-block; background: #fff; white-space: nowrap; }
 .lp-ticket-sm { font-size: 1.35rem; letter-spacing: .14em; padding: .3rem .9rem; }
+/* Di ponsel kotak kode tiket besar (sekitar 316 px) lebih lebar dari isi kartu (301 px di layar 375 px), sehingga kode
+   terpotong menjadi "LP-" dan sisanya. Huruf dan jaraknya dikecilkan agar tetap satu baris sampai layar 320 px. */
+@media (max-width: 575.98px) { .lp-ticket:not(.lp-ticket-sm) { font-size: 1.6rem; letter-spacing: .12em; padding: .6rem 1rem; } }
 
 /* =====================================================================
    HALAMAN ADMIN (sidebar kiri)

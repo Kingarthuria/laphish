@@ -8,7 +8,10 @@
 require __DIR__ . '/../includes/init.php';
 require_admin();
 
-$categories = db()->query('SELECT category_id, name FROM categories ORDER BY name')->fetchAll();
+// Urut abjad, kecuali "Lainnya" yang selalu paling bawah (NAMA_LAINNYA)
+$categories = db()->prepare('SELECT category_id, name FROM categories ORDER BY name = ?, name');
+$categories->execute([NAMA_LAINNYA]);
+$categories = $categories->fetchAll();
 
 $q = trim(teks_input($_GET, 'q'));
 $status = teks_input($_GET, 'status');

@@ -18,8 +18,13 @@ if (!$report) {
     redirect('admin/laporan.php');
 }
 
-$categories = $pdo->query('SELECT category_id, name FROM categories ORDER BY name')->fetchAll();
-$channels = $pdo->query('SELECT channel_id, name FROM channels ORDER BY name')->fetchAll();
+// Urut abjad, kecuali "Lainnya" yang selalu paling bawah (NAMA_LAINNYA)
+$categories = $pdo->prepare('SELECT category_id, name FROM categories ORDER BY name = ?, name');
+$categories->execute([NAMA_LAINNYA]);
+$categories = $categories->fetchAll();
+$channels = $pdo->prepare('SELECT channel_id, name FROM channels ORDER BY name = ?, name');
+$channels->execute([NAMA_LAINNYA]);
+$channels = $channels->fetchAll();
 $errors = [];
 $old = $report;
 

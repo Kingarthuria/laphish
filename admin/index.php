@@ -17,8 +17,7 @@ foreach ($pdo->query('SELECT status, COUNT(*) AS n FROM v_report_status GROUP BY
 $total = array_sum($byStatus);
 
 // Kategori dan kanal urut dari jumlah terbesar, kecuali "Lainnya" yang selalu di bawah: isinya campuran,
-// jadi tidak ikut bersaing dengan kategori atau kanal yang jelas.
-const NAMA_LAINNYA = 'Lainnya';
+// jadi tidak ikut bersaing dengan kategori atau kanal yang jelas (NAMA_LAINNYA di includes/helpers.php).
 $stmt = $pdo->prepare(
     'SELECT c.name, COUNT(r.report_id) AS n
      FROM categories c LEFT JOIN reports r ON r.category_id = c.category_id
