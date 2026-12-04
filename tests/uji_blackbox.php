@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127 sampai TC-138 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -1509,6 +1509,36 @@ uji('TC-138', 'Indikator Belum tanpa laporan: Cek menulis belum diputuskan, pesa
         'indikator lama tidak disebut' => true,
     ],
     json_encode($hasil138));
+
+// TC-140 isian yang tidak kosong tetapi hasil normalisasinya kosong (hanya "https://", tanda kutip, atau teks tanpa angka
+// di kolom nomor) dijawab dengan pesan format per jenis. Dulu dijawab "Nilai indikator wajib diisi.", padahal kolomnya terisi.
+// Kolom yang benar-benar kosong tetap "wajib diisi" (juga TC-124 untuk form indikator admin).
+$pesan140 = function (string $html): string {
+    return preg_match('#id="galat_value">([^<]*)<#', $html, $m) ? html_entity_decode($m[1], ENT_QUOTES) : '';
+};
+$lap140 = $hitung('reports');
+$r140 = $anon->post('lapor.php', bentuk_lapor(['ind_value' => ['https://']]));
+$f140 = $admin->post('admin/indikator_form.php', ['type' => 'phone', 'value' => 'WA', 'verification_status' => 'belum', 'note' => '']);
+$hasil140 = [
+    'cek https://' => $pesan140($cek('url', 'https://')['isi']),
+    'cek tanda kutip' => $pesan140($cek('url', '"')['isi']),
+    'cek mailto:' => $pesan140($cek('email', 'mailto:')['isi']),
+    'cek WA' => $pesan140($cek('phone', 'WA')['isi']),
+    'cek kosong' => $pesan140($cek('url', '   ')['isi']),
+    'lapor https://' => [ada($r140['isi'], 'Indikator 1: Format URL tidak dikenali.'), $hitung('reports') - $lap140],
+    'admin WA' => ada($f140['isi'], 'Nomor telepon tidak valid.'),
+];
+uji('TC-140', 'Isian yang hanya berisi awalan diberi pesan format, bukan wajib diisi',
+    $hasil140 === [
+        'cek https://' => 'Format URL tidak dikenali. Contoh: https://contoh.example/login',
+        'cek tanda kutip' => 'Format URL tidak dikenali. Contoh: https://contoh.example/login',
+        'cek mailto:' => 'Format email tidak valid.',
+        'cek WA' => 'Nomor telepon tidak valid. Contoh: 0812-3456-7890, atau nomor luar negeri dengan tanda + seperti +1 202 555 0143',
+        'cek kosong' => 'Nilai indikator wajib diisi.',
+        'lapor https://' => [true, 0],
+        'admin WA' => true,
+    ],
+    json_encode($hasil140));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
