@@ -38,6 +38,10 @@
   function parse(raw) {
     var s = raw.trim().replace(/\[\.\]/g, '.').replace(/^hxxp/i, 'http');
     if (!s) return null;
+    // Garis miring terbalik (\) sebelum ? atau # dibaca peramban sebagai /, sama dengan garis_miring_url() di PHP.
+    // Tanpa ini, https://situs-jahat.example\@kampus.ac.id tampak milik kampus.ac.id.
+    var tanya = s.search(/[?#]/);
+    s = (tanya === -1 ? s : s.slice(0, tanya)).replace(/\\/g, '/') + (tanya === -1 ? '' : s.slice(tanya));
     var scheme = '';
     var m = s.match(/^([a-z][a-z0-9+.-]*):\/\//i);
     if (m) { scheme = m[0]; s = s.slice(m[0].length); }

@@ -101,6 +101,18 @@ function refang(string $value): string
 }
 
 /**
+ * Garis miring terbalik (\) sebelum ?parameter atau #bagian diubah menjadi /, karena peramban memperlakukannya sama.
+ * Tanpa ini, https://situs-jahat.example\@kampus.ac.id dibaca sebagai situs kampus.ac.id, padahal peramban
+ * membuka situs-jahat.example (bagian \@kampus.ac.id menjadi jalur). Aturannya sama dengan parse() di
+ * assets/js/bedah_alamat.js. Teks asli tetap tersimpan di raw_value.
+ */
+function garis_miring_url(string $value): string
+{
+    $cut = strcspn($value, '?#');
+    return str_replace('\\', '/', substr($value, 0, $cut)) . substr($value, $cut);
+}
+
+/**
  * Parameter pelacak kampanye dan klik. Nilainya berbeda di setiap tautan yang dibagikan, padahal tujuannya sama,
  * sehingga ikut dibuang saat normalisasi. Parameter lain (misalnya ?ref= atau ?id=) dibiarkan, karena bisa menjadi
  * bagian penting tautan phishing. Semua parameter berawalan utm_ juga dibuang.
@@ -147,7 +159,7 @@ function normalize_indicator(string $type, string $raw): string
     $raw = trim($raw);
     switch ($type) {
         case 'url':
-            $v = preg_replace('#^https?://#i', '', refang($raw));
+            $v = preg_replace('#^https?://#i', '', garis_miring_url(refang($raw)));
             // Alamat situs berakhir di garis miring, tanda tanya, atau pagar pertama
             $cut = strcspn($v, '/?#');
             $host = substr($v, 0, $cut);
@@ -224,7 +236,9 @@ function validate_indicator(string $type, string $normalized): ?string
  * ditampilkan ke admin. Perbedaan kosmetik tidak dihitung: huruf besar-kecil, http(s)://, www., garis miring
  * atau tanda tanya di akhir, dan bentuk defanged (URL); huruf besar-kecil dan defanged (email); spasi, +, -,
  * tanda kurung, dan titik (nomor). Yang tetap dihitung, misalnya: bagian sebelum @, parameter pelacak,
- * #bagian, huruf non-Latin, atau teks tambahan di kolom nomor.
+ * #bagian, huruf non-Latin, garis miring terbalik (\) di alamat, atau teks tambahan di kolom nomor.
+ * Garis miring terbalik sengaja tidak diubah di sini: tanda itu sering dipakai untuk menyamarkan situs tujuan,
+ * jadi admin perlu melihat teks aslinya.
  */
 function teks_asli_bermakna(string $type, string $raw, string $value): bool
 {
