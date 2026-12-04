@@ -1,19 +1,11 @@
-/* Gaya cetak laporan LaPhish (A4). Mengikuti panduan visual di docs/02b_mockup.md bagian 0. */
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("../../assets/vendor/plus-jakarta-sans/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
-  font-weight: 200 800;
-  font-style: normal;
-}
-
-/* Warna halaman isi: netral (abu tua dan hitam) agar formal. Sampul tetap memakai warna merek (lihat .sampul). */
+/* Gaya cetak laporan LaPhish (A4), versi formal untuk pengumpulan: huruf Times New Roman, teks hitam,
+   tabel berkepala abu-abu, keterangan "Tabel x.y" di atas tabel dan "Gambar x.y" di bawah gambar. */
 :root {
-  --primary: #1F2937;
-  --primary-tint: #EDEDED;
-  --dark: #111111;
-  --accent: #E5BD36;
-  --muted: #555555;
-  --border: #BFBFBF;
+  --teks: #000000;
+  --redup: #404040;
+  --garis: #8C8C8C;
+  --kepala: #D9D9D9;
+  --latar-kode: #F2F2F2;
 }
 
 @page {
@@ -21,9 +13,9 @@
   margin: 2.5cm 2.5cm 2.5cm 2.5cm;
   @bottom-center {
     content: counter(page);
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 9pt;
-    color: #555555;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 11pt;
+    color: #000000;
   }
 }
 @page sampul {
@@ -33,10 +25,10 @@
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body {
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 10.5pt;
-  line-height: 1.55;
-  color: var(--dark);
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12pt;
+  line-height: 1.5;
+  color: var(--teks);
   margin: 0;
 }
 
@@ -51,62 +43,60 @@ body {
 }
 
 /* Sampul */
-.sampul { --primary: #653F99; --dark: #231F40; --muted: #6F6B80; page: sampul; display: flex; flex-direction: column; justify-content: space-between; height: 24.4cm; overflow: hidden; text-align: center; }
-.sampul p { text-align: center; }
-.sampul .garis { height: 6px; background: var(--primary); border-radius: 3px; }
-.sampul .garis.aksen { background: var(--accent); width: 30%; margin: 0 auto; height: 4px; }
-.sampul .jenis { text-transform: uppercase; letter-spacing: .12em; font-size: 10pt; color: var(--muted); margin-top: 2.2cm; }
-.sampul h1 { font-size: 30pt; line-height: 1.15; margin: .4cm 0 .2cm; color: var(--dark); }
-.sampul h1 .merek { color: var(--primary); }
-.sampul .sub { font-size: 14pt; color: var(--dark); margin: 0 0 1.2cm; }
-.sampul .ikon { display: block; font-size: 64pt; line-height: 1; color: var(--primary); margin: 0 auto .8cm; }
-.sampul .penyusun { font-size: 11pt; line-height: 1.7; }
-.sampul .penyusun strong { font-size: 13pt; }
-.sampul .kaki { font-size: 10pt; color: var(--muted); line-height: 1.6; }
+.sampul { page: sampul; display: flex; flex-direction: column; justify-content: space-between; height: 24.4cm; overflow: hidden; text-align: center; }
+.sampul p { text-align: center; margin: 0; }
+.sampul h1 { font-size: 18pt; font-weight: bold; line-height: 1.3; margin: .6cm 0 .15cm; }
+.sampul .sub { font-size: 12pt; }
+.sampul .mk { font-size: 12pt; margin-top: .1cm; }
+.sampul .logo { display: block; width: 7cm; height: auto; margin: 1.3cm auto 1.2cm; }
+.sampul table.identitas { width: auto; margin: 0 auto; border: 0; font-size: 12pt; line-height: 1.6; }
+.sampul table.identitas td { border: 0; padding: 0 4px; background: none; text-align: left; }
+.sampul .institusi { font-size: 13pt; line-height: 1.5; text-transform: uppercase; }
 
 /* Judul */
-h1, h2, h3, h4 { color: var(--dark); line-height: 1.25; break-after: avoid; }
-h1.bab { font-size: 18pt; margin: 0 0 .6cm; padding-bottom: .25cm; border-bottom: 3px solid var(--primary); }
-h1.bab .no { display: block; font-size: 10pt; letter-spacing: .14em; text-transform: uppercase; color: var(--primary); margin-bottom: 2px; }
-h2 { font-size: 13pt; margin: .7cm 0 .25cm; color: var(--primary); }
-h3 { font-size: 11pt; margin: .5cm 0 .2cm; }
+h1, h2, h3, h4 { color: var(--teks); line-height: 1.3; break-after: avoid; font-weight: bold; }
+h1.bab { font-size: 14pt; margin: 0 0 .4cm; }
+h1.bab .no { margin-right: .25em; }
+h2 { font-size: 12pt; margin: .5cm 0 .15cm; }
+h3 { font-size: 12pt; margin: .4cm 0 .1cm; }
+h4 { font-size: 12pt; font-style: italic; margin: .3cm 0 .1cm; }
 p { margin: 0 0 .25cm; text-align: justify; }
-ul, ol { margin: 0 0 .3cm; padding-left: .6cm; }
-li { margin-bottom: 2px; }
-code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: var(--primary-tint); padding: 0 3px; border-radius: 3px; }
-pre { font-family: Consolas, "Courier New", monospace; font-size: 8.5pt; line-height: 1.4; background: #F5F5F5; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; break-inside: avoid; }
-pre code { background: none; padding: 0; }
+ul, ol { margin: 0 0 .3cm; padding-left: .8cm; }
+li { margin-bottom: 2px; text-align: justify; }
+code { font-family: "Courier New", Courier, monospace; font-size: .9em; }
+pre { font-family: "Courier New", Courier, monospace; font-size: 9pt; line-height: 1.35; background: var(--latar-kode); border-left: 3px solid var(--redup); padding: 6px 10px; white-space: pre-wrap; break-inside: avoid; }
+pre code { font-size: inherit; }
+a { color: #0563C1; }
 
 /* Tabel */
-table { width: 100%; border-collapse: collapse; margin: .2cm 0 .4cm; font-size: 9pt; line-height: 1.4; }
-th { background: var(--primary); color: #fff; text-align: left; font-weight: 600; }
-th, td { border: 1px solid var(--border); padding: 4px 6px; vertical-align: top; }
+.judul-tabel { font-size: 10pt; font-style: italic; text-align: center; margin: .3cm 0 .1cm; break-after: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 .45cm; font-size: 10pt; line-height: 1.3; }
+th { background: var(--kepala); color: var(--teks); text-align: center; font-weight: bold; }
+th, td { border: 1px solid var(--garis); padding: 3px 6px; vertical-align: top; }
 tr { break-inside: avoid; }
 thead { display: table-header-group; }
-tbody tr:nth-child(even) td { background: #F7F7F7; }
-table.kecil { font-size: 8pt; }
-.cap { font-size: 9pt; color: var(--muted); text-align: center; margin: -.2cm 0 .4cm; }
+table.kecil { font-size: 9pt; }
 
 /* Gambar */
-figure { margin: .3cm 0 .5cm; text-align: center; break-inside: avoid; }
-figure img { max-width: 100%; border: 1px solid var(--border); border-radius: 6px; }
-figcaption { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+figure { margin: .3cm 0 .45cm; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; border: 1px solid #BFBFBF; }
+figcaption { font-size: 10pt; font-style: italic; margin-top: 4px; }
 
 /* Daftar isi */
-.daftar-isi { line-height: 1.35; }
+.daftar-isi { line-height: 1.4; }
 .daftar-isi ol { list-style: none; padding-left: 0; margin: 0; }
-.daftar-isi > ol > li { margin: .2cm 0 0; font-weight: 600; }
-.daftar-isi ol ol { padding-left: .8cm; font-weight: 400; }
+.daftar-isi > ol > li { margin: .2cm 0 0; font-weight: bold; }
+.daftar-isi ol ol { padding-left: .8cm; font-weight: normal; }
 .daftar-isi ol ol li { margin: 0; }
 
 /* Penanda isi yang belum ditulis (dihapus saat bab selesai) */
-.belum { border: 1px dashed var(--muted); color: var(--muted); padding: 6px 10px; border-radius: 6px; font-size: 9.5pt; }
+.belum { border: 1px dashed var(--redup); color: var(--redup); padding: 6px 10px; font-size: 11pt; }
 
 /* Daftar pustaka */
-ol.pustaka { padding-left: .6cm; }
+ol.pustaka { padding-left: .8cm; }
 ol.pustaka li { margin-bottom: .2cm; overflow-wrap: anywhere; text-align: left; }
 
-/* Halaman mendatar untuk ERD */
+/* Halaman mendatar untuk ERD dan tabel uji yang lebar */
 @page lanskap { size: A4 landscape; margin: 1.5cm 2cm; }
 .lanskap { page: lanskap; }
 .lanskap figure { margin: 0; }
@@ -116,10 +106,9 @@ ol.pustaka li { margin-bottom: .2cm; overflow-wrap: anywhere; text-align: left; 
 /* Gambar layar mockup dan aplikasi */
 figure img.layar { max-height: 10.6cm; width: auto; max-width: 100%; }
 figure img.layar.tinggi { max-height: 13cm; }
-table.kamus { font-size: 8.5pt; margin-bottom: .25cm; }
-table.kamus td:first-child { font-family: Consolas, "Courier New", monospace; }
-h4 { font-size: 10pt; margin: .35cm 0 .1cm; }
+table.kamus { font-size: 10pt; }
+table.kamus td:first-child { font-family: "Courier New", Courier, monospace; }
 .alur { margin: 0 0 .2cm; }
 .alur strong { display: block; }
-.lanskap table.uji { font-size: 8.5pt; }
+.lanskap table.uji { font-size: 9pt; }
 .lanskap h2:first-child { margin-top: 0; }

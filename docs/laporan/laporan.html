@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Laporan Proyek Akhir: LaPhish</title>
-<link rel="stylesheet" href="../../assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
 <link rel="stylesheet" href="laporan.css">
 </head>
 <body>
@@ -11,16 +10,21 @@
 <!-- ================= SAMPUL ================= -->
 <section class="halaman sampul">
   <div>
-    <div class="garis"></div>
-    <p class="jenis">Laporan Proyek Akhir · Pemrograman Berbasis Web</p>
-    <h1><span class="merek">LaPhish</span><br>Lapor dan Cek Phishing di Kampus</h1>
-    <p class="sub">Aplikasi web dinamis berbasis PHP dan MySQL<br>dengan pendekatan SDLC</p>
-    <i class="bi bi-shield-check ikon" aria-hidden="true"></i>
-    <p class="penyusun">Disusun oleh<br><strong>Arthur Pendragon</strong><br>GitHub: Kingarthuria</p>
+    <h1>Laporan Dokumentasi LaPhish</h1>
+    <p class="sub">Aplikasi Web Lapor dan Cek Phishing di Kampus</p>
+    <p class="mk">Proyek Akhir Mata Kuliah Pemrograman Berbasis Web</p>
+    <img class="logo" src="img/logo_gunadarma.png" alt="Logo Universitas Gunadarma">
+    <table class="identitas">
+      <tr><td>Nama</td><td>:</td><td>Zacky Bayu Prasongko</td></tr>
+      <tr><td>NPM</td><td>:</td><td>11124400</td></tr>
+      <tr><td>Kelas</td><td>:</td><td>3KA31</td></tr>
+    </table>
   </div>
-  <div>
-    <div class="garis aksen"></div>
-    <p class="kaki">Studi kasus: lingkungan kampus Universitas Gunadarma<br>Proyek individu · Desember 2026</p>
+  <div class="institusi">
+    <p>Universitas Gunadarma</p>
+    <p>Fakultas Ilmu Komputer dan Teknologi Informasi</p>
+    <p>Sistem Informasi</p>
+    <p>2026</p>
   </div>
 </section>
 
@@ -28,19 +32,19 @@
 <section class="halaman daftar-isi">
   <h1 class="bab">Daftar Isi</h1>
   <ol>
-    <li>Bab 1 · Pengenalan dan Nilai Manfaat
+    <li>1. Pengenalan dan Nilai Manfaat
       <ol><li>1.1 Latar belakang masalah</li><li>1.2 Tujuan</li><li>1.3 Target pengguna</li><li>1.4 Nilai manfaat</li></ol></li>
-    <li>Bab 2 · Planning &amp; Requirement Analysis
+    <li>2. Planning &amp; Requirement Analysis
       <ol><li>2.1 Ruang lingkup</li><li>2.2 Kebutuhan fungsional</li><li>2.3 Kebutuhan non-fungsional</li><li>2.4 Asumsi dan batasan</li></ol></li>
-    <li>Bab 3 · System &amp; Database Design
+    <li>3. System &amp; Database Design
       <ol><li>3.1 Rancangan antarmuka</li><li>3.2 Rancangan basis data (ERD, relasi PK/FK, normalisasi)</li></ol></li>
-    <li>Bab 4 · Implementation (Development)
+    <li>4. Implementation (Development)
       <ol><li>4.1 Teknologi</li><li>4.2 Struktur folder dan kode</li><li>4.3 Mekanisme koneksi aplikasi–database</li><li>4.4 Keamanan dasar</li><li>4.5 Tampilan aplikasi</li></ol></li>
-    <li>Bab 5 · Testing
+    <li>5. Testing
       <ol><li>5.1 Metode</li><li>5.2 Tabel Black-Box Testing</li><li>5.3 Ringkasan, temuan, dan batasan</li><li>5.4 Uji ulang setelah perubahan tampilan dan fitur</li><li>5.5 Uji lanjutan setelah tinjauan QA</li></ol></li>
-    <li>Bab 6 · Deployment &amp; Maintenance (Rencana)
+    <li>6. Deployment &amp; Maintenance (Rencana)
       <ol><li>6.1 Skema deploy</li><li>6.2 Uji kelayakan hosting</li><li>6.3 Langkah deploy</li><li>6.4 Rencana pemeliharaan</li><li>6.5 Rencana pengembangan</li></ol></li>
-    <li>Bab 7 · Penutup
+    <li>7. Penutup
       <ol><li>7.1 Kesimpulan</li><li>7.2 Saran</li></ol></li>
     <li>Daftar Pustaka</li>
     <li>Lampiran
@@ -50,7 +54,7 @@
 
 <!-- ================= BAB 1 ================= -->
 <section class="halaman" id="bab1">
-  <h1 class="bab"><span class="no">Bab 1</span>Pengenalan dan Nilai Manfaat</h1>
+  <h1 class="bab"><span class="no">1.</span>Pengenalan dan Nilai Manfaat</h1>
   <h2>1.1 Latar belakang masalah</h2>
   <p>Mahasiswa, dosen, dan staf kampus sering menerima pesan phishing lewat email, WhatsApp, SMS, dan media sosial. Bentuknya bermacam-macam: tautan login palsu, pengumuman beasiswa atau hadiah palsu, lowongan kerja palsu, sampai file APK yang menyamar sebagai undangan.</p>
   <p>Penanganan yang berjalan saat ini masih manual, dengan beberapa kelemahan:</p>
@@ -72,6 +76,7 @@
   </ol>
 
   <h2>1.3 Target pengguna</h2>
+  <p class="judul-tabel">Tabel 1.1 Aktor dan hak akses</p>
   <table>
     <thead><tr><th style="width:16%">Aktor</th><th style="width:32%">Siapa</th><th>Akses</th></tr></thead>
     <tbody>
@@ -82,6 +87,7 @@
 
   <h2>1.4 Nilai manfaat</h2>
   <p>Tabel berikut membandingkan cara manual saat ini (peringatan lewat grup chat) dengan LaPhish.</p>
+  <p class="judul-tabel">Tabel 1.2 Perbandingan cara manual dan LaPhish</p>
   <table>
     <thead><tr><th style="width:20%">Aspek</th><th style="width:38%">Cara manual (grup chat)</th><th>Dengan LaPhish</th></tr></thead>
     <tbody>
@@ -98,7 +104,7 @@
 
 <!-- ================= BAB 2 ================= -->
 <section class="halaman" id="bab2">
-  <h1 class="bab"><span class="no">Bab 2</span>Planning &amp; Requirement Analysis</h1>
+  <h1 class="bab"><span class="no">2.</span>Planning &amp; Requirement Analysis</h1>
   <h2>2.1 Ruang lingkup</h2>
   <h3>Termasuk</h3>
   <ul>
@@ -120,6 +126,7 @@
 
   <h2>2.2 Kebutuhan fungsional</h2>
   <h3>Pengunjung</h3>
+  <p class="judul-tabel">Tabel 2.1 Kebutuhan fungsional pengunjung</p>
   <table>
     <thead><tr><th style="width:9%">Kode</th><th style="width:22%">Kebutuhan</th><th>Keterangan</th></tr></thead>
     <tbody>
@@ -131,6 +138,7 @@
     </tbody>
   </table>
   <h3>Admin</h3>
+  <p class="judul-tabel">Tabel 2.2 Kebutuhan fungsional admin</p>
   <table>
     <thead><tr><th style="width:9%">Kode</th><th style="width:22%">Kebutuhan</th><th>Keterangan</th></tr></thead>
     <tbody>
@@ -147,6 +155,7 @@
 
   <h2>2.3 Kebutuhan non-fungsional</h2>
   <h3>Perangkat lunak</h3>
+  <p class="judul-tabel">Tabel 2.3 Kebutuhan perangkat lunak</p>
   <table>
     <thead><tr><th style="width:24%">Komponen</th><th>Spesifikasi</th></tr></thead>
     <tbody>
@@ -159,6 +168,7 @@
     </tbody>
   </table>
   <h3>Perangkat keras (minimal)</h3>
+  <p class="judul-tabel">Tabel 2.4 Kebutuhan perangkat keras minimal</p>
   <table>
     <thead><tr><th style="width:24%">Komponen</th><th>Spesifikasi</th></tr></thead>
     <tbody>
@@ -168,6 +178,7 @@
     </tbody>
   </table>
   <h3>Kualitas sistem</h3>
+  <p class="judul-tabel">Tabel 2.5 Kebutuhan kualitas sistem</p>
   <table>
     <thead><tr><th style="width:9%">Kode</th><th style="width:22%">Aspek</th><th>Kebutuhan</th></tr></thead>
     <tbody>
@@ -206,7 +217,7 @@
 
 <!-- ================= BAB 3 ================= -->
 <section class="halaman" id="bab3">
-  <h1 class="bab"><span class="no">Bab 3</span>System &amp; Database Design</h1>
+  <h1 class="bab"><span class="no">3.</span>System &amp; Database Design</h1>
   <h2>3.1 Rancangan antarmuka</h2>
   <p>Rancangan antarmuka dibuat dalam dua tingkat, keduanya berupa file HTML statis di folder <code>docs/mockup/</code> pada repositori:</p>
   <ol>
@@ -215,8 +226,9 @@
   </ol>
 
   <h3>3.1.1 Panduan visual</h3>
-  <p>Konteks klien adalah lingkungan Universitas Gunadarma. Warna diambil dari file logo resmi dan dari warna teks situs resmi kampus. Logo kampus tidak dipakai, karena repositori bersifat publik dan aplikasi ini bukan layanan resmi kampus.</p>
+  <p>Konteks klien adalah lingkungan Universitas Gunadarma. Warna diambil dari file logo resmi dan dari warna teks situs resmi kampus. Logo kampus tidak dipakai di aplikasi, karena aplikasi ini bukan layanan resmi kampus. Logo hanya ada di sampul laporan sebagai identitas tugas kuliah.</p>
   <p>Panduan ditetapkan pada tahap perancangan, lalu disesuaikan setelah implementasi. Tiga arah desain dibandingkan lewat prototipe statis: A "Lensa" (tetap memakai warna kampus), B "Rambu" (kuning dominan), dan C "Pesan" (hero berupa pesan chat). Arah A dipilih karena paling sesuai dengan panduan awal dan risiko perombakannya paling kecil. Setelah dicoba langsung, pola yang berlebihan dan terkesan template dibuang. Prinsipnya: setiap unsur visual harus menyampaikan informasi yang belum disampaikan teks di dekatnya, dan bila tidak, dibuang. Tabel berikut adalah panduan akhir yang dipakai aplikasi dan mockup.</p>
+  <p class="judul-tabel">Tabel 3.1 Palet warna aplikasi</p>
   <table>
     <thead><tr><th style="width:18%">Peran</th><th style="width:14%">Kode</th><th>Sumber dan pemakaian</th></tr></thead>
     <tbody>
@@ -233,6 +245,7 @@
       <tr><td>Batas isian</td><td><code>#8A839C</code></td><td>Batas kolom isian dan menu pilihan. Bawaan Bootstrap terlalu pucat terhadap putih</td></tr>
     </tbody>
   </table>
+  <p class="judul-tabel">Tabel 3.2 Arti warna status</p>
   <table>
     <thead><tr><th style="width:24%">Hal</th><th>Merah</th><th>Oranye tua</th><th>Hijau</th><th>Abu</th><th>Biru</th></tr></thead>
     <tbody>
@@ -241,6 +254,7 @@
     </tbody>
   </table>
   <p>Status laporan "Valid" diberi merah, bukan hijau, karena artinya laporan terbukti berisi phishing. Hijau hanya dipakai untuk arti "aman". Lencana status selalu berisi teks (tanpa ikon), jadi artinya tidak bergantung pada warna saja. Sejak 3 Desember 2026 lencana tidak lagi berbentuk kapsul berwarna penuh dengan teks putih, karena bentuk itu mirip tombol. Lencana kini bersudut kecil (4 px), berlatar warna muda, dan berteks gelap dengan warna statusnya, mengikuti komponen tag GOV.UK Design System. Kontras teks yang diukur dari aplikasi: merah 6,80:1, oranye 6,19:1, hijau 6,49:1, abu 8,33:1, dan biru 7,15:1 (sebelumnya teks putih: 4,83 / 5,02 / 5,02 / 4,83 / 6,70:1). Teks putih di atas ungu primer 7,71:1. Batas isian terhadap putih 3,62:1 (elemen non-teks, batas 3:1).</p>
+  <p class="judul-tabel">Tabel 3.3 Keputusan elemen tampilan</p>
   <table>
     <thead><tr><th style="width:24%">Elemen</th><th>Keputusan</th></tr></thead>
     <tbody>
@@ -256,6 +270,7 @@
   </table>
 
   <h3>3.1.2 Peta halaman</h3>
+  <p class="judul-tabel">Tabel 3.4 Peta halaman</p>
   <table>
     <thead><tr><th style="width:9%">Kode</th><th>Halaman</th><th style="width:22%">Akses</th><th style="width:20%">Kebutuhan</th></tr></thead>
     <tbody>
@@ -296,6 +311,7 @@
   <figure><img class="layar" src="img/mockup_P3.png" alt="Mockup laporan terkirim"><figcaption>Gambar 3.5 Mockup P3: Laporan Terkirim</figcaption></figure>
   <figure><img class="layar" src="img/mockup_P4.png" alt="Mockup cek indikator"><figcaption>Gambar 3.6 Mockup P4: Cek Indikator (empat varian hasil ditampilkan bersama)</figcaption></figure>
   <figure><img class="layar" src="img/mockup_P5.png" alt="Mockup lacak status"><figcaption>Gambar 3.7 Mockup P5: Lacak Status</figcaption></figure>
+  <p class="judul-tabel">Tabel 3.5 Keputusan rancangan halaman publik</p>
   <table>
     <thead><tr><th style="width:10%">Halaman</th><th>Keputusan rancangan</th></tr></thead>
     <tbody>
@@ -316,6 +332,7 @@
   <figure><img class="layar" src="img/mockup_A7.png" alt="Mockup form indikator"><figcaption>Gambar 3.14 Mockup A7: Form Indikator (mode tambah dan mode edit)</figcaption></figure>
   <figure><img class="layar" src="img/mockup_A8_A9.png" alt="Mockup kategori"><figcaption>Gambar 3.15 Mockup A8 dan A9: Daftar dan Form Kategori</figcaption></figure>
   <figure><img class="layar" src="img/mockup_A10_A11.png" alt="Mockup kanal"><figcaption>Gambar 3.16 Mockup A10 dan A11: Daftar dan Form Kanal</figcaption></figure>
+  <p class="judul-tabel">Tabel 3.6 Keputusan rancangan halaman admin</p>
   <table>
     <thead><tr><th style="width:10%">Halaman</th><th>Keputusan rancangan</th></tr></thead>
     <tbody>
@@ -332,6 +349,7 @@
   </table>
   <h3>Perbedaan mockup dan aplikasi akhir</h3>
   <p>Gambar 3.3 sampai 3.16 diambil pada 22 November 2026. Perubahan setelah tanggal itu dikerjakan langsung di aplikasi dan tidak digambar ulang di mockup, agar mockup tetap menjadi catatan tahap desain. Tampilan akhirnya ada di Bab 4.</p>
+  <p class="judul-tabel">Tabel 3.7 Perbedaan mockup dan aplikasi akhir</p>
   <table>
     <thead><tr><th style="width:16%">Bagian</th><th style="width:24%">Di mockup (22 November 2026)</th><th>Di aplikasi akhir</th><th style="width:17%">Rujukan</th></tr></thead>
     <tbody>
@@ -349,6 +367,7 @@
   <p>Nama tabel dan kolom memakai bahasa Inggris (<code>snake_case</code>), sedangkan label di antarmuka berbahasa Indonesia. Semua tabel memakai <code>ENGINE=InnoDB</code> dan charset <code>utf8mb4</code>. InnoDB wajib dipakai karena engine lain, misalnya MyISAM, mengabaikan foreign key tanpa memunculkan pesan galat.</p>
 
   <h3>3.2.1 Daftar tabel</h3>
+  <p class="judul-tabel">Tabel 3.8 Daftar tabel basis data</p>
   <table>
     <thead><tr><th style="width:6%">No</th><th style="width:24%">Tabel</th><th>Isi</th><th style="width:22%">Dipakai oleh</th></tr></thead>
     <tbody>
@@ -380,6 +399,7 @@
 
   <h3>3.2.3 Relasi primary key dan foreign key</h3>
   <p>Setiap tabel punya primary key <code>INT AUTO_INCREMENT</code>, kecuali <code>report_indicators</code> yang memakai primary key gabungan <code>(report_id, indicator_id)</code>. Tabel berikut menjabarkan setiap foreign key beserta aturan saat data induknya dihapus.</p>
+  <p class="judul-tabel">Tabel 3.9 Relasi primary key dan foreign key</p>
   <table>
     <thead><tr><th style="width:24%">Foreign key</th><th style="width:19%">Merujuk ke (PK)</th><th style="width:17%">Kardinalitas</th><th style="width:11%">ON DELETE</th><th>Alasan aturan</th></tr></thead>
     <tbody>
@@ -398,6 +418,7 @@
   <h3>3.2.4 Kamus data</h3>
   <p>Keterangan: PK = primary key, FK = foreign key, UK = unique, AI = auto increment.</p>
   <h4><code>admins</code></h4>
+  <p class="judul-tabel">Tabel 3.10 Kamus data tabel admins</p>
   <table class="kamus">
     <thead><tr><th style="width:20%">Kolom</th><th style="width:20%">Tipe</th><th style="width:24%">Aturan</th><th>Keterangan</th></tr></thead>
     <tbody>
@@ -409,6 +430,7 @@
     </tbody>
   </table>
   <h4><code>categories</code></h4>
+  <p class="judul-tabel">Tabel 3.11 Kamus data tabel categories</p>
   <table class="kamus">
     <thead><tr><th style="width:20%">Kolom</th><th style="width:20%">Tipe</th><th style="width:24%">Aturan</th><th>Keterangan</th></tr></thead>
     <tbody>
@@ -418,6 +440,7 @@
     </tbody>
   </table>
   <h4><code>channels</code></h4>
+  <p class="judul-tabel">Tabel 3.12 Kamus data tabel channels</p>
   <table class="kamus">
     <thead><tr><th style="width:20%">Kolom</th><th style="width:20%">Tipe</th><th style="width:24%">Aturan</th><th>Keterangan</th></tr></thead>
     <tbody>
@@ -426,6 +449,7 @@
     </tbody>
   </table>
   <h4><code>reporters</code></h4>
+  <p class="judul-tabel">Tabel 3.13 Kamus data tabel reporters</p>
   <table class="kamus">
     <thead><tr><th style="width:20%">Kolom</th><th style="width:20%">Tipe</th><th style="width:24%">Aturan</th><th>Keterangan</th></tr></thead>
     <tbody>
@@ -437,6 +461,7 @@
   </table>
   <p>Baris <code>reporters</code> hanya dibuat jika pelapor mengisi minimal satu kolom identitas. Email bersifat UNIQUE tetapi boleh NULL, sehingga satu email hanya tercatat sekali.</p>
   <h4><code>reports</code></h4>
+  <p class="judul-tabel">Tabel 3.14 Kamus data tabel reports</p>
   <table class="kamus">
     <thead><tr><th style="width:20%">Kolom</th><th style="width:20%">Tipe</th><th style="width:24%">Aturan</th><th>Keterangan</th></tr></thead>
     <tbody>
@@ -453,6 +478,7 @@
   </table>
   <p>Tabel ini tidak menyimpan status. Status terakhir dibaca dari view <code>v_report_status</code>.</p>
   <h4><code>indicators</code></h4>
+  <p class="judul-tabel">Tabel 3.15 Kamus data tabel indicators</p>
   <table class="kamus">
     <thead><tr><th style="width:20%">Kolom</th><th style="width:20%">Tipe</th><th style="width:24%">Aturan</th><th>Keterangan</th></tr></thead>
     <tbody>
@@ -468,6 +494,7 @@
   </table>
   <p>Status laporan (di <code>status_histories</code>) menggambarkan penanganan <strong>kasus</strong>, sedangkan <code>verification_status</code> menggambarkan <strong>fakta tentang tautan, email, atau nomor itu</strong> (berbahaya atau tidak) yang dipakai fitur Cek untuk semua orang.</p>
   <h4><code>report_indicators</code></h4>
+  <p class="judul-tabel">Tabel 3.16 Kamus data tabel report_indicators</p>
   <table class="kamus">
     <thead><tr><th style="width:20%">Kolom</th><th style="width:20%">Tipe</th><th style="width:24%">Aturan</th><th>Keterangan</th></tr></thead>
     <tbody>
@@ -478,6 +505,7 @@
   </table>
   <p><code>raw_value</code> disimpan di tabel penghubung, bukan di <code>indicators</code>, karena nilainya bergantung pada pasangan laporan dan indikator: dua orang bisa mengetik tautan yang sama dengan cara berbeda.</p>
   <h4><code>status_histories</code></h4>
+  <p class="judul-tabel">Tabel 3.17 Kamus data tabel status_histories</p>
   <table class="kamus">
     <thead><tr><th style="width:20%">Kolom</th><th style="width:20%">Tipe</th><th style="width:24%">Aturan</th><th>Keterangan</th></tr></thead>
     <tbody>
@@ -494,6 +522,7 @@
   <h3>3.2.5 Normalisasi</h3>
   <p>Contoh data mentah diambil dari formulir laporan seperti yang biasanya dicatat manual di spreadsheet.</p>
   <h4>Bentuk tidak normal (UNF)</h4>
+  <p class="judul-tabel">Tabel 3.18 Data dalam bentuk tidak normal (UNF)</p>
   <table class="kecil">
     <thead><tr><th>Tiket</th><th>Pelapor</th><th>Email pelapor</th><th>Kategori</th><th>Ket. kategori</th><th>Kanal</th><th>Tanggal</th><th>Indikator</th><th>Status</th></tr></thead>
     <tbody>
@@ -504,6 +533,7 @@
   <p>Masalahnya: satu sel berisi lebih dari satu nilai, nama dan keterangan kategori diketik berulang, dan tautan yang sama ditulis dengan cara berbeda sehingga tidak bisa dicocokkan.</p>
   <h4>1NF: nilai atomik</h4>
   <p>Setiap indikator dipecah menjadi satu baris, dengan jenis dan nilainya dipisah.</p>
+  <p class="judul-tabel">Tabel 3.19 Data dalam bentuk 1NF</p>
   <table class="kecil">
     <thead><tr><th>Tiket</th><th>Pelapor</th><th>Email pelapor</th><th>Kategori</th><th>Ket. kategori</th><th>Kanal</th><th>Tanggal</th><th>Jenis</th><th>Nilai indikator</th><th>Status</th></tr></thead>
     <tbody>
@@ -543,6 +573,7 @@ WHERE h.history_id = (
   <p>View ini dipakai oleh daftar laporan admin (filter status, FR-08), dashboard rekap per status (FR-07), dan halaman lacak (FR-04).</p>
 
   <h3>3.2.7 Aturan integritas di aplikasi</h3>
+  <p class="judul-tabel">Tabel 3.20 Aturan integritas di aplikasi</p>
   <table>
     <thead><tr><th style="width:5%">No</th><th style="width:55%">Aturan</th><th>Alasan</th></tr></thead>
     <tbody>
@@ -559,6 +590,7 @@ WHERE h.history_id = (
   </table>
 
   <h3>3.2.8 Logika fitur Cek dan normalisasi nilai indikator</h3>
+  <p class="judul-tabel">Tabel 3.21 Hasil fitur Cek</p>
   <table>
     <thead><tr><th style="width:45%">Kondisi setelah nilai dinormalisasi</th><th>Hasil yang ditampilkan</th></tr></thead>
     <tbody>
@@ -570,6 +602,7 @@ WHERE h.history_id = (
   </table>
   <p>Untuk URL, hasil "Belum ada data" dan "Tercatat, masih ditinjau" diberi <strong>peringatan per domain</strong> jika alamat lain dengan domain pemilik yang sama (dari <code>url_segments()</code>) sudah terverifikasi phishing. Peringatan ini tidak ditampilkan pada hasil "tidak terbukti phishing", karena itu keputusan admin untuk alamat persis tersebut, dan tidak diberikan untuk domain layanan bersama (<code>LAYANAN_BERSAMA</code>: pemendek tautan, Google, media sosial), karena tautan di sana dibuat banyak orang. Peringatan yang sama diberikan saat mengecek email (sejak 2026-12-04, TC-129): domain setelah <code>@</code> dicocokkan dengan URL yang sudah terverifikasi phishing. Email phishing tidak ikut dihitung, karena alamat pengirim mudah dipalsukan (misalnya atas nama domain resmi kampus), dan layanan email umum seperti <code>gmail.com</code> masuk daftar layanan bersama.</p>
   <p>Aturan normalisasi diterapkan di PHP sebelum data disimpan ke <code>indicators.value</code> dan sebelum pencarian di fitur Cek:</p>
+  <p class="judul-tabel">Tabel 3.22 Aturan normalisasi nilai indikator</p>
   <table>
     <thead><tr><th style="width:9%">Jenis</th><th style="width:44%">Aturan</th><th>Contoh</th></tr></thead>
     <tbody>
@@ -597,8 +630,9 @@ WHERE h.history_id = (
 
 <!-- ================= BAB 4 ================= -->
 <section class="halaman" id="bab4">
-  <h1 class="bab"><span class="no">Bab 4</span>Implementation (Development)</h1>
+  <h1 class="bab"><span class="no">4.</span>Implementation (Development)</h1>
   <h2>4.1 Teknologi</h2>
+  <p class="judul-tabel">Tabel 4.1 Teknologi yang digunakan</p>
   <table>
     <thead><tr><th style="width:22%">Bagian</th><th>Pilihan</th></tr></thead>
     <tbody>
@@ -735,6 +769,7 @@ try {
   <p>Kode lengkap ada di <code>includes/db.php</code>, <code>includes/auth.php</code>, dan <code>lapor.php</code> pada repositori.</p>
 
   <h2>4.4 Keamanan dasar</h2>
+  <p class="judul-tabel">Tabel 4.2 Ancaman dan penanganannya</p>
   <table>
     <thead><tr><th style="width:26%">Ancaman</th><th>Penanganan</th></tr></thead>
     <tbody>
@@ -771,9 +806,10 @@ try {
 
 <!-- ================= BAB 5 ================= -->
 <section class="halaman" id="bab5">
-  <h1 class="bab"><span class="no">Bab 5</span>Testing</h1>
+  <h1 class="bab"><span class="no">5.</span>Testing</h1>
   <h2>5.1 Metode</h2>
   <p>Pengujian memakai metode <strong>Black-Box</strong>: aplikasi diuji dari luar, lewat input dan output yang dilihat pengguna, tanpa melihat isi kode. Setiap kasus uji dipetakan ke kebutuhan fungsional (FR) atau non-fungsional (NFR) di Bab 2, lalu hasil aktualnya dibandingkan dengan hasil yang diharapkan. Status <strong>Lulus</strong> diberikan jika keduanya sama.</p>
+  <p class="judul-tabel">Tabel 5.1 Metode dan lingkungan pengujian</p>
   <table>
     <thead><tr><th style="width:26%">Bagian</th><th>Keterangan</th></tr></thead>
     <tbody>
@@ -789,6 +825,7 @@ try {
   <div class="lanskap">
   <h2>5.2 Tabel Black-Box Testing</h2>
   <h3>Halaman publik</h3>
+  <p class="judul-tabel">Tabel 5.2 Black-Box Testing halaman publik</p>
   <table class="kecil uji">
     <thead><tr><th style="width:7%">ID</th><th style="width:9%">Kebutuhan</th><th style="width:16%">Skenario</th><th style="width:17%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:6%">Status</th></tr></thead>
     <tbody>
@@ -822,6 +859,7 @@ try {
     </tbody>
   </table>
   <h3>Halaman admin</h3>
+  <p class="judul-tabel">Tabel 5.3 Black-Box Testing halaman admin</p>
   <table class="kecil uji">
     <thead><tr><th style="width:7%">ID</th><th style="width:9%">Kebutuhan</th><th style="width:16%">Skenario</th><th style="width:17%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:6%">Status</th></tr></thead>
     <tbody>
@@ -852,6 +890,7 @@ try {
     </tbody>
   </table>
   <h3>Keamanan, konfigurasi, dan tampilan</h3>
+  <p class="judul-tabel">Tabel 5.4 Black-Box Testing keamanan, konfigurasi, dan tampilan</p>
   <table class="kecil uji">
     <thead><tr><th style="width:7%">ID</th><th style="width:9%">Kebutuhan</th><th style="width:16%">Skenario</th><th style="width:17%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:6%">Status</th></tr></thead>
     <tbody>
@@ -867,6 +906,7 @@ try {
   </div>
 
   <h2>5.3 Ringkasan, temuan, dan batasan</h2>
+  <p class="judul-tabel">Tabel 5.5 Ringkasan hasil pengujian</p>
   <table>
     <thead><tr><th>Bagian</th><th style="width:14%">Tercatat</th><th style="width:14%">Dicabut</th><th style="width:14%">Berlaku</th><th style="width:12%">Lulus</th></tr></thead>
     <tbody>
@@ -899,6 +939,7 @@ try {
   <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, setelah tinjauan QA ketiga, dan setelah tinjauan QA keempat. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
   <p>Semua kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 punya minimal satu kasus uji.</p>
   <h3>Temuan dan perbaikan</h3>
+  <p class="judul-tabel">Tabel 5.6 Temuan dan perbaikan</p>
   <table>
     <thead><tr><th style="width:36%">Temuan</th><th style="width:30%">Perbaikan</th><th>Hasil uji ulang</th></tr></thead>
     <tbody>
@@ -980,6 +1021,7 @@ try {
   <h2>5.4 Uji ulang setelah perubahan tampilan dan fitur</h2>
   <p>Setelah tabel di 5.2 selesai, aplikasi mengalami beberapa perubahan: tampilan diperbarui mengikuti arah desain A (bagian 3.1.1), daftar admin dibagi per halaman, edit laporan dibatasi pada kategori dan kanal, halaman Lacak menampilkan isi laporan, dan normalisasi nomor telepon diperbaiki. Pada tiap putaran perubahan tampilan, ke-54 kasus yang bisa dijalankan lewat HTTP dijalankan ulang dan seluruhnya lulus. Setelah perubahan terakhir pada tahap ini (21 November 2026), skrip uji ditulis ulang (<code>tests/uji_blackbox.php</code>, PHP CLI dengan curl) dan memuat <strong>63 kasus HTTP</strong>. Skrip itu dijalankan pada database data awal dan hasilnya <strong>63 dari 63 lulus</strong>. Putaran pertamanya 59 dari 63. Keempat kegagalan (TC-32, TC-34, TC-38, TC-73) berasal dari skrip uji, bukan dari aplikasi, dan sudah diperbaiki. Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, dan TC-63 sampai TC-67, dan TC-74) tidak ada di skrip dan hasilnya berasal dari uji manual.</p>
   <p><strong>Hasil sampai tahap ini: 74 kasus tercatat, 1 dicabut (TC-36), 73 berlaku, 73 lulus.</strong> Total akhir setelah bagian 5.5 ada di tabel 5.3. TC-35 diubah sesuai fitur yang dibatasi, dan TC-36 dicabut karena tanggal kejadian tidak lagi bisa diubah admin.</p>
+  <p class="judul-tabel">Tabel 5.7 Uji ulang setelah perubahan tampilan dan fitur</p>
   <table>
     <thead><tr><th style="width:8%">No</th><th style="width:9%">Kebutuhan</th><th style="width:16%">Skenario</th><th style="width:17%">Masukan</th><th style="width:16%">Hasil diharapkan</th><th style="width:26%">Hasil aktual</th><th style="width:8%">Status</th></tr></thead>
     <tbody>
@@ -1007,6 +1049,7 @@ try {
   <h2>5.5 Uji lanjutan setelah tinjauan QA</h2>
   <p>Setelah 74 kasus di 5.2 dan 5.4, aplikasi ditinjau berulang kali pada 3 dan 4 Desember 2026 seperti yang dilakukan seorang QA dan calon pengguna. Ada enam belas putaran tinjauan QA, perbaikan sebelum pengumpulan, simulasi tanya jawab penguji, uji perilaku pengguna sembarangan, dan uji keamanan terarah (XSS, CSRF, clickjacking). Setiap temuan diperbaiki lalu dijadikan kasus uji baru, sehingga tercatat 86 kasus tambahan (TC-75 sampai TC-160). Temuan dan perbaikannya ada di tabel temuan 5.3, dan jumlah kasus per putaran ada di tabel ringkasan 5.3. Lingkungan sama seperti 5.1, dengan ekstensi PHP <code>intl</code> diaktifkan. Setiap putaran diakhiri dengan menjalankan seluruh skrip uji, lalu database dikembalikan dengan mengimpor ulang <code>database/laphish.sql</code>.</p>
   <p>Tabel berikut meringkas setiap kasus. Data uji, hasil aktual, dan hasil skrip per putaran dicatat lengkap di <code>docs/04_pengujian.md</code> bagian 9 sampai 40 di repositori.</p>
+  <p class="judul-tabel">Tabel 5.8 Uji lanjutan TC-75 sampai TC-160</p>
   <table class="kecil uji">
     <thead><tr><th style="width:7%">ID</th><th style="width:9%">Kebutuhan</th><th style="width:26%">Skenario</th><th>Hasil yang diharapkan</th><th style="width:7%">Status</th></tr></thead>
     <tbody>
@@ -1114,7 +1157,7 @@ try {
 
 <!-- ================= BAB 6 ================= -->
 <section class="halaman" id="bab6">
-  <h1 class="bab"><span class="no">Bab 6</span>Deployment &amp; Maintenance (Rencana)</h1>
+  <h1 class="bab"><span class="no">6.</span>Deployment &amp; Maintenance (Rencana)</h1>
   <p>Sesuai ketentuan tugas, aplikasi pada fase ini berjalan di localhost. Bab ini berisi rencana skema jika aplikasi di-deploy online di masa mendatang, beserta rencana pemeliharaan dan pengembangannya. Kelayakan hosting gratis sudah diuji langsung (bagian 6.2), dan hasilnya menentukan skema yang dipilih.</p>
 
   <h2>6.1 Skema deploy</h2>
@@ -1122,6 +1165,7 @@ try {
   <p>Skema yang dipilih adalah <strong>shared hosting berbayar</strong> yang menyediakan Apache, PHP 8.1 atau lebih baru (dengan ekstensi <code>intl</code> aktif, untuk mengubah domain berhuruf non-Latin ke punycode), dan MySQL/MariaDB dengan hak membuat view. Rencana awal memakai hosting PHP gratis, tetapi uji langsung menunjukkan hosting gratis menolak pembuatan view (bagian 6.2), padahal LaPhish membaca status terakhir setiap laporan lewat view <code>v_report_status</code>.</p>
   <figure><img src="img/deploy.svg" alt="Skema deploy" style="max-width:100%;border:0"><figcaption>Gambar 6.1 Skema deploy LaPhish di shared hosting</figcaption></figure>
   <h3>Perbandingan opsi</h3>
+  <p class="judul-tabel">Tabel 6.1 Perbandingan opsi deploy</p>
   <table>
     <thead><tr><th style="width:19%">Kriteria</th><th>Hosting gratis (diuji, tidak lolos)</th><th>Shared hosting berbayar (dipilih)</th><th>Server unit TI (pemakaian nyata)</th></tr></thead>
     <tbody>
@@ -1135,6 +1179,7 @@ try {
   <p>Platform yang biasa dipakai untuk aplikasi Python (Streamlit Cloud, Hugging Face Spaces) tidak menjalankan PHP + MySQL. Vercel menjalankan PHP hanya lewat runtime komunitas dalam bentuk <em>serverless function</em>, tanpa MySQL bawaan dan tanpa dukungan <code>.htaccess</code>. Render memerlukan Docker untuk PHP. Karena itu ketiganya tidak dipilih.</p>
   <h3>Hosting PHP gratis yang dibandingkan</h3>
   <p>Data dicek pada 21 November 2026. Baris yang ditandai "hasil uji" berasal dari uji langsung di bagian 6.2; baris lainnya berasal dari halaman resmi penyedia atau ulasan pihak ketiga.</p>
+  <p class="judul-tabel">Tabel 6.2 Perbandingan hosting PHP gratis</p>
   <table class="kecil">
     <thead><tr><th style="width:14%">Kriteria</th><th>InfinityFree</th><th>Byet.host</th><th>TinkerHost</th><th>AwardSpace</th></tr></thead>
     <tbody>
@@ -1149,6 +1194,7 @@ try {
 
   <h2>6.2 Uji kelayakan hosting</h2>
   <p>Forum resmi InfinityFree pernah menyatakan (2019) bahwa paket gratis hanya mendukung MyISAM, foreign key diabaikan, dan hak <code>CREATE VIEW</code> tidak termasuk yang diberikan. Pada 2022 InnoDB sudah ditambahkan, tetapi masih ada laporan galat saat membuat foreign key. Karena bukti ini tercampur dan sebagian sudah lama, kelayakan diuji langsung pada 21 November 2026 di paket gratis TinkerHost (MariaDB 11.4.13, phpMyAdmin 4.9). Uji memakai tabel sementara di database kosong, lalu semuanya dihapus; kode dan data LaPhish tidak diunggah.</p>
+  <p class="judul-tabel">Tabel 6.3 Hasil uji kelayakan hosting</p>
   <table class="kecil">
     <thead><tr><th style="width:5%">No</th><th style="width:13%">Yang diuji</th><th style="width:25%">Cara</th><th style="width:15%">Lolos jika</th><th>Hasil</th><th style="width:8%">Status</th></tr></thead>
     <tbody>
@@ -1180,6 +1226,7 @@ try {
   </ol>
   <h3>Penyesuaian kode sebelum online</h3>
   <p>Penyesuaian berikut belum diperlukan di localhost, tetapi dikerjakan sebelum aplikasi bisa diakses publik:</p>
+  <p class="judul-tabel">Tabel 6.4 Penyesuaian kode sebelum online</p>
   <table>
     <thead><tr><th style="width:6%">No</th><th style="width:40%">Penyesuaian</th><th>Alasan</th></tr></thead>
     <tbody>
@@ -1192,6 +1239,7 @@ try {
   </table>
 
   <h2>6.4 Rencana pemeliharaan</h2>
+  <p class="judul-tabel">Tabel 6.5 Rencana pemeliharaan</p>
   <table>
     <thead><tr><th style="width:20%">Kegiatan</th><th style="width:20%">Frekuensi</th><th>Cara</th></tr></thead>
     <tbody>
@@ -1239,7 +1287,7 @@ try {
 
 <!-- ================= BAB 7 ================= -->
 <section class="halaman" id="bab7">
-  <h1 class="bab"><span class="no">Bab 7</span>Penutup</h1>
+  <h1 class="bab"><span class="no">7.</span>Penutup</h1>
   <h2>7.1 Kesimpulan</h2>
   <ol>
     <li><strong>LaPhish berhasil dibangun</strong> sebagai aplikasi web dinamis dengan PHP native dan MariaDB yang berjalan di localhost (XAMPP). Aplikasi terdiri dari 16 halaman: 5 halaman publik (beranda, lapor, laporan terkirim, cek, lacak) dan 11 halaman admin.</li>
@@ -1292,6 +1340,7 @@ try {
   <p>Untuk mengembalikan database ke data awal, cukup impor ulang <code>database/laphish.sql</code>. Semua data contoh bersifat fiktif: domain memakai akhiran <code>.example</code> dan nomor telepon memakai pola <code>08xx-0000-xxxx</code>. Isinya 116 laporan (Desember 2025 sampai November 2026); jumlah laporan per bulan sengaja dibuat naik untuk demo grafik.</p>
 
   <h2>B. Tautan luaran</h2>
+  <p class="judul-tabel">Tabel B.1 Tautan luaran</p>
   <table>
     <thead><tr><th style="width:28%">Luaran</th><th>Tautan</th></tr></thead>
     <tbody>
