@@ -601,7 +601,7 @@ WHERE h.history_id = (
       <tr><td>Database</td><td>MariaDB 10.4 (XAMPP), engine InnoDB, charset <code>utf8mb4</code>. 8 tabel dan 1 view</td></tr>
       <tr><td>Web server</td><td>Apache dari XAMPP</td></tr>
       <tr><td>Tampilan</td><td>Bootstrap 5.3, Bootstrap Icons, font Plus Jakarta Sans. Semuanya disimpan lokal di <code>assets/vendor/</code> agar demo berjalan tanpa internet</td></tr>
-      <tr><td>JavaScript</td><td>Dua file kecil tanpa library. <code>app.js</code>: dialog konfirmasi hapus, kunci tombol kirim agar form tidak terkirim dua kali, tombol Salin kode tiket, tambah/hapus baris indikator dan teks bantuan kategori (P2), petunjuk dan contoh isian di Cek, kotak centang "Tandai juga indikator", tombol lihat kata sandi, geser otomatis alamat yang dibedah, dan menu laci admin di layar kecil. <code>bedah_alamat.js</code>: alat bedah alamat di beranda. Semua formulir tetap berjalan tanpa JavaScript; hanya alat bedah alamat yang membutuhkannya</td></tr>
+      <tr><td>JavaScript</td><td>Dua file kecil tanpa library. <code>app.js</code>: dialog konfirmasi hapus (tanpa JavaScript diganti kotak centang "Ya, hapus", dan server menolak hapus tanpa konfirmasi), kunci tombol kirim agar form tidak terkirim dua kali, tombol Salin kode tiket, tambah/hapus baris indikator dan teks bantuan kategori (P2), petunjuk dan contoh isian di Cek, kotak centang "Tandai juga indikator", tombol lihat kata sandi, geser otomatis alamat yang dibedah, dan menu laci admin di layar kecil. <code>bedah_alamat.js</code>: alat bedah alamat di beranda. Semua formulir tetap berjalan tanpa JavaScript; hanya alat bedah alamat yang membutuhkannya</td></tr>
     </tbody>
   </table>
 
@@ -737,7 +737,7 @@ try {
       <tr><td>Pencurian password dan session</td><td>Password disimpan dengan <code>password_hash</code>. ID session diperbarui saat login, dan cookie session memakai <code>HttpOnly</code> serta <code>SameSite=Lax</code> (NFR-04).</td></tr>
       <tr><td>Kredensial bocor</td><td>Kredensial database ada di <code>includes/config.php</code> yang tidak di-commit (NFR-05).</td></tr>
       <tr><td>Pesan galat membocorkan detail</td><td>Galat koneksi ditangkap dengan <code>try/catch</code>; pengguna hanya melihat pesan umum (NFR-06).</td></tr>
-      <tr><td>Data terhapus tidak sengaja</td><td>Hapus hanya lewat form POST dengan dialog konfirmasi (NFR-10), dan data induk yang masih dipakai ditolak oleh database (RESTRICT).</td></tr>
+      <tr><td>Data terhapus tidak sengaja</td><td>Hapus hanya lewat form POST dengan dialog konfirmasi (NFR-10; tanpa JavaScript lewat kotak centang yang diperiksa server), dan data induk yang masih dipakai ditolak oleh database (RESTRICT).</td></tr>
       <tr><td>Kode tiket ditebak</td><td>Kode tiket dibuat acak dengan <code>random_bytes()</code>, bukan berurutan.</td></tr>
       <tr><td>Kode tiket terbaca pengguna berikutnya di komputer bersama</td><td>Halaman kode tiket hanya bisa dibuka ulang selama 10 menit setelah laporan dikirim, lalu kodenya dihapus dari session (FR-03).</td></tr>
       <tr><td>Admin dipaksa keluar oleh situs lain</td><td>Keluar hanya lewat form POST, dan <code>admin/logout.php</code> menolak GET. Cookie session <code>SameSite=Lax</code> tidak ikut pada POST dari situs lain.</td></tr>
@@ -870,8 +870,8 @@ try {
       <tr><td>Tinjauan QA kedua, TC-96 sampai TC-100 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
       <tr><td>Simulasi penguji, TC-101 sampai TC-103 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
       <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-113 (bagian 5.5)</td><td>10</td><td>0</td><td>10</td><td>10</td></tr>
-      <tr><td>Tinjauan QA keempat, TC-114 sampai TC-122 (bagian 5.5)</td><td>9</td><td>0</td><td>9</td><td>9</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>122</strong></td><td><strong>1</strong></td><td><strong>121</strong></td><td><strong>121</strong></td></tr>
+      <tr><td>Tinjauan QA keempat, TC-114 sampai TC-126 (bagian 5.5)</td><td>13</td><td>0</td><td>13</td><td>13</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>126</strong></td><td><strong>1</strong></td><td><strong>125</strong></td><td><strong>125</strong></td></tr>
     </tbody>
   </table>
   <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, setelah tinjauan QA ketiga, dan setelah tinjauan QA keempat. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
@@ -913,6 +913,9 @@ try {
       <tr><td>Tinjauan QA keempat 2026-12-04: email dengan <code>[at]</code> diterima, tetapi <code>[dot]</code> ditolak</td><td><code>[dot]</code>/<code>(dot)</code> diubah menjadi titik</td><td>TC-120 lulus</td></tr>
       <tr><td>Tinjauan QA keempat 2026-12-04: kategori atau kanal yang ditambah admin belakangan muncul setelah "Lainnya" di form Lapor, dan di daftar admin "Lainnya" ada di tengah</td><td>"Lainnya" selalu paling bawah di semua daftar, memakai konstanta <code>NAMA_LAINNYA</code> yang dipindah ke <code>includes/helpers.php</code></td><td>TC-121 lulus</td></tr>
       <tr><td>Tinjauan QA keempat 2026-12-04: di layar 375 px kode tiket di halaman terkirim terpotong menjadi dua baris (<code>LP-</code> dan sisanya)</td><td>Di bawah 576 px huruf dan jarak huruf kotak kode dikecilkan, dan kode tidak boleh terpotong baris</td><td>TC-122 lulus di 375 dan 320 px</td></tr>
+      <tr><td>Tinjauan QA keempat 2026-12-04 (baca kode): konfirmasi hapus hanya ada di JavaScript, jadi tanpa JavaScript satu klik Hapus langsung menghapus data</td><td>Server hanya menghapus jika tanda konfirmasi terkirim. Tanpa JavaScript, tanda ini datang dari kotak centang "Ya, hapus" di <code>&lt;noscript&gt;</code></td><td>TC-123 lulus</td></tr>
+      <tr><td>Tinjauan QA keempat 2026-12-04 (baca kode): galat form indikator dan edit laporan di kotak atas tanpa menandai kolom, galat Cek dan Lacak tidak tersambung ke kolomnya untuk pembaca layar, dan teks bantuan indikator menulis "huruf kecil" padahal jalur URL dibedakan huruf besar-kecilnya</td><td>Galat di bawah kolom dengan <code>aria-invalid</code> dan <code>aria-describedby</code>. Teks bantuan disesuaikan</td><td>TC-124 dan TC-125 lulus</td></tr>
+      <tr><td>Tinjauan QA keempat 2026-12-04 (baca kode): jika aplikasi dipasang di folder bernama <code>admin</code>, halaman publik dianggap halaman admin sehingga CSS dan tautan rusak</td><td><code>ROOT_REL</code> membandingkan path lengkap folder, bukan hanya namanya</td><td>TC-126 lulus (uji manual)</td></tr>
     </tbody>
   </table>
   <h3>Batasan pengujian</h3>
@@ -1138,6 +1141,18 @@ try {
     </tbody>
   </table>
   <p><strong>Hasil: skrip 106 dari 106 lulus, TC-122 lulus di Chromium. Total 122 kasus tercatat, 1 dicabut, 121 berlaku, 121 lulus.</strong> Kode versi lama membuat TC-121 gagal di ketujuh bagiannya (105 dari 106).</p>
+  <h3>Tinjauan QA keempat: lima temuan dari membaca kode</h3>
+  <p>Lima temuan ini tidak terlihat saat aplikasi dipakai biasa. Konfirmasi hapus hanya ada di JavaScript, sehingga dengan JavaScript mati satu klik Hapus langsung menghapus data. Kini server hanya menghapus jika tanda konfirmasi terkirim: dari JavaScript setelah dialog disetujui, atau dari kotak centang "Ya, hapus" yang hanya tampil tanpa JavaScript. Galat form indikator dan edit laporan kini tampil di bawah kolomnya seperti form Lapor, dan kolom yang salah di Cek dan Lacak disambungkan ke pesannya (<code>aria-invalid</code>, <code>aria-describedby</code>) agar dibacakan pembaca layar. Teks bantuan nilai indikator disesuaikan dengan TC-105. Terakhir, <code>ROOT_REL</code> tidak lagi salah jika aplikasi dipasang di folder bernama <code>admin</code>. Form login sengaja tidak diubah: pesannya umum agar tidak memberi tahu kolom mana yang salah.</p>
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:8%">Kebutuhan</th><th style="width:14%">Skenario</th><th style="width:16%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:7%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>TC-123</td><td>NFR-10</td><td>Hapus tanpa tanda konfirmasi ditolak</td><td>Kategori, kanal, indikator, dan laporan baru dihapus tanpa lalu dengan <code>konfirmasi=1</code></td><td>Tanpa tanda: "Belum dihapus..." dan data masih ada. Dengan tanda: terhapus. Keempat form punya kotak centang di <code>&lt;noscript&gt;</code></td><td>Sesuai harapan</td><td>Lulus</td></tr>
+      <tr><td>TC-124</td><td>FR-08, FR-10, NFR-08</td><td>Galat form indikator dan edit laporan di bawah kolomnya</td><td>Nilai kosong dan catatan 256 karakter, nilai yang sudah tercatat, kategori dan kanal <code>999</code></td><td>Pesan di bawah kolom, <code>aria-invalid</code>, tanpa kotak galat di atas</td><td>Sesuai harapan</td><td>Lulus</td></tr>
+      <tr><td>TC-125</td><td>FR-04, FR-05, NFR-08</td><td>Galat Cek dan Lacak tersambung ke kolomnya</td><td>Cek <code>bukan alamat</code>, Lacak <code>XX</code></td><td><code>aria-describedby</code> menunjuk pesan galat (<code>galat_value</code>, <code>galat_ticket</code>)</td><td>Sesuai harapan</td><td>Lulus</td></tr>
+      <tr><td>TC-126</td><td>NFR-05, NFR-08</td><td>Aplikasi dipasang di folder bernama <code>admin</code></td><td>Junction sementara <code>htdocs/admin</code> ke folder proyek</td><td>Publik memakai <code>assets/...</code>, admin <code>../assets/...</code></td><td>Sesuai harapan. Kode lama: publik <code>../assets/...</code> (CSS tidak termuat)</td><td>Lulus</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hasil: skrip 109 dari 109 lulus, TC-126 lulus lewat uji manual. Total 126 kasus tercatat, 1 dicabut, 125 berlaku, 125 lulus.</strong> Kode versi lama membuat tepat TC-123 sampai TC-125 gagal (106 dari 109). Di Chromium, hapus dengan JavaScript tetap berjalan setelah dialog disetujui.</p>
   <h3>Catatan dan batasan</h3>
   <ul>
     <li><strong>Bergantung pada <code>intl</code>:</strong> TC-79 dan TC-80 butuh ekstensi <code>intl</code> di PHP yang dipakai Apache. Tanpa <code>intl</code>, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa <code>intl</code>).</li>
@@ -1287,7 +1302,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 122 kasus uji, 1 dicabut, dan 121 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, tinjauan QA ketiga, dan tinjauan QA keempat sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (106 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 126 kasus uji, 1 dicabut, dan 125 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, tinjauan QA ketiga, dan tinjauan QA keempat sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (109 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 
