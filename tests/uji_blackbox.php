@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146, TC-147 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-150 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -1657,6 +1657,49 @@ uji('TC-147', 'Email menerima penyamaran [@], (.), dan {.}',
         'lapor tersimpan' => 'bb-uji@uji-147.example',
     ],
     json_encode($hasil147));
+
+// TC-148 form Tambah indikator admin: contoh isian dan teks bantuan per jenis (dulu selalu contoh URL).
+// Skrip memeriksa markup dan tampilan awal; pergantian saat jenis diubah (app.js) diuji di peramban.
+$f148 = $admin->get('admin/indikator_form.php')['isi'];
+$f148b = $admin->post('admin/indikator_form.php', ['type' => 'phone', 'value' => 'abc', 'verification_status' => 'belum', 'note' => ''])['isi'];
+$hasil148 = [
+    'select bertanda' => (bool) preg_match('#<select[^>]*id="type"[^>]*data-cek-petunjuk#', $f148),
+    'contoh per jenis' => ada($f148, 'data-placeholder="0812-3456-7890"') && ada($f148, 'data-placeholder="penipu@contoh.example"'),
+    'awal URL' => ada($f148, 'placeholder="https://contoh.example/login"') && ada($f148, 'id="cekHint">Nilai otomatis dinormalisasi: http/https'),
+    'galat jenis Nomor' => ada($f148b, 'placeholder="0812-3456-7890"') && ada($f148b, 'id="cekHint">Nilai otomatis dinormalisasi: 0812-'),
+    'mode edit tanpa petunjuk' => !preg_match('#<select[^>]*data-cek-petunjuk#', $admin->get('admin/indikator_form.php?id=1')['isi']),
+];
+uji('TC-148', 'Form Tambah indikator: contoh isian dan bantuan mengikuti jenis',
+    $hasil148 === ['select bertanda' => true, 'contoh per jenis' => true, 'awal URL' => true, 'galat jenis Nomor' => true, 'mode edit tanpa petunjuk' => true],
+    json_encode($hasil148));
+
+// TC-149 filter tanggal terbalik di daftar laporan ditukar dengan keterangan (dulu hasilnya selalu kosong tanpa penjelasan).
+$ringkas149 = fn(string $html) => preg_match('#Laporan [^<]*terbaru di atas#', $html, $m) ? $m[0] : '';
+$normal149 = $admin->get('admin/laporan.php?from=2026-11-01&to=2026-11-30')['isi'];
+$balik149 = $admin->get('admin/laporan.php?from=2026-11-30&to=2026-11-01')['isi'];
+$hasil149 = [
+    'keterangan' => ada($balik149, 'jadi keduanya ditukar.'),
+    'hasil sama' => $ringkas149($balik149) !== '' && $ringkas149($balik149) === $ringkas149($normal149),
+    'isian ditukar' => ada($balik149, 'id="from" name="from" value="2026-11-01"') && ada($balik149, 'id="to" name="to" value="2026-11-30"'),
+    'rentang benar tanpa keterangan' => !ada($normal149, 'keduanya ditukar'),
+];
+uji('TC-149', 'Filter tanggal terbalik di daftar laporan ditukar dengan keterangan',
+    $hasil149 === ['keterangan' => true, 'hasil sama' => true, 'isian ditukar' => true, 'rentang benar tanpa keterangan' => true],
+    json_encode($hasil149));
+
+// TC-150 form Edit kategori dan kanal "Lainnya" memberi peringatan (dulu larangan mengganti namanya hanya di dokumen).
+$idKatLain = (int) $satu('SELECT category_id FROM categories WHERE name = ?', ['Lainnya']);
+$idKanLain = (int) $satu('SELECT channel_id FROM channels WHERE name = ?', ['Lainnya']);
+$idKanLainBukan = (int) $satu('SELECT channel_id FROM channels WHERE name <> ? ORDER BY channel_id LIMIT 1', ['Lainnya']);
+$hasil150 = [
+    'kategori Lainnya' => ada(teks($admin->get("admin/kategori_form.php?id=$idKatLain")['isi']), 'Ini kategori "Lainnya". Aplikasi mengenalinya dari namanya'),
+    'kanal Lainnya' => ada(teks($admin->get("admin/kanal_form.php?id=$idKanLain")['isi']), 'Ini kanal "Lainnya". Aplikasi mengenalinya dari namanya'),
+    'kanal lain' => !ada($admin->get("admin/kanal_form.php?id=$idKanLainBukan")['isi'], 'Aplikasi mengenalinya dari namanya'),
+    'form Tambah' => !ada($admin->get('admin/kategori_form.php')['isi'], 'Aplikasi mengenalinya dari namanya'),
+];
+uji('TC-150', 'Form Edit kategori dan kanal Lainnya memberi peringatan',
+    $hasil150 === ['kategori Lainnya' => true, 'kanal Lainnya' => true, 'kanal lain' => true, 'form Tambah' => true],
+    json_encode($hasil150));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
