@@ -126,7 +126,7 @@
       <tr><td>FR-01</td><td>Melihat beranda</td><td>Berisi penjelasan singkat aplikasi dan tombol menuju Lapor, Cek, dan Lacak.</td></tr>
       <tr><td>FR-02</td><td>Mengirim laporan phishing</td><td>Isian: kanal, kategori, tanggal kejadian, kronologi, dan 1–5 indikator (jenis + nilai). Identitas pelapor (nama, email) boleh dikosongkan.</td></tr>
       <tr><td>FR-03</td><td>Menerima kode tiket</td><td>Setelah laporan terkirim, sistem menampilkan kode unik acak yang tidak bisa ditebak, misalnya <code>LP-7F3K9QX2</code>. Halaman kode tiket bisa dibuka ulang selama 10 menit, lalu kodenya dihapus dari sesi agar tidak terbaca pengguna berikutnya di komputer bersama. Kode bisa disalin dengan satu tombol (butuh JavaScript; tanpa itu, kode disalin manual).</td></tr>
-      <tr><td>FR-04</td><td>Melacak status laporan</td><td>Memasukkan kode tiket untuk melihat status terakhir dan riwayatnya. Tombol "Lihat laporan saya" membuka kronologi dan indikator yang dikirim pelapor (nilai indikator dalam bentuk <em>defanged</em>). Identitas pelapor tidak ditampilkan.</td></tr>
+      <tr><td>FR-04</td><td>Melacak status laporan</td><td>Memasukkan kode tiket untuk melihat status terakhir dan riwayatnya. Kode tiket boleh ditulis dengan huruf kecil, tanpa tanda "-", atau dengan spasi. Tombol "Lihat laporan saya" membuka kronologi dan indikator yang dikirim pelapor (nilai indikator dalam bentuk <em>defanged</em>). Identitas pelapor tidak ditampilkan.</td></tr>
       <tr><td>FR-05</td><td>Mengecek indikator</td><td>Memilih jenis (URL, Email, atau Nomor) lalu memasukkan nilainya. Nilai dinormalisasi sesuai jenisnya lalu dicocokkan dengan data indikator. Hasil ditentukan oleh status verifikasi indikator: <strong>Terverifikasi phishing</strong>, <strong>Tercatat, masih ditinjau</strong>, <strong>Sudah diperiksa, tidak terbukti phishing</strong>, atau <strong>Belum ada data</strong>. Tiga hasil terakhir disertai imbauan untuk tetap waspada. Untuk URL, hasil Belum ada data dan Tercatat, masih ditinjau diberi peringatan tambahan jika alamat lain dengan domain pemilik yang sama sudah terverifikasi phishing, kecuali domain layanan bersama seperti pemendek tautan.</td></tr>
     </tbody>
   </table>
@@ -197,6 +197,7 @@
         <li>Situs anti-phishing yang meminta password kampus mudah tertukar dengan halaman phishing.</li>
       </ul></li>
     <li>Akibat tanpa login, formulir Lapor bisa dikirimi laporan sampah, termasuk dari luar kampus. Setiap laporan tetap diverifikasi admin sebelum statusnya final. Pembatasan kiriman direncanakan sebelum aplikasi online (bagian 6.3, P4). Jika dipakai sungguhan, Cek tetap terbuka, sedangkan Lapor bisa ditambah verifikasi email kampus yang opsional.</li>
+    <li>Laporan yang belum diperiksa langsung memengaruhi Cek: indikatornya tampil "Tercatat, masih ditinjau" dengan imbauan untuk menganggapnya berbahaya dulu. Satu laporan saja bisa membuat alamat resmi kampus tampil seperti itu, misalnya karena pelapor mencantumkannya sebagai pembanding. Admin meluruskannya dengan menandai indikator itu Bukan phishing. Jika dipakai sungguhan, alamat resmi yang sering dipakai (misalnya halaman login SSO) sebaiknya ditambahkan lebih dulu sebagai Bukan phishing, sehingga laporan yang mencantumkannya tidak mengubah hasil Cek.</li>
     <li>Email pelapor tidak diverifikasi. Siapa pun bisa mengetik email orang lain, dan laporannya akan tercatat pada pelapor dengan email itu (nama yang sudah tersimpan tidak ditimpa). Nama dan email pelapor hanya dipakai admin untuk menghubungi pelapor, bukan bukti identitas.</li>
     <li>Pengecekan indikator memakai pencocokan persis setelah normalisasi (domain dan email huruf kecil, path URL tetap dibedakan huruf besar-kecilnya, tanpa <code>http://</code>/<code>https://</code>/<code>www.</code>, tanpa garis miring di akhir, nomor <code>08…</code> diubah menjadi <code>628…</code>; bentuk defanged dikembalikan, bagian sebelum <code>@</code> dibuang, <code>#bagian</code> dan parameter pelacak seperti <code>utm_source</code> dibuang, dan domain berhuruf non-Latin diubah ke punycode, lihat bagian 3.2.8). Variasi tautan yang sedikit berbeda tidak dianggap alamat yang sama. Untuk URL, halaman Cek memberi peringatan per domain jika alamat lain di domain pemilik yang sama sudah terverifikasi phishing, kecuali domain layanan bersama (<code>LAYANAN_BERSAMA</code> di <code>includes/helpers.php</code>). Domain tiruan yang hanya mirip (misalnya beda satu huruf) tetap tidak terdeteksi.</li>
     <li>Hasil "Belum ada data" dan "Tidak terbukti phishing" tidak berarti tautan itu pasti aman.</li>
@@ -562,7 +563,7 @@ WHERE h.history_id = (
     <thead><tr><th style="width:45%">Kondisi setelah nilai dinormalisasi</th><th>Hasil yang ditampilkan</th></tr></thead>
     <tbody>
       <tr><td>Ditemukan, <code>verification_status = 'phishing'</code></td><td><strong>Terverifikasi phishing.</strong> Jangan diklik atau dibalas.</td></tr>
-      <tr><td>Ditemukan, <code>verification_status = 'belum'</code></td><td><strong>Tercatat, masih ditinjau.</strong> Jumlah laporan terkait ditampilkan jika ada.</td></tr>
+      <tr><td>Ditemukan, <code>verification_status = 'belum'</code></td><td><strong>Tercatat, masih ditinjau.</strong> Jumlah laporan terkait ditampilkan jika ada. Disertai tombol menuju formulir lapor, agar korban berikutnya ikut melapor.</td></tr>
       <tr><td>Ditemukan, <code>verification_status = 'bukan_phishing'</code></td><td><strong>Sudah diperiksa, tidak terbukti phishing.</strong> Tetap waspada.</td></tr>
       <tr><td>Tidak ditemukan</td><td><strong>Belum ada data.</strong> Bukan jaminan aman. Disertai tombol menuju formulir lapor.</td></tr>
     </tbody>
@@ -871,7 +872,8 @@ try {
       <tr><td>Simulasi penguji, TC-101 sampai TC-103 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
       <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-113 (bagian 5.5)</td><td>10</td><td>0</td><td>10</td><td>10</td></tr>
       <tr><td>Tinjauan QA keempat, TC-114 sampai TC-126 (bagian 5.5)</td><td>13</td><td>0</td><td>13</td><td>13</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>126</strong></td><td><strong>1</strong></td><td><strong>125</strong></td><td><strong>125</strong></td></tr>
+      <tr><td>Tinjauan QA kelima, TC-127 dan TC-128 (bagian 5.5)</td><td>2</td><td>0</td><td>2</td><td>2</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>128</strong></td><td><strong>1</strong></td><td><strong>127</strong></td><td><strong>127</strong></td></tr>
     </tbody>
   </table>
   <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, setelah tinjauan QA ketiga, dan setelah tinjauan QA keempat. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
@@ -916,6 +918,9 @@ try {
       <tr><td>Tinjauan QA keempat 2026-12-04 (baca kode): konfirmasi hapus hanya ada di JavaScript, jadi tanpa JavaScript satu klik Hapus langsung menghapus data</td><td>Server hanya menghapus jika tanda konfirmasi terkirim. Tanpa JavaScript, tanda ini datang dari kotak centang "Ya, hapus" di <code>&lt;noscript&gt;</code></td><td>TC-123 lulus</td></tr>
       <tr><td>Tinjauan QA keempat 2026-12-04 (baca kode): galat form indikator dan edit laporan di kotak atas tanpa menandai kolom, galat Cek dan Lacak tidak tersambung ke kolomnya untuk pembaca layar, dan teks bantuan indikator menulis "huruf kecil" padahal jalur URL dibedakan huruf besar-kecilnya</td><td>Galat di bawah kolom dengan <code>aria-invalid</code> dan <code>aria-describedby</code>. Teks bantuan disesuaikan</td><td>TC-124 dan TC-125 lulus</td></tr>
       <tr><td>Tinjauan QA keempat 2026-12-04 (baca kode): jika aplikasi dipasang di folder bernama <code>admin</code>, halaman publik dianggap halaman admin sehingga CSS dan tautan rusak</td><td><code>ROOT_REL</code> membandingkan path lengkap folder, bukan hanya namanya</td><td>TC-126 lulus (uji manual)</td></tr>
+      <tr><td>Tinjauan QA kelima 2026-12-04: tombol "Laporkan nilai ini" hanya ada di hasil Cek "Belum ada data", sehingga korban berikutnya dari alamat yang masih ditinjau harus mengetik ulang</td><td>Tombol yang sama di hasil "Tercatat, masih ditinjau"</td><td>TC-127 lulus</td></tr>
+      <tr><td>Tinjauan QA kelima 2026-12-04: Lacak menolak kode tiket yang benar tetapi diketik tanpa tanda "-" atau dengan spasi di tengah</td><td>Spasi dan "-" dibuang lalu "-" dipasang lagi setelah <code>LP</code></td><td>TC-128 lulus</td></tr>
+      <tr><td>Tinjauan QA kelima 2026-12-04: laporan yang belum diperiksa langsung memengaruhi hasil Cek, tetapi risikonya belum ditulis</td><td>Dicatat di asumsi dan batasan (bagian 2.4) beserta cara meredamnya</td><td>Dokumen</td></tr>
     </tbody>
   </table>
   <h3>Batasan pengujian</h3>
@@ -1153,6 +1158,16 @@ try {
     </tbody>
   </table>
   <p><strong>Hasil: skrip 109 dari 109 lulus, TC-126 lulus lewat uji manual. Total 126 kasus tercatat, 1 dicabut, 125 berlaku, 125 lulus.</strong> Kode versi lama membuat tepat TC-123 sampai TC-125 gagal (106 dari 109). Di Chromium, hapus dengan JavaScript tetap berjalan setelah dialog disetujui.</p>
+  <h3>Tinjauan QA kelima: tombol lapor di hasil Cek dan kode tiket di Lacak</h3>
+  <p>Tinjauan ini membaca ulang kode dan dokumen, lalu memakai aplikasi sebagai pengguna di layar ponsel. Hasil Cek "Tercatat, masih ditinjau" kini punya tombol "Laporkan nilai ini" seperti hasil "Belum ada data", sehingga korban berikutnya tidak perlu mengetik ulang alamatnya. Lacak kini menerima kode tiket tanpa tanda "-" atau dengan spasi di tengah. Risiko bahwa laporan yang belum diperiksa langsung memengaruhi hasil Cek dicatat di asumsi dan batasan (bagian 2.4), beserta cara meredamnya.</p>
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:8%">Kebutuhan</th><th style="width:14%">Skenario</th><th style="width:16%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:7%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>TC-127</td><td>FR-05, FR-02</td><td>Hasil Cek "masih ditinjau" punya tombol Laporkan nilai ini</td><td>Cek <code>HTTPS://bb-uji-127.example/masuk/</code> setelah alamat itu dilaporkan, lalu tekan tombolnya</td><td>Formulir Lapor terisi URL dan teks yang diketik. Hasil phishing dan tidak terbukti phishing tanpa tombol</td><td>Sesuai harapan</td><td>Lulus</td></tr>
+      <tr><td>TC-128</td><td>FR-04, NFR-07</td><td>Kode tiket tanpa "-" atau dengan spasi di tengah</td><td><code>LPXXXXXXXX</code>, <code>LP XXXX XXXX</code>, <code>lp-xxxx-xxxx</code>, kode 7 karakter, dan kode berawalan <code>XP</code></td><td>Tiga bentuk pertama ditemukan. Dua terakhir ditolak</td><td>Sesuai harapan</td><td>Lulus</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hasil: skrip 111 dari 111 lulus. Total 128 kasus tercatat, 1 dicabut, 127 berlaku, 127 lulus.</strong> Kode versi lama membuat tepat TC-127 dan TC-128 gagal (109 dari 111). Keduanya juga dicoba di Chromium pada lebar 375 px.</p>
   <h3>Catatan dan batasan</h3>
   <ul>
     <li><strong>Bergantung pada <code>intl</code>:</strong> TC-79 dan TC-80 butuh ekstensi <code>intl</code> di PHP yang dipakai Apache. Tanpa <code>intl</code>, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa <code>intl</code>).</li>
@@ -1302,7 +1317,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 126 kasus uji, 1 dicabut, dan 125 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, tinjauan QA ketiga, dan tinjauan QA keempat sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (109 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 128 kasus uji, 1 dicabut, dan 127 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, tinjauan QA ketiga, tinjauan QA keempat, dan tinjauan QA kelima sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (111 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 

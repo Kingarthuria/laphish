@@ -265,7 +265,7 @@ Dipakai oleh daftar laporan admin (filter status, FR-08), dashboard rekap per st
 | 1 | **Kirim laporan memakai satu transaksi.** Insert ke `reporters` (jika perlu), `reports`, `indicators` (jika belum ada), `report_indicators`, dan `status_histories` dijalankan dalam satu `beginTransaction()` … `commit()`. Jika satu langkah gagal, semuanya dibatalkan dengan `rollBack()`. | Mencegah laporan tersimpan tanpa indikator atau tanpa status awal. |
 | 2 | **Jumlah indikator per laporan: minimal 1, maksimal 5.** Dibatasi di formulir dan dicek ulang di PHP. Indikator yang sama (setelah normalisasi) dalam satu laporan hanya disimpan sekali. | Menjaga formulir tetap sederhana dan mencegah penyalahgunaan. Duplikat dalam satu laporan juga akan ditolak oleh PK gabungan `report_indicators`. |
 | 3 | **Pelapor dengan email yang sama memakai baris yang sudah ada.** Jika email diisi dan sudah tercatat di `reporters`, `reporter_id` lama dipakai dan nama yang tersimpan tidak ditimpa. Jika email kosong, dibuat baris baru karena identitasnya tidak bisa dipastikan. | Mencegah data pelapor ganda. Didukung oleh UNIQUE pada `reporters.email`. |
-| 4 | **Kode tiket acak.** Dibuat dengan `random_bytes()`. Jika kebetulan sudah dipakai (ditolak oleh UNIQUE), dibuat ulang. | Kode berurutan bisa ditebak sehingga orang lain dapat melihat status laporan milik orang lain (celah IDOR). |
+| 4 | **Kode tiket acak.** Dibuat dengan `random_bytes()`. Sebelum disimpan, kode dicek dengan `SELECT`; jika kebetulan sudah dipakai, dibuat ulang (paling banyak 5 kali). Kolom `ticket_code` tetap UNIQUE sebagai pengaman terakhir. | Kode berurutan bisa ditebak sehingga orang lain dapat melihat status laporan milik orang lain (celah IDOR). |
 | 5 | **Mengubah status = menambah baris riwayat.** Tidak ada `UPDATE` atau `DELETE` pada `status_histories` dari antarmuka admin. | Riwayat penanganan tetap utuh dan bisa dipertanggungjawabkan. |
 | 6 | **Edit laporan dibatasi** pada `category_id` dan `channel_id`. `incident_date` dan `chronology` tidak bisa diubah admin, dan nilai kiriman untuk keduanya diabaikan di server. Indikator tidak diubah dari halaman ini, melainkan dikelola di halaman indikator. | Tanggal dan kronologi adalah keterangan pelapor. Admin hanya mengoreksi klasifikasi (kategori dan kanal), sehingga isi laporan tidak bisa dimanipulasi. Jika sebuah laporan tidak layak, admin menghapusnya atau mengubah statusnya. |
 | 7 | **Hapus data hanya lewat form POST dengan konfirmasi.** | Mencegah data terhapus karena satu klik link yang tidak disengaja. |
@@ -291,7 +291,7 @@ Tabel `reports` tetap punya operasi Update (FR-08), tetapi dibatasi pada dua kol
 | Kondisi setelah nilai dinormalisasi | Hasil yang ditampilkan |
 |---|---|
 | Ditemukan, `verification_status = 'phishing'` | **Terverifikasi phishing.** Jangan diklik atau dibalas. |
-| Ditemukan, `verification_status = 'belum'` | **Tercatat, masih ditinjau.** Jumlah laporan terkait ditampilkan jika ada. |
+| Ditemukan, `verification_status = 'belum'` | **Tercatat, masih ditinjau.** Jumlah laporan terkait ditampilkan jika ada. Disertai tombol menuju formulir lapor, agar korban berikutnya ikut melapor. |
 | Ditemukan, `verification_status = 'bukan_phishing'` | **Sudah diperiksa, tidak terbukti phishing.** Tetap waspada. |
 | Tidak ditemukan | **Belum ada data.** Bukan jaminan aman. Disertai tombol menuju formulir lapor. |
 
