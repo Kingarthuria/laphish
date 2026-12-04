@@ -30,7 +30,7 @@ Durasi sasaran sekitar 15 menit: bagian 1 (2 menit), bagian 2 (5 menit), bagian 
 | 1. Planning dan analisis kebutuhan | Ruang lingkup, 13 kebutuhan fungsional, 10 non-fungsional | Bab 2 |
 | 2. System dan database design | Mockup, ERD 8 tabel, relasi PK/FK, normalisasi sampai 3NF | Bab 3 |
 | 3. Implementation | Struktur folder, PHP native + PDO, koneksi di `includes/db.php`, kredensial di `config.php` | Bab 4 |
-| 4. Testing | Tabel Black-Box: 157 kasus tercatat, 1 dicabut, 156 berlaku, 156 lulus. Skrip otomatis 138 kasus HTTP, 138 lulus. Termasuk perbaikan hasil tinjauan QA (Bab 5.5) | Bab 5 |
+| 4. Testing | Tabel Black-Box: 160 kasus tercatat, 1 dicabut, 159 berlaku, 159 lulus. Skrip otomatis 141 kasus HTTP, 141 lulus. Termasuk perbaikan hasil tinjauan QA (Bab 5.5) | Bab 5 |
 | 5. Deployment dan maintenance | Rencana shared hosting berbayar. Hosting gratis diuji dan gagal karena hak CREATE VIEW ditolak | Bab 6 |
 
 ## Bagian 3: Live demo (8 menit)
@@ -120,6 +120,6 @@ Impor ulang `database/laphish.sql` untuk mengembalikan data awal.
 | Apakah hasil "Belum ada data" berarti aman? | Tidak. Pencocokan persis setelah normalisasi. Jika alamat lain di domain yang sama sudah terverifikasi phishing, hasilnya diberi peringatan, kecuali layanan bersama seperti pemendek tautan. Domain tiruan yang hanya mirip tetap tidak terdeteksi. |
 | Kenapa pengunjung tidak perlu login, padahal untuk kampus? | "Kampus" menjelaskan target pengguna, bukan pembatasan akses. Cek harus cepat saat orang ragu sebelum mengklik, korban yang akunnya baru dicuri tetap bisa melapor, dan lapor tanpa identitas mendorong orang melapor. Yang mengubah data (admin) wajib login, dan setiap laporan diverifikasi admin. Risikonya laporan sampah, dan pembatasan kiriman sudah direncanakan (Bab 6.3, P4). |
 | Kenapa admin tidak bisa mengubah kronologi? | Itu keterangan pelapor. Admin hanya mengoreksi klasifikasi, dan laporan yang tidak layak dihapus atau diberi status Tidak valid. |
-| Apa kelemahan aplikasinya? | Belum ada token CSRF, batas percobaan login dan Lacak, serta jejak audit perubahan. Semuanya sudah ada di rencana pengembangan (Bab 6.5). |
+| Apa kelemahan aplikasinya? | Belum ada batas percobaan login dan Lacak, serta jejak audit perubahan. Kiriman form dari alamat lain sudah ditolak (cek `Origin`); token CSRF per formulir masih rencana lapisan tambahan. Semuanya ada di rencana pengembangan (Bab 6.5). |
 | Bagaimana tampilannya di layar ponsel? | Di bawah 768 px sidebar admin menjadi laci geser yang dibuka lewat tombol menu, dan ditutup lewat tombol silang, klik di luar laci, atau Escape. Halaman tidak melebar ke samping. Diuji di TC-58 dan TC-74. |
 | Kenapa tidak di-deploy gratis? | Diuji di hosting gratis dan gagal karena hak CREATE VIEW ditolak. Desain database tidak diubah demi hosting. |

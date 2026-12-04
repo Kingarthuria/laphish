@@ -68,6 +68,7 @@ Semua data di `database/laphish.sql` **fiktif**: 116 laporan (Desember 2025 samp
 - Semua kueri yang menerima input memakai **prepared statement** (PDO).
 - Semua output di-escape dengan `htmlspecialchars` untuk mencegah XSS.
 - Password admin disimpan sebagai hash (`password_hash`), dan ID session diperbarui saat login.
+- Kiriman form dari alamat lain ditolak (cek header `Origin`), dan halaman tidak bisa dimuat di iframe situs lain (anti-clickjacking).
 - Penghapusan data hanya lewat form POST dengan dialog konfirmasi.
 - Kredensial database ada di `includes/config.php` yang tidak ikut di-commit.
 - Folder `includes/` dan `database/` tidak bisa dibuka langsung dari browser (`.htaccess`).
@@ -80,11 +81,11 @@ Semua data di `database/laphish.sql` **fiktif**: 116 laporan (Desember 2025 samp
 | [docs/02a_desain_database.md](docs/02a_desain_database.md) | ERD, kamus data, normalisasi, aturan relasi |
 | [docs/02b_mockup.md](docs/02b_mockup.md) | Panduan visual, peta halaman, wireframe dan mockup (`docs/mockup/`) |
 | [docs/03_implementasi.md](docs/03_implementasi.md) | Struktur kode, mekanisme koneksi database, progres implementasi |
-| [docs/04_pengujian.md](docs/04_pengujian.md) | Tabel pengujian Black-Box (157 kasus tercatat, 156 berlaku) |
-| [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (138 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
+| [docs/04_pengujian.md](docs/04_pengujian.md) | Tabel pengujian Black-Box (160 kasus tercatat, 159 berlaku) |
+| [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (141 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
 | [docs/05_deploy_pemeliharaan.md](docs/05_deploy_pemeliharaan.md) | Rencana deploy online, pemeliharaan, dan pengembangan |
 | [docs/laporan/laporan.pdf](docs/laporan/laporan.pdf) | Laporan proyek akhir lengkap (PDF). Sumbernya `docs/laporan/laporan.html` |
-| [docs/presentasi/](docs/presentasi/) | Slide presentasi. Versi terbaru: `LaPhish_Presentasi_v21.pptx`; versi sebelumnya di `docs/presentasi/arsip/` |
+| [docs/presentasi/](docs/presentasi/) | Slide presentasi. Versi terbaru: `LaPhish_Presentasi_v22.pptx`; versi sebelumnya di `docs/presentasi/arsip/` |
 | [docs/skrip_demo.md](docs/skrip_demo.md) | Skrip presentasi dan live demo (urutan, data contoh, dan langkah demo) |
 | [docs/permintaan_perubahan.md](docs/permintaan_perubahan.md) | Permintaan perubahan dari simulasi tanya jawab penguji (PP-01 sampai PP-05) beserta keputusannya |
 

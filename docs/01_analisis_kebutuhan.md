@@ -114,7 +114,7 @@ Perbandingan cara manual saat ini (peringatan lewat grup chat) dengan LaPhish:
 | NFR-01 | Keamanan kueri | Semua kueri memakai PDO prepared statement. |
 | NFR-02 | Keamanan tampilan | Semua output di-escape dengan `htmlspecialchars` untuk mencegah XSS. |
 | NFR-03 | Keamanan indikator | URL berbahaya ditampilkan dalam bentuk *defanged* (`hxxp://contoh[.]com`), tidak pernah sebagai link yang bisa diklik. |
-| NFR-04 | Autentikasi | Password memakai `password_hash`/`password_verify`. Halaman admin dilindungi session, dan ID session diperbarui saat login (`session_regenerate_id`). |
+| NFR-04 | Autentikasi | Password memakai `password_hash`/`password_verify`. Halaman admin dilindungi session, dan ID session diperbarui saat login (`session_regenerate_id`). Kiriman form (POST) dari alamat lain ditolak (cek header `Origin`), dan halaman tidak bisa dimuat di iframe situs lain. |
 | NFR-05 | Konfigurasi | Kredensial database disimpan di file konfigurasi terpisah yang tidak di-commit. Repo hanya berisi contohnya. |
 | NFR-06 | Penanganan galat | Galat database ditangkap dengan `try/catch`. Pengguna melihat pesan umum, bukan pesan teknis. |
 | NFR-07 | Validasi input | Input divalidasi di sisi server (wajib isi, format email, format URL, panjang maksimum, dan harus berupa teks, bukan array). |
