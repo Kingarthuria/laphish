@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-114 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-117 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -925,6 +925,69 @@ uji('TC-114', 'Garis miring terbalik di alamat dibaca seperti peramban',
     && $id114 > 0 && $hasil114['indikator laporan'] === ['bb-uji-114.example/@kampus.ac.id/login', 'bb-uji-114.example/a?next=c:\\x']
     && $hasil114['ditulis pelapor'] === 1,
     json_encode($hasil114, JSON_UNESCAPED_SLASHES));
+
+// TC-115 baris baru di <textarea> dihitung 1 karakter, sama seperti maxlength di peramban. Peramban mengirimnya sebagai
+// \r\n; sebelum perbaikan server menghitung 2, sehingga kronologi 3.000 karakter yang lolos di peramban ditolak.
+// $isiBaris(n, p, sisa): n baris berisi p karakter + baris baru, lalu sisa karakter. Panjangnya n * (p + 1) + sisa.
+$isiBaris = fn(int $n, int $p, int $sisa, string $c): string => str_repeat(str_repeat($c, $p) . "\r\n", $n) . str_repeat($c, $sisa);
+$kronologi115 = $isiBaris(99, 29, 30, 'k');   // 3.000 karakter, terkirim 3.099 byte karena \r\n
+$r = $anon->post('lapor.php', bentuk_lapor(['chronology' => $kronologi115, 'ind_value' => ['bb-uji-115.example/a']]));
+$id115 = ($t = tiket_di($r['isi'])[0] ?? '') ? $idLaporan($t) : 0;
+$rLebih = $anon->post('lapor.php', bentuk_lapor(['chronology' => $kronologi115 . 'k', 'ind_value' => ['bb-uji-115.example/b']]));
+$catatan115 = $isiBaris(99, 9, 10, 'n');      // 1.000 karakter
+$rCatatan = $id115 ? $admin->post("admin/laporan_detail.php?id=$id115", ['action' => 'status', 'status' => 'ditinjau', 'note' => $catatan115]) : ['isi' => ''];
+$admin->post('admin/kategori_form.php', ['name' => 'BB Kategori 115', 'description' => $isiBaris(49, 9, 10, 'd')]);   // 500 karakter
+$hasil115 = [
+    'kronologi 3000' => $id115 ? $baris('SELECT CHAR_LENGTH(chronology) AS n, LOCATE(CHAR(13), chronology) AS cr FROM reports WHERE report_id = ?', [$id115]) : null,
+    'kronologi 3001 ditolak' => ada(teks($rLebih['isi']), 'Kronologi terlalu panjang') && !tiket_di($rLebih['isi']),
+    'catatan 1000' => [ada(teks($rCatatan['isi']), 'Status berhasil diubah menjadi "Ditinjau"'),
+        (int) $satu('SELECT CHAR_LENGTH(note) FROM status_histories WHERE report_id = ? ORDER BY history_id DESC LIMIT 1', [$id115])],
+    'deskripsi 500' => (int) $satu("SELECT CHAR_LENGTH(description) FROM categories WHERE name = 'BB Kategori 115'"),
+];
+uji('TC-115', 'Baris baru di kronologi, catatan, dan deskripsi dihitung 1 karakter seperti di peramban',
+    $hasil115 === ['kronologi 3000' => ['n' => 3000, 'cr' => 0], 'kronologi 3001 ditolak' => true, 'catatan 1000' => [true, 1000], 'deskripsi 500' => 500],
+    json_encode($hasil115));
+
+// TC-116 verifikasi cepat di detail laporan tidak menimpa pencatat verifikasi jika statusnya sama. Sebelum perbaikan,
+// memilih "Phishing" lagi untuk indikator yang sudah Phishing mengganti verified_at menjadi waktu sekarang.
+$r = $anon->post('lapor.php', bentuk_lapor(['ind_value' => ['bb-uji-116.example/a']]));
+$det116 = 'admin/laporan_detail.php?id=' . $idLaporan(tiket_di($r['isi'])[0] ?? '');
+$ind116 = $idInd('bb-uji-116.example/a');
+$pencatat116 = fn() => $baris('SELECT verification_status AS vs, verified_at AS pada FROM indicators WHERE indicator_id = ?', [$ind116]);
+$verif116 = fn(string $vs) => teks($admin->post($det116, ['action' => 'verify', 'indicator_id' => $ind116, 'verification_status' => $vs])['isi']);
+$langkah116 = ['phishing' => ada($verif116('phishing'), 'diperbarui menjadi "Phishing"')];
+$pdo->prepare("UPDATE indicators SET verified_at = '2026-01-02 03:04:05' WHERE indicator_id = ?")->execute([$ind116]);   // seolah diverifikasi lebih dulu
+$langkah116['phishing lagi'] = [ada($verif116('phishing'), 'tetap "Phishing"'), $pencatat116()];
+$langkah116['bukan phishing'] = ada($verif116('bukan_phishing'), 'diperbarui menjadi "Bukan phishing"') && $pencatat116()['pada'] !== '2026-01-02 03:04:05';
+$langkah116['belum'] = [ada($verif116('belum'), 'diperbarui menjadi "Belum'), $pencatat116()['pada']];
+$langkah116['belum lagi'] = ada($verif116('belum'), 'tetap "Belum');
+uji('TC-116', 'Verifikasi cepat dengan status yang sama tidak menimpa waktu verifikasi',
+    $ind116 > 0 && $langkah116 === [
+        'phishing' => true,
+        'phishing lagi' => [true, ['vs' => 'phishing', 'pada' => '2026-01-02 03:04:05']],
+        'bukan phishing' => true,
+        'belum' => [true, null],
+        'belum lagi' => true,
+    ],
+    json_encode($langkah116));
+
+// TC-117 pencarian indikator di admin juga mencari bentuk normalisasi kata kunci. Data awal: portal-mahasiswa-update.example/verifikasi
+// (url), 6281200001111 (nomor), admin.sso@kampus-verify.example (email). Sebelum perbaikan, kata kunci yang disalin dari tampilan
+// (hxxps://...[.]example), diawali https://, atau nomor 0812-... tidak menemukan apa-apa.
+$cari117 = fn(string $q, string $jenis = '') => $jumlahDari($admin->get('admin/indikator.php?q=' . rawurlencode($q) . ($jenis ? "&type=$jenis" : ''))['isi'], 'Indikator');
+$hasil117 = [
+    'defanged' => $cari117('hxxps://portal-mahasiswa-update[.]example/verifikasi'),
+    'https://' => $cari117('https://portal-mahasiswa-update.example/verifikasi'),
+    'nomor 0812-' => $cari117('0812-0000-1111'),
+    'nomor +62' => $cari117('+62 812 0000 1111'),
+    'email [at] [.]' => $cari117('Admin.SSO[at]kampus-verify[.]example'),
+    'nomor, filter URL' => $cari117('0812-0000-1111', 'url'),
+    'teks biasa' => $cari117('portal-mahasiswa-update'),
+];
+uji('TC-117', 'Pencarian indikator admin menerima bentuk defanged, https://, dan nomor 0812-',
+    $hasil117 === ['defanged' => 1, 'https://' => 1, 'nomor 0812-' => 1, 'nomor +62' => 1, 'email [at] [.]' => 1, 'nomor, filter URL' => 0,
+        'teks biasa' => (int) $satu("SELECT COUNT(*) FROM indicators WHERE value LIKE '%portal-mahasiswa-update%'")],
+    json_encode($hasil117, JSON_UNESCAPED_SLASHES));
 
 /* ================================================================== kiriman berbentuk array (TC-96 .. TC-97) */
 // Form yang diubah sendiri (DevTools, Burp) bisa mengirim name[]=a, bukan name=a.
