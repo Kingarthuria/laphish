@@ -236,7 +236,8 @@ function normalize_indicator(string $type, string $raw): string
             }
             return rtrim(strtolower($host) . $port . buang_pelacak($rest), '/?');
         case 'email':
-            $v = strtolower(str_replace('[.]', '.', $raw));
+            // Titik defanged sama dengan URL: [.], (.), dan {.}. [dot] dan (dot) diubah di bawah (boleh berspasi).
+            $v = strtolower(str_replace(['[.]', '(.)', '{.}'], '.', $raw));
             // Pengirim yang disalin dari Outlook atau Thunderbird berbentuk "Nama" <alamat>: yang dicocokkan alamat di dalam <...>.
             // Nama tampilan tetap tersimpan di raw_value (teks_asli_bermakna() menampilkannya ke admin).
             if (preg_match('#<([^<>]+)>\s*$#', $v, $m)) {
@@ -245,9 +246,9 @@ function normalize_indicator(string $type, string $raw): string
             $v = trim($v, " \t\"'");
             // Tautan email yang disalin bisa membawa mailto: dan ?subject=...; yang dicocokkan hanya alamatnya.
             $v = explode('?', preg_replace('#^mailto:#', '', $v), 2)[0];
-            // Peringatan phishing sering menyamarkan @ menjadi [at] atau (at), dan titik menjadi [dot] atau (dot),
+            // Peringatan phishing sering menyamarkan @ menjadi [at], (at), atau [@], dan titik menjadi [dot] atau (dot),
             // kadang dengan spasi di sekitarnya. Keduanya diterima agar penyamaran @ dan titik diperlakukan sama.
-            $v = preg_replace('#\s*(\[at\]|\(at\))\s*#', '@', $v);
+            $v = preg_replace('#\s*(\[at\]|\(at\)|\[@\])\s*#', '@', $v);
             $v = preg_replace('#\s*(\[dot\]|\(dot\))\s*#', '.', $v);
             return rtrim($v, '.');
         case 'phone':
@@ -355,6 +356,15 @@ const PESAN_FORMAT_INDIKATOR = [
 ];
 
 /**
+ * Pesan untuk nomor yang ditulis bersama keterangan berhuruf, misalnya "0812-3456-7890 (WA 2)" atau "WA: 0812-...".
+ * Normalisasi nomor membuang semua karakter selain angka, sehingga angka di keterangan ikut menjadi bagian nomor
+ * (0812-3456-7890 (WA 2) tersimpan 62812345678902, lalu Cek nomor yang benar menjawab "Belum ada data").
+ * Yang ditolak hanya huruf, bukan semua karakter lain: nomor yang disalin dari WhatsApp bisa membawa karakter
+ * tak terlihat (penanda arah teks) dan spasi khusus, dan karakter itu tetap dibuang seperti sebelumnya.
+ */
+const PESAN_NOMOR_BERKETERANGAN = 'Tulis nomornya saja, tanpa keterangan berhuruf. Contoh: 0812-3456-7890';
+
+/**
  * Validasi nilai yang sudah dinormalisasi. Mengembalikan pesan galat atau null jika valid.
  * $raw adalah teks asli isian. Jika pengguna mengetik sesuatu tetapi hasil normalisasinya kosong (misalnya hanya
  * "https://", tanda kutip, atau "WA" di kolom nomor), pesannya pesan format per jenis, bukan "wajib diisi",
@@ -367,6 +377,10 @@ function validate_indicator(string $type, string $normalized, string $raw = ''):
     }
     if (mb_strlen($normalized) > 500) {
         return 'Nilai indikator terlalu panjang (maksimal 500 karakter).';
+    }
+    // Diperiksa setelah pemeriksaan isian kosong: "WA" atau "abc" saja (tanpa angka) tetap diberi pesan format (TC-140).
+    if ($type === 'phone' && preg_match('/\p{L}/u', $raw)) {
+        return PESAN_NOMOR_BERKETERANGAN;
     }
     switch ($type) {
         case 'url':
