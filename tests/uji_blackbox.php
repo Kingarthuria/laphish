@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-112 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
+ * TC-101 sampai TC-113 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -875,6 +875,27 @@ uji('TC-105', 'Path URL yang hanya beda huruf besar-kecil dianggap alamat berbed
     && $bin('tautan-pendek.example/XY9K') === 1 && $bin('tautan-pendek.example/xY9k') === 1
     && $hasil105['cari xy9k'] === [true, true],
     json_encode($hasil105, JSON_UNESCAPED_SLASHES));
+
+// TC-113 normalisasi tepi: port bawaan :80/:443 dan titik di akhir domain dibuang, [at]/(at) dan mailto: di email
+// dikenali. Port lain tetap disimpan. Perbedaan ini kosmetik, jadi tidak muncul sebagai "Ditulis pelapor".
+$hasil113 = [
+    'cek :443' => $judul($cek('url', 'https://tautan-pendek.example:443/xY9k')['isi']),
+    'cek :80' => $judul($cek('url', 'http://tautan-pendek.example:80/xY9k')['isi']),
+    'cek titik akhir' => $judul($cek('url', 'tautan-pendek.example./xY9k')['isi']),
+];
+$r = $anon->post('lapor.php', bentuk_lapor([
+    'ind_type' => ['email', 'email', 'url'],
+    'ind_value' => ['user[at]bb-uji-113[.]example', 'mailto:User@bb-uji-113.example.?subject=hadiah', 'https://bb-uji-113.example:8080/a'],
+]));
+$id113 = ($t = tiket_di($r['isi'])[0] ?? '') ? $idLaporan($t) : 0;
+$nilai113 = array_column($pdo->query("SELECT i.value FROM report_indicators ri JOIN indicators i ON i.indicator_id = ri.indicator_id WHERE ri.report_id = $id113 ORDER BY i.value")->fetchAll(), 'value');
+$hasil113['indikator laporan'] = $nilai113;
+$hasil113['ditulis pelapor'] = $id113 ? substr_count($admin->get("admin/laporan_detail.php?id=$id113")['isi'], 'Ditulis pelapor:') : -1;
+uji('TC-113', 'Port bawaan, titik di akhir domain, [at], dan mailto: dinormalisasi',
+    $hasil113['cek :443'] === 'Terverifikasi phishing' && $hasil113['cek :80'] === 'Terverifikasi phishing'
+    && $hasil113['cek titik akhir'] === 'Terverifikasi phishing'
+    && $id113 > 0 && $nilai113 === ['bb-uji-113.example:8080/a', 'user@bb-uji-113.example'] && $hasil113['ditulis pelapor'] === 0,
+    json_encode($hasil113, JSON_UNESCAPED_SLASHES));
 
 /* ================================================================== kiriman berbentuk array (TC-96 .. TC-97) */
 // Form yang diubah sendiri (DevTools, Burp) bisa mengirim name[]=a, bukan name=a.

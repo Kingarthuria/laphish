@@ -128,6 +128,19 @@ function buang_pelacak(string $rest): string
     return substr($rest, 0, $tanya) . ($sisa ? '?' . implode('&', $sisa) : '');
 }
 
+/**
+ * Pisahkan nama domain dan port. Titik di akhir domain (contoh.example.) dibuang karena peramban membuka situs yang sama.
+ * Port bawaan :80 dan :443 juga dibuang: http:// dan https:// sudah dibuang saat normalisasi, jadi contoh.example:443/login
+ * dan contoh.example/login adalah alamat yang sama. Port lain (misalnya :8080) tetap disimpan.
+ * @return array{0: string, 1: string} [nama domain, port dengan titik dua atau string kosong]
+ */
+function pisah_port(string $host): array
+{
+    preg_match('#^(.*?)(:\d+)?$#', $host, $m);
+    $port = $m[2] ?? '';
+    return [rtrim($m[1], '.'), $port === ':80' || $port === ':443' ? '' : $port];
+}
+
 /** Normalisasi nilai indikator sesuai docs/02a_desain_database.md bagian 8. */
 function normalize_indicator(string $type, string $raw): string
 {
@@ -146,15 +159,21 @@ function normalize_indicator(string $type, string $raw): string
                 $host = substr($host, $at + 1);
             }
             $host = preg_replace('#^www\.#i', '', $host);
+            [$host, $port] = pisah_port($host);
             // Domain berhuruf non-Latin (misalnya "а" Kiril yang mirip "a" Latin) diubah ke punycode (xn--...),
             // bentuk yang juga dipakai peramban, sehingga alamat tiruan terlihat berbeda dari aslinya.
             // Butuh ekstensi intl; tanpa ekstensi itu nilainya dibiarkan dan ditolak oleh validate_indicator().
             if (preg_match('/[^\x00-\x7F]/', $host) && function_exists('idn_to_ascii')) {
                 $host = idn_to_ascii($host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46) ?: $host;
             }
-            return rtrim(strtolower($host) . buang_pelacak($rest), '/?');
+            return rtrim(strtolower($host) . $port . buang_pelacak($rest), '/?');
         case 'email':
-            return strtolower(str_replace('[.]', '.', $raw));
+            $v = strtolower(str_replace('[.]', '.', $raw));
+            // Tautan email yang disalin bisa membawa mailto: dan ?subject=...; yang dicocokkan hanya alamatnya.
+            $v = explode('?', preg_replace('#^mailto:#', '', $v), 2)[0];
+            // Peringatan phishing sering menyamarkan @ menjadi [at] atau (at), kadang dengan spasi di sekitarnya.
+            $v = preg_replace('#\s*(\[at\]|\(at\))\s*#', '@', $v);
+            return rtrim($v, '.');
         case 'phone':
             // Awalan + atau 00 berarti nomor ditulis lengkap dengan kode negara
             $international = str_starts_with($raw, '+') || str_starts_with($raw, '00');
@@ -213,9 +232,14 @@ function teks_asli_bermakna(string $type, string $raw, string $value): bool
     switch ($type) {
         case 'url':
             $r = preg_replace('#^www\.#i', '', preg_replace('#^https?://#i', '', $raw));
+            // Titik di akhir domain dan port bawaan :80/:443 juga kosmetik.
+            $cut = strcspn($r, '/?#');
+            [$host, $port] = pisah_port(substr($r, 0, $cut));
+            $r = $host . $port . substr($r, $cut);
             return strtolower(rtrim($r, '/?')) !== strtolower($value);
         case 'email':
-            return strtolower($raw) !== $value;
+            // Semua perbedaan email kosmetik: huruf besar-kecil, [.], [at]/(at), mailto: dan ?subject=, titik di akhir.
+            return normalize_indicator('email', $raw) !== $value;
         case 'phone':
             return (bool) preg_match('/[^0-9\s+\-().]/', $raw);
     }

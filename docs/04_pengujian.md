@@ -3,7 +3,7 @@
 Proyek: **LaPhish: Lapor dan Cek Phishing di Kampus**
 Dasar: kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 di `01_analisis_kebutuhan.md`.
 
-Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP, tabel detail laporan admin yang rusak di layar sempit, dan klik ganda yang membuat dua laporan (bagian 11). Ditambah TC-96 sampai TC-100. Terakhir, simulasi tanya jawab penguji menghasilkan perubahan tampilan, termasuk grafik di dashboard (bagian 12). Ditambah TC-101 sampai TC-103, dan TC-44 serta TC-45 diperluas. Tinjauan QA ketiga menemukan kode tiket yang ditempel dengan spasi terpotong di kolom Lacak (bagian 13), pencocokan path URL yang tidak membedakan huruf besar-kecil (bagian 14), laporan Tidak valid berindikator Phishing tanpa pengingat (bagian 15), halaman kode tiket tanpa tombol salin (bagian 16), teks asli pelapor yang tidak pernah ditampilkan (bagian 17), form Lapor yang tidak menandai kolom yang salah (bagian 18), data pelapor yang tetap tersimpan setelah laporannya dihapus (bagian 19), id berbentuk array yang terbaca sebagai id 1 (bagian 20), dan galat form kategori yang selalu ditaruh di bawah kolom Nama (bagian 21). Ditambah TC-104 sampai TC-112. **Total 112 kasus tercatat, 1 dicabut (TC-36), 111 berlaku, 111 lulus.** Data awal diperbesar menjadi 116 laporan (bagian 12). Hasil aktual di bagian 2 sampai 11 tetap dicatat seperti saat diuji pada data lama (42 laporan). Skrip otomatis `tests/uji_blackbox.php` (97 kasus HTTP) terakhir dijalankan 2026-12-04 pada data baru, setelah galat form kategori ditaruh di bawah kolomnya: **97 dari 97 lulus**.
+Status: **selesai** (2026-11-20). **58 kasus uji, 58 lulus.** Diuji ulang pada 2026-11-21 setelah nama aplikasi diganti menjadi LaPhish (URL, database, dan file SQL baru): 54 kasus HTTP serta TC-11 dan TC-12 tetap lulus. Diuji ulang lagi pada 2026-11-21 setelah perubahan tampilan (bagian 8): 58 kasus awal tetap lulus, ditambah 9 kasus baru (TC-59 sampai TC-67) untuk pembagian halaman dan perilaku formulir. TC-35, TC-68, TC-69, dan TC-70 sampai TC-73 dijalankan 2026-11-21 setelah edit laporan dibatasi pada kategori dan kanal (lihat catatan di bagian 8). Pada 2026-12-03 enam temuan tinjauan QA diperbaiki (bagian 9): masukan indikator, nomor luar negeri, halaman kode tiket, pemilik domain di bedah alamat, sinkron status laporan dengan indikator, dan parameter pelacak. Ditambah TC-75 sampai TC-88, dan harapan TC-73 diubah. Lalu, pada hari yang sama, lima kekurangan sebelum pengumpulan diperbaiki (bagian 10): riwayat status kembar, status Baru dari admin, tanda `%` dan `_` di pencarian admin, keluar lewat GET, dan peringatan per domain di Cek. Ditambah TC-89 sampai TC-95, dan TC-31 diubah. Lalu tinjauan QA kedua menemukan kiriman form berbentuk array yang memunculkan pesan galat PHP, tabel detail laporan admin yang rusak di layar sempit, dan klik ganda yang membuat dua laporan (bagian 11). Ditambah TC-96 sampai TC-100. Terakhir, simulasi tanya jawab penguji menghasilkan perubahan tampilan, termasuk grafik di dashboard (bagian 12). Ditambah TC-101 sampai TC-103, dan TC-44 serta TC-45 diperluas. Tinjauan QA ketiga menemukan kode tiket yang ditempel dengan spasi terpotong di kolom Lacak (bagian 13), pencocokan path URL yang tidak membedakan huruf besar-kecil (bagian 14), laporan Tidak valid berindikator Phishing tanpa pengingat (bagian 15), halaman kode tiket tanpa tombol salin (bagian 16), teks asli pelapor yang tidak pernah ditampilkan (bagian 17), form Lapor yang tidak menandai kolom yang salah (bagian 18), data pelapor yang tetap tersimpan setelah laporannya dihapus (bagian 19), id berbentuk array yang terbaca sebagai id 1 (bagian 20), galat form kategori yang selalu ditaruh di bawah kolom Nama (bagian 21), dan kasus tepi normalisasi: port bawaan, titik di akhir domain, `[at]`, dan `mailto:` (bagian 22). Ditambah TC-104 sampai TC-113. **Total 113 kasus tercatat, 1 dicabut (TC-36), 112 berlaku, 112 lulus.** Data awal diperbesar menjadi 116 laporan (bagian 12). Hasil aktual di bagian 2 sampai 11 tetap dicatat seperti saat diuji pada data lama (42 laporan). Skrip otomatis `tests/uji_blackbox.php` (98 kasus HTTP) terakhir dijalankan 2026-12-04 pada data baru, setelah kasus tepi normalisasi diperbaiki: **98 dari 98 lulus**.
 
 ## 1. Metode
 
@@ -114,7 +114,8 @@ Status: **Lulus** jika hasil aktual sama dengan hasil yang diharapkan.
 | Data pelapor saat laporan dihapus, TC-110 (bagian 19) | 1 | 0 | 1 | 1 |
 | Id berbentuk array, TC-111 (bagian 20) | 1 | 0 | 1 | 1 |
 | Posisi galat form kategori, TC-112 (bagian 21) | 1 | 0 | 1 | 1 |
-| **Total** | **112** | **1** | **111** | **111** |
+| Kasus tepi normalisasi, TC-113 (bagian 22) | 1 | 0 | 1 | 1 |
+| **Total** | **113** | **1** | **112** | **112** |
 
 Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8 dan 9. Sebelum 2026-12-03 baris bagian 8 di tabel ini tertulis 15 kasus (TC-59 sampai TC-73) dan belum menghitung TC-74, sehingga totalnya tidak sama dengan keterangan di awal dokumen. Angkanya sudah dibetulkan.
 
@@ -596,3 +597,35 @@ Tinjauan QA ketiga menemukan bahwa form kategori menggabungkan semua pesan galat
 - **Galat sistem diperiksa sekali, bukan lewat TC:** galat database tidak bisa dipicu lewat HTTP tanpa merusak database. Di kedua form ditaruh `throw new PDOException(...)` sementara sebelum kueri simpan, lalu form dikirim sebagai admin. Hasilnya: kotak "... gagal disimpan karena gangguan sistem." tampil di atas form dan tidak ada kolom yang ditandai (`is-invalid` 0 kali). Kedua berkas lalu dipulihkan (diperiksa dengan `cmp`), dan tidak ada data uji yang tersimpan.
 - **TC-46 sampai TC-51 dan TC-97 tetap lulus:** pesan "Nama kategori sudah ada." dan galat nama kanal tetap di bawah kolom Nama.
 - **Layanan XAMPP sempat mati:** saat skrip pertama akan dijalankan, Apache dan MariaDB tidak berjalan (XAMPP tertutup). Keduanya dinyalakan lagi lewat XAMPP Control Panel, lalu skrip dijalankan dari awal.
+
+## 22. Uji setelah kasus tepi normalisasi diperbaiki (2026-12-04)
+
+Tinjauan QA ketiga menemukan empat bentuk masukan yang tidak dinormalisasi:
+
+| Masukan | Sebelum perbaikan | Akibat |
+|---|---|---|
+| `https://contoh.example:443/login`, `http://contoh.example:80/login` | Tersimpan dengan port (`contoh.example:443/login`) | Menjadi indikator berbeda dari `contoh.example/login`, padahal alamatnya sama. Cek tidak menemukan indikator yang sudah terverifikasi |
+| `https://contoh.example./login` (titik di akhir domain) | Ditolak, "Format URL tidak dikenali" | Alamat yang dibuka peramban dengan normal tidak bisa dicek atau dilaporkan |
+| `user[at]contoh[.]example`, `user(at)contoh.example` | Ditolak, "Format email tidak valid" | Bentuk penyamaran email yang umum di peringatan phishing tidak bisa dicek |
+| `mailto:user@contoh.example`, `user@contoh.example.` | Ditolak | Tautan email yang disalin tidak bisa dicek |
+
+| Berkas | Perubahan |
+|---|---|
+| `includes/helpers.php` | Fungsi baru `pisah_port()`: memisahkan nama domain dan port, membuang titik di akhir domain, dan membuang port `:80` dan `:443`. Keduanya dibuang tanpa melihat `http`/`https`, karena awalan itu memang sudah dibuang saat normalisasi. Port lain (misalnya `:8080`) tetap disimpan. Untuk email, `mailto:` beserta `?subject=...` dibuang, `[at]` dan `(at)` (dengan atau tanpa spasi, huruf besar atau kecil) menjadi `@`, dan titik di akhir dibuang. `teks_asli_bermakna()` menganggap semua perbedaan ini kosmetik, jadi tidak muncul sebagai "Ditulis pelapor" |
+| `tests/uji_blackbox.php` | TC-113 |
+
+| ID | Kebutuhan | Skenario | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|---|---|
+| TC-113 | FR-02, FR-05, NFR-07 | Port bawaan, titik di akhir domain, `[at]`, dan `mailto:` dinormalisasi | Cek `https://tautan-pendek.example:443/xY9k`, `http://tautan-pendek.example:80/xY9k`, dan `tautan-pendek.example./xY9k` (data awal: `tautan-pendek.example/xY9k` terverifikasi phishing). Lapor dengan email `user[at]bb-uji-113[.]example`, email `mailto:User@bb-uji-113.example.?subject=hadiah`, dan URL `https://bb-uji-113.example:8080/a` | Ketiga Cek: "Terverifikasi phishing". Laporan menyimpan 2 indikator: `user@bb-uji-113.example` (kedua email menjadi satu) dan `bb-uji-113.example:8080/a` (port lain tetap). Detail laporan tidak menampilkan "Ditulis pelapor" karena perbedaannya kosmetik | Sesuai harapan | Lulus |
+
+**Hasil:** skrip 98 dari 98 lulus pada data awal, lalu database diimpor ulang. **Total 113 tercatat, 1 dicabut, 112 berlaku, 112 lulus.**
+
+### Catatan
+
+- **Uji kepekaan:** dua kerusakan dipasang satu per satu, lalu dipulihkan. Keduanya membuat TC-113 gagal (97 dari 98).
+  - `helpers.php` versi sebelum perbaikan: Cek dengan `:443` dan `:80` memberi "Belum ada data", Cek dengan titik di akhir ditolak, dan laporannya ditolak.
+  - Hanya aturan teks asli email yang dikembalikan ke cara lama: "Ditulis pelapor" muncul untuk `user[at]...`.
+- **Data awal tidak berubah:** tidak ada indikator dengan port, titik di akhir domain, atau `mailto:`, dan tidak ada teks asli dengan `[at]`, `(at)`, `mailto:`, `:80`, atau `:443`.
+- **Efek samping:** domain berhuruf non-Latin yang ditulis dengan port (misalnya `kаmpus.example:443`) sebelumnya ditolak, karena port ikut diubah ke punycode dan gagal. Kini port dipisah lebih dulu, jadi alamat itu diterima sebagai `xn--kmpus-4ve.example`.
+- **Alat bedah alamat di beranda tidak diubah:** `assets/js/bedah_alamat.js` hanya menampilkan potongan alamat dan sudah menampilkan port sebagai bagian terpisah. Alamat dengan titik di akhir domain masih ditolak di sana.
+- **TC-21 sampai TC-25, TC-80, dan TC-108 tetap lulus.**
