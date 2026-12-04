@@ -119,11 +119,17 @@ const INDICATOR_TYPES = ['url' => 'URL', 'email' => 'Email', 'phone' => 'Nomor']
  * Kebalikan dari defang(): "[.]" menjadi "." dan "hxxp" di awal menjadi "http".
  * Peringatan phishing (dan aplikasi ini sendiri) sering menulis alamat dalam bentuk defanged,
  * jadi nilai yang disalin dari sana tetap bisa dicek dan dilaporkan.
- * Aturannya sama dengan parse() di assets/js/bedah_alamat.js.
+ * Bentuk lain yang juga umum ikut dikenali: titik sebagai (.), {.}, [dot], atau (dot), dan "://" sebagai [://] atau [:]//.
+ * Email sudah menerima [dot] dan (dot) (normalize_indicator()), jadi URL kini menerima bentuk yang sama.
+ * "hxxp" juga dikenali jika alamatnya diawali tanda < atau tanda kutip (dibuang buang_tanda_akhir()).
+ * Aturannya sama dengan refang() di assets/js/bedah_alamat.js.
  */
+const BENTUK_DEFANG = ['[.]' => '.', '(.)' => '.', '{.}' => '.', '[dot]' => '.', '(dot)' => '.', '[://]' => '://', '[:]' => ':'];
+
 function refang(string $value): string
 {
-    return preg_replace('#^hxxp#i', 'http', str_replace('[.]', '.', $value));
+    $v = str_ireplace(array_keys(BENTUK_DEFANG), array_values(BENTUK_DEFANG), $value);
+    return preg_replace('#^([<"\']*)hxxp#i', '$1http', $v);
 }
 
 /**
@@ -143,13 +149,17 @@ function garis_miring_url(string $value): string
  * Tautan sering disalin dari akhir kalimat ("Klik https://situs.example/login."), dan tanpa ini alamat yang sama
  * tersimpan dua kali (dengan dan tanpa titik), sehingga Cek alamat yang bersih menjawab "Belum ada data".
  * Akibatnya, alamat yang memang berakhir dengan tanda itu dicocokkan tanpa tanda tersebut. Teks asli tetap di raw_value.
+ * Pembungkus alamat juga dibuang: tanda < > (email teks biasa menulis tautan sebagai <https://...>) dan tanda kutip
+ * (alamat yang disalin dari kode HTML atau kalimat berkutip). Tanpa ini, alamat phishing yang sudah terverifikasi
+ * dijawab "Belum ada data" hanya karena ada " atau > di akhirnya.
  * Aturannya sama dengan buangTandaAkhir() di assets/js/bedah_alamat.js.
  */
 function buang_tanda_akhir(string $value): string
 {
+    $value = ltrim($value, '<"\'');
     while ($value !== '') {
         $akhir = substr($value, -1);
-        if (str_contains('.,;:!', $akhir) || ($akhir === ')' && !str_contains($value, '('))) {
+        if (str_contains('.,;:!"\'>', $akhir) || ($akhir === ')' && !str_contains($value, '('))) {
             $value = substr($value, 0, -1);
             continue;
         }
@@ -227,6 +237,12 @@ function normalize_indicator(string $type, string $raw): string
             return rtrim(strtolower($host) . $port . buang_pelacak($rest), '/?');
         case 'email':
             $v = strtolower(str_replace('[.]', '.', $raw));
+            // Pengirim yang disalin dari Outlook atau Thunderbird berbentuk "Nama" <alamat>: yang dicocokkan alamat di dalam <...>.
+            // Nama tampilan tetap tersimpan di raw_value (teks_asli_bermakna() menampilkannya ke admin).
+            if (preg_match('#<([^<>]+)>\s*$#', $v, $m)) {
+                $v = $m[1];
+            }
+            $v = trim($v, " \t\"'");
             // Tautan email yang disalin bisa membawa mailto: dan ?subject=...; yang dicocokkan hanya alamatnya.
             $v = explode('?', preg_replace('#^mailto:#', '', $v), 2)[0];
             // Peringatan phishing sering menyamarkan @ menjadi [at] atau (at), dan titik menjadi [dot] atau (dot),
@@ -289,7 +305,13 @@ function varian_cari_indikator(string $q): array
  */
 function pesan_url_mirip_email(string $type, string $raw): ?string
 {
-    if ($type !== 'url' || !preg_match('#^(mailto:)?[^\s/\\\\?\#@:]+@[^\s/\\\\?\#@:]+$#i', trim(refang($raw)))) {
+    $v = trim(refang($raw));
+    // Bentuk "Nama" <alamat> dari kolom pengirim: yang diperiksa alamat di dalam <...>. Tanpa ini, sejak pembungkus < >
+    // dibuang saat normalisasi URL (TC-136), "Bagian Akademik" <penipu@gmail.com> terbaca sebagai URL gmail.com.
+    if (preg_match('#<([^<>]*)>\s*$#', $v, $m)) {
+        $v = trim($m[1]);
+    }
+    if ($type !== 'url' || !preg_match('#^(mailto:)?[^\s/\\\\?\#@:<>"\']+@[^\s/\\\\?\#@:<>"\']+$#i', trim($v, '"\''))) {
         return null;
     }
     return 'Ini terlihat seperti alamat email. Jika ini email, pilih jenis Email. Jika ini tautan, tulis lengkap dengan https://.';
@@ -329,6 +351,8 @@ function validate_indicator(string $type, string $normalized): ?string
  */
 function teks_asli_bermakna(string $type, string $raw, string $value): bool
 {
+    // Email dibandingkan lewat normalize_indicator() dengan teks aslinya (refang() mengubah [dot] tanpa spasi di sekitarnya).
+    $asli = $raw;
     $raw = trim(refang($raw));
     switch ($type) {
         case 'url':
@@ -339,8 +363,10 @@ function teks_asli_bermakna(string $type, string $raw, string $value): bool
             $r = $host . $port . substr($r, $cut);
             return strtolower(rtrim($r, '/?')) !== strtolower($value);
         case 'email':
-            // Semua perbedaan email kosmetik: huruf besar-kecil, [.], [at]/(at), [dot]/(dot), mailto: dan ?subject=, titik di akhir.
-            return normalize_indicator('email', $raw) !== $value;
+            // Perbedaan email kosmetik: huruf besar-kecil, [.], [at]/(at), [dot]/(dot), mailto: dan ?subject=, titik di akhir,
+            // serta tanda <...> tanpa nama. Nama tampilan di depan <...> ("Bagian Akademik" <...>) dihitung bermakna:
+            // nama yang diaku pengirim membantu admin menilai penyamarannya.
+            return normalize_indicator('email', $asli) !== $value || (bool) preg_match('#\S\s*<[^<>]+>\s*$#', $asli);
         case 'phone':
             return (bool) preg_match('/[^0-9\s+\-().]/', $raw);
     }

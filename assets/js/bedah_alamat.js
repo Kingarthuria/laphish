@@ -43,17 +43,36 @@
     return text.replace(/^http/i, 'hxxp').replace(/\./g, '[.]');
   }
 
-  // Tanda baca yang ikut tersalin di akhir alamat (dari akhir kalimat): . , ; : ! dan ) tanpa pasangan (.
-  // Sama dengan buang_tanda_akhir() di PHP.
+  // Bentuk defanged: titik sebagai [.], (.), {.}, [dot], atau (dot), "://" sebagai [://] atau [:]//, dan hxxp di awal
+  // (juga setelah tanda < atau kutip). Sama dengan refang() dan BENTUK_DEFANG di PHP.
+  function refang(s) {
+    return s.replace(/\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\)/gi, '.').replace(/\[:\/\/\]/g, '://').replace(/\[:\]/g, ':')
+      .replace(/^([<"']*)hxxp/i, '$1http');
+  }
+
+  // Pembungkus < dan kutip di awal, lalu tanda baca yang ikut tersalin di akhir alamat (dari akhir kalimat):
+  // . , ; : ! " ' > dan ) tanpa pasangan (. Sama dengan buang_tanda_akhir() di PHP.
   function buangTandaAkhir(s) {
-    while (s && ('.,;:!'.indexOf(s.slice(-1)) !== -1 || (s.slice(-1) === ')' && s.indexOf('(') === -1))) {
+    s = s.replace(/^[<"']+/, '');
+    while (s && ('.,;:!"\'>'.indexOf(s.slice(-1)) !== -1 || (s.slice(-1) === ')' && s.indexOf('(') === -1))) {
       s = s.slice(0, -1);
     }
     return s;
   }
 
+  // Alamat email polos (nama@domain, tanpa https:// dan tanpa jalur) bukan tautan. Sama dengan pesan_url_mirip_email()
+  // di PHP, sehingga beranda dan Cek sama-sama menolaknya. Beranda tidak punya pilihan jenis, jadi petunjuknya
+  // mengarah ke halaman Cek.
+  var PESAN_EMAIL = 'Ini terlihat seperti alamat email. Untuk mengecek email, buka halaman Cek dan pilih jenis Email. Jika ini tautan, tulis lengkap dengan https://.';
+  function miripEmail(raw) {
+    var v = refang(raw).trim();
+    var m = v.match(/<([^<>]*)>\s*$/); // "Nama" <alamat>: yang diperiksa alamat di dalam <...>
+    if (m) v = m[1].trim();
+    return /^(mailto:)?[^\s\/\\?#@:<>"']+@[^\s\/\\?#@:<>"']+$/i.test(v.replace(/^["']+|["']+$/g, ''));
+  }
+
   function parse(raw) {
-    var s = buangTandaAkhir(raw.trim().replace(/\[\.\]/g, '.').replace(/^hxxp/i, 'http'));
+    var s = buangTandaAkhir(refang(raw.trim()));
     if (!s) return null;
     // Garis miring terbalik (\) sebelum ? atau # dibaca peramban sebagai /, sama dengan garis_miring_url() di PHP.
     // Tanpa ini, https://situs-jahat.example\@kampus.ac.id tampak milik kampus.ac.id.
@@ -109,6 +128,10 @@
     var p = parse(raw);
     // Satu-satunya teks di bawah alamat: pesan bila masukan belum berupa alamat. Selain itu cukup bagian-bagian alamatnya.
     verdict.textContent = '';
+    if (miripEmail(raw)) {
+      verdict.textContent = PESAN_EMAIL;
+      return;
+    }
     if (!p) {
       verdict.textContent = 'Tautan belum lengkap. Contoh: https://nama-situs.com/halaman';
       return;

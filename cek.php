@@ -130,7 +130,8 @@ require __DIR__ . '/includes/layout_publik_atas.php';
             <div class="res res-orange" role="status">
                 <div class="t fw-bold fs-5">Tercatat, masih ditinjau</div>
                 <?= $valueBlock ?>
-                <div class="mb-2"><?= $result['reports'] > 0 ? 'Sudah dilaporkan (' . $result['reports'] . ' laporan) dan' : 'Sudah tercatat dan' ?> sedang diperiksa unit TI. Tetap waspada.</div>
+                <?php // Tanpa laporan (ditambah admin dari peringatan resmi, atau laporannya sudah dihapus) belum tentu sedang diperiksa ?>
+                <div class="mb-2"><?= $result['reports'] > 0 ? 'Sudah dilaporkan (' . $result['reports'] . ' laporan) dan sedang diperiksa unit TI.' : 'Sudah tercatat, tetapi belum diputuskan unit TI.' ?> Tetap waspada.</div>
                 <?php if ($domainBlock): ?><div class="mb-3"><?= $domainBlock ?></div><?php endif; ?>
                 <div class="small mb-2">Anda juga menerima ini? Laporkan agar unit TI tahu ada korban lain.</div>
                 <?= $laporBlock ?>

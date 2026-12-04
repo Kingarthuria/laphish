@@ -108,6 +108,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Nama dan email pelapor tidak disimpan lebih lama dari yang diperlukan: setelah laporannya dihapus,
             // baris pelapor ikut dihapus jika tidak dipakai laporan lain (satu email bisa punya beberapa laporan).
             $pdo->beginTransaction();
+            // Indikator "Belum" yang hanya dipakai laporan ini tetap tersimpan tanpa laporan, dan Cek tetap menjawab
+            // "Tercatat, masih ditinjau". Jumlahnya disebut di pesan agar admin bisa menandai atau menghapusnya.
+            $sisa = $pdo->prepare(
+                "SELECT COUNT(*) FROM report_indicators ri JOIN indicators i ON i.indicator_id = ri.indicator_id
+                 WHERE ri.report_id = ? AND i.verification_status = 'belum'
+                   AND NOT EXISTS (SELECT 1 FROM report_indicators r2 WHERE r2.indicator_id = ri.indicator_id AND r2.report_id <> ?)"
+            );
+            $sisa->execute([$id, $id]);
+            $belumTanpaLaporan = (int) $sisa->fetchColumn();
             $pdo->prepare('DELETE FROM reports WHERE report_id = ?')->execute([$id]);
             $pelaporTerhapus = false;
             if ($report['reporter_id'] !== null) {
@@ -117,7 +126,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $pdo->commit();
             flash('sukses', 'Laporan ' . $report['ticket_code'] . ' berhasil dihapus beserta riwayatnya'
-                . ($pelaporTerhapus ? ' dan data pelapornya' : '') . '. Indikatornya tetap tersimpan.');
+                . ($pelaporTerhapus ? ' dan data pelapornya' : '') . '. Indikatornya tetap tersimpan.'
+                . ($belumTanpaLaporan > 0 ? ' ' . $belumTanpaLaporan . ' indikator berstatus Belum kini tidak punya laporan dan masih tampil "Tercatat, masih ditinjau" di Cek. Tandai atau hapus di halaman Indikator (saring status Belum).' : ''));
             redirect('admin/laporan.php');
         }
     } catch (PDOException $e) {
