@@ -4,12 +4,12 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-121 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
- * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74, TC-81, TC-98 sampai TC-100, TC-122) tidak ada di sini.
+ * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74, TC-81, TC-98 sampai TC-100, TC-122, TC-126) tidak ada di sini.
  *
  * Cara pakai (aplikasi sudah berjalan di XAMPP, database berisi data awal):
  *   php tests/uji_blackbox.php
@@ -547,7 +547,7 @@ uji('TC-40', 'Verifikasi indikator dari detail laporan',
 // Halaman Edit tidak menampilkan tombol Hapus, hanya alasannya; kiriman langsung tetap ditolak server
 $nPakai = (int) $satu('SELECT COUNT(*) FROM report_indicators WHERE indicator_id = ?', [$ind['indicator_id']]);
 $form = $admin->get('admin/indikator_form.php?id=' . $ind['indicator_id'])['isi'];
-$r = $admin->post('admin/indikator.php', ['action' => 'delete', 'id' => $ind['indicator_id']]);
+$r = $admin->post('admin/indikator.php', ['action' => 'delete', 'konfirmasi' => '1', 'id' => $ind['indicator_id']]);
 uji('TC-44', 'Menghapus indikator yang masih menjadi bukti laporan', ada($form, "Dipakai $nPakai laporan, jadi tidak bisa dihapus") && !ada($form, 'value="delete"')
     && ada($r['isi'], 'tidak bisa dihapus karena masih menjadi bukti') && (int) $satu('SELECT COUNT(*) FROM indicators WHERE indicator_id = ?', [$ind['indicator_id']]) === 1);
 
@@ -564,12 +564,12 @@ $admin->get("admin/indikator.php?action=delete&id=$idAdm");
 uji('TC-53', 'Menghapus lewat link GET', (int) $satu('SELECT COUNT(*) FROM indicators WHERE indicator_id = ?', [$idAdm]) === 1);
 // Tombol Hapus ada di halaman Edit indikator yang belum dipakai laporan
 $form = $admin->get("admin/indikator_form.php?id=$idAdm")['isi'];
-$r = $admin->post('admin/indikator.php', ['action' => 'delete', 'id' => $idAdm]);
+$r = $admin->post('admin/indikator.php', ['action' => 'delete', 'konfirmasi' => '1', 'id' => $idAdm]);
 uji('TC-45', 'Menghapus indikator yang tidak dipakai', ada($form, 'value="delete"') && ada($form, "name=\"id\" value=\"$idAdm\"") && (int) $satu('SELECT COUNT(*) FROM indicators WHERE indicator_id = ?', [$idAdm]) === 0);
 
 // TC-37 hapus laporan (laporan TC-02)
 $ni = $hitung('indicators');
-$r = $admin->post("admin/laporan_detail.php?id=$id02", ['action' => 'delete']);
+$r = $admin->post("admin/laporan_detail.php?id=$id02", ['action' => 'delete', 'konfirmasi' => '1']);
 uji('TC-37', 'Menghapus laporan',
     ada($r['isi'], 'berhasil dihapus') && $idLaporan($T02) === 0
     && (int) $satu('SELECT COUNT(*) FROM report_indicators WHERE report_id = ?', [$id02]) === 0
@@ -589,11 +589,11 @@ $idPelapor110 = (int) $satu('SELECT reporter_id FROM reporters WHERE email = ?',
 $adaPelapor110 = fn(): int => (int) $satu('SELECT COUNT(*) FROM reporters WHERE reporter_id = ?', [$idPelapor110]);
 $siap110 = $idPelapor110 > 0 && $id110[0] > 0 && $id110[1] > 0
     && (int) $satu('SELECT COUNT(*) FROM reports WHERE reporter_id = ?', [$idPelapor110]) === 2;
-$r1 = $siap110 ? $admin->post("admin/laporan_detail.php?id={$id110[0]}", ['action' => 'delete']) : ['isi' => ''];
+$r1 = $siap110 ? $admin->post("admin/laporan_detail.php?id={$id110[0]}", ['action' => 'delete', 'konfirmasi' => '1']) : ['isi' => ''];
 $tahap1 = $idLaporan($T110[0]) === 0 && $adaPelapor110() === 1
     && (int) $satu('SELECT reporter_id FROM reports WHERE report_id = ?', [$id110[1]]) === $idPelapor110
     && ada($r1['isi'], 'berhasil dihapus') && !ada($r1['isi'], 'dan data pelapornya');
-$r2 = $siap110 ? $admin->post("admin/laporan_detail.php?id={$id110[1]}", ['action' => 'delete']) : ['isi' => ''];
+$r2 = $siap110 ? $admin->post("admin/laporan_detail.php?id={$id110[1]}", ['action' => 'delete', 'konfirmasi' => '1']) : ['isi' => ''];
 $tahap2 = $idLaporan($T110[1]) === 0 && $adaPelapor110() === 0 && ada($r2['isi'], 'dan data pelapornya');
 uji('TC-110', 'Data pelapor ikut dihapus bersama laporan terakhirnya',
     $siap110 && $tahap1 && $tahap2, json_encode(['siap' => $siap110, 'tahap1' => $tahap1, 'tahap2' => $tahap2]));
@@ -605,20 +605,20 @@ $r2 = $admin->post("admin/kategori_form.php?id=$idK", ['name' => 'BB Kategori 2'
 uji('TC-46', 'Menambah dan mengubah kategori', $idK > 0 && ada($r['isi'], 'berhasil ditambahkan') && ada($r2['isi'], 'berhasil diperbarui') && $satu('SELECT name FROM categories WHERE category_id = ?', [$idK]) === 'BB Kategori 2');
 $r = $admin->post('admin/kategori_form.php', ['name' => 'Pencurian akun', 'description' => '']);
 uji('TC-47', 'Menambah kategori dengan nama yang sudah ada', ada($r['isi'], 'Nama kategori sudah ada.'));
-$r = $admin->post('admin/kategori.php', ['action' => 'delete', 'id' => $kat['Pencurian akun']]);
+$r = $admin->post('admin/kategori.php', ['action' => 'delete', 'konfirmasi' => '1', 'id' => $kat['Pencurian akun']]);
 uji('TC-48', 'Menghapus kategori yang masih dipakai', ada($r['isi'], 'tidak bisa dihapus karena masih dipakai') && (int) $satu('SELECT COUNT(*) FROM categories WHERE category_id = ?', [$kat['Pencurian akun']]) === 1);
-$r = $admin->post('admin/kategori.php', ['action' => 'delete', 'id' => $idK]);
+$r = $admin->post('admin/kategori.php', ['action' => 'delete', 'konfirmasi' => '1', 'id' => $idK]);
 uji('TC-49', 'Menghapus kategori yang tidak dipakai', ada($r['isi'], 'berhasil dihapus') && (int) $satu('SELECT COUNT(*) FROM categories WHERE category_id = ?', [$idK]) === 0);
 
 $a = $admin->post('admin/kanal_form.php', ['name' => 'BB Kanal']);
 $idC = (int) $satu("SELECT channel_id FROM channels WHERE name = 'BB Kanal'");
 $b = $admin->post("admin/kanal_form.php?id=$idC", ['name' => 'BB Kanal 2']);
 $c2 = $admin->post('admin/kanal_form.php', ['name' => 'WhatsApp']);
-$d = $admin->post('admin/kanal.php', ['action' => 'delete', 'id' => $idC]);
+$d = $admin->post('admin/kanal.php', ['action' => 'delete', 'konfirmasi' => '1', 'id' => $idC]);
 uji('TC-50', 'Menambah, mengubah, menambah nama ganda, dan menghapus kanal',
     $idC > 0 && ada($a['isi'], 'berhasil ditambahkan') && ada($b['isi'], 'berhasil diperbarui') && ada($c2['isi'], 'Nama kanal sudah ada.')
     && ada($d['isi'], 'berhasil dihapus') && (int) $satu('SELECT COUNT(*) FROM channels WHERE channel_id = ?', [$idC]) === 0);
-$r = $admin->post('admin/kanal.php', ['action' => 'delete', 'id' => $kan['WhatsApp']]);
+$r = $admin->post('admin/kanal.php', ['action' => 'delete', 'konfirmasi' => '1', 'id' => $kan['WhatsApp']]);
 uji('TC-51', 'Menghapus kanal yang masih dipakai', ada($r['isi'], 'tidak bisa dihapus karena masih dipakai') && (int) $satu('SELECT COUNT(*) FROM channels WHERE channel_id = ?', [$kan['WhatsApp']]) === 1);
 
 // TC-52 SQL injection di kolom cari
@@ -1134,7 +1134,7 @@ $rE = $admin->post("admin/laporan_edit.php?id={$lap111['report_id']}", ['categor
 $editAman = ada($rE['isi'], 'Pilih kanal.') && !ada($rE['isi'], 'Pilih kategori.')
     && (int) $satu('SELECT channel_id FROM reports WHERE report_id = ?', [$lap111['report_id']]) === (int) $lap111['channel_id'];
 $kat111 = $hitung('categories');
-$rH = $admin->post('admin/kategori.php', ['action' => 'delete', 'id' => [(string) $kat['Pencurian akun']]]);
+$rH = $admin->post('admin/kategori.php', ['action' => 'delete', 'konfirmasi' => '1', 'id' => [(string) $kat['Pencurian akun']]]);
 $hapusAman = ada($rH['isi'], 'Kategori tidak ditemukan.') && !ada($rH['isi'], 'masih dipakai') && $hitung('categories') === $kat111;
 $ind111 = $baris('SELECT ri.report_id, i.indicator_id, i.verification_status FROM report_indicators ri JOIN indicators i ON i.indicator_id = ri.indicator_id ORDER BY i.indicator_id LIMIT 1');
 $vs111 = $ind111['verification_status'] === 'phishing' ? 'bukan_phishing' : 'phishing';
@@ -1167,6 +1167,91 @@ uji('TC-112', 'Galat form kategori tampil di bawah kolom yang salah',
 
 uji('TC-111', 'Id berbentuk array ditolak, tidak dibaca sebagai id 1',
     $editAman && $hapusAman && $verifAman, json_encode(['edit' => $editAman, 'hapus' => $hapusAman, 'verifikasi' => $verifAman]));
+
+// TC-123 hapus hanya berjalan jika konfirmasi=1 ikut terkirim. Sebelum perbaikan, konfirmasi hanya ada di app.js,
+// jadi tanpa JavaScript satu klik Hapus langsung menghapus data (NFR-10). Kasus lain di skrip mengirim konfirmasi=1,
+// sama seperti peramban dengan JavaScript setelah dialog disetujui.
+$admin->post('admin/kategori_form.php', ['name' => 'BB Kategori 123', 'description' => '']);
+$admin->post('admin/kanal_form.php', ['name' => 'BB Kanal 123']);
+$admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => 'bb-uji-123.example/a', 'verification_status' => 'belum', 'note' => '']);
+$r = $anon->post('lapor.php', bentuk_lapor(['ind_value' => ['bb-uji-123.example/laporan']]));
+$sasaran123 = [
+    'kategori' => ['admin/kategori.php', 'categories', 'category_id', (int) $satu("SELECT category_id FROM categories WHERE name = 'BB Kategori 123'")],
+    'kanal' => ['admin/kanal.php', 'channels', 'channel_id', (int) $satu("SELECT channel_id FROM channels WHERE name = 'BB Kanal 123'")],
+    'indikator' => ['admin/indikator.php', 'indicators', 'indicator_id', $idInd('bb-uji-123.example/a')],
+    'laporan' => [null, 'reports', 'report_id', $idLaporan(tiket_di($r['isi'])[0] ?? '')],
+];
+$hasil123 = [];
+foreach ($sasaran123 as $nama => [$hal, $tabel, $kolom, $idS]) {
+    $masih = fn() => (int) $satu("SELECT COUNT(*) FROM $tabel WHERE $kolom = ?", [$idS]);
+    $kirim = fn(array $tambahan) => $hal
+        ? $admin->post($hal, ['action' => 'delete', 'id' => $idS] + $tambahan)
+        : $admin->post("admin/laporan_detail.php?id=$idS", ['action' => 'delete'] + $tambahan);
+    $tanpa = $kirim([]);
+    $hasil123[$nama] = [$idS > 0, ada(teks($tanpa['isi']), 'Belum dihapus: centang "Ya, hapus"'), $masih()];
+    $kirim(['konfirmasi' => '1']);
+    $hasil123[$nama][] = $masih();
+}
+$noscript123 = fn(string $h): bool => (bool) preg_match('#<noscript><label[^>]*><input[^>]*name="konfirmasi" value="1" required>Ya, hapus</label></noscript>#', $h);
+$hasil123['kotak centang tanpa JavaScript'] = [
+    $noscript123($admin->get('admin/kategori.php')['isi']), $noscript123($admin->get('admin/kanal.php')['isi']),
+    $noscript123($admin->get('admin/laporan_detail.php?id=1')['isi']),
+    $noscript123($admin->get('admin/indikator_form.php?id=' . (int) $satu('SELECT indicator_id FROM indicators i WHERE NOT EXISTS (SELECT 1 FROM report_indicators ri WHERE ri.indicator_id = i.indicator_id) LIMIT 1'))['isi']),
+];
+uji('TC-123', 'Hapus tanpa tanda konfirmasi ditolak, dan form hapus punya kotak centang untuk peramban tanpa JavaScript',
+    $hasil123 === [
+        'kategori' => [true, true, 1, 0], 'kanal' => [true, true, 1, 0], 'indikator' => [true, true, 1, 0], 'laporan' => [true, true, 1, 0],
+        'kotak centang tanpa JavaScript' => [true, true, true, true],
+    ],
+    json_encode($hasil123));
+
+// TC-124 galat form indikator dan form ubah kategori/kanal laporan tampil di bawah kolomnya, seperti form Lapor dan kategori.
+// Sebelum perbaikan, semua galat dikumpulkan di kotak atas tanpa menandai kolom. Teks bantuan nilai indikator juga
+// tidak lagi menulis "huruf kecil" saja, karena jalur URL dibedakan huruf besar-kecilnya (TC-105).
+$h1 = $admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => '', 'verification_status' => 'belum', 'note' => str_repeat('n', 256)])['isi'];
+$h2 = $admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => 'https://portal-mahasiswa-update.example/verifikasi', 'verification_status' => 'belum', 'note' => ''])['isi'];
+$h3 = $admin->post('admin/laporan_edit.php?id=1', ['category_id' => '999', 'channel_id' => '999'])['isi'];
+$bantuan124 = $admin->get('admin/indikator_form.php')['isi'];
+$hasil124 = [
+    'indikator kosong dan catatan panjang' => $tandaKolom($h1),
+    'indikator sudah ada' => [$tandaKolom($h2), ada($h2, 'Lihat data yang sudah ada')],
+    'edit laporan' => $tandaKolom($h3),
+    'tanpa kotak galat di atas' => !ada($h1, 'alert-err') && !ada($h2, 'alert-err') && !ada($h3, 'alert-err'),
+    'teks bantuan' => ada($bantuan124, 'Jalur alamat tetap dibedakan huruf besar-kecilnya') && !ada($bantuan124, '(huruf kecil, tanpa http/https dan www)'),
+];
+uji('TC-124', 'Galat form indikator dan edit laporan tampil di bawah kolom yang salah',
+    $hasil124 === [
+        'indikator kosong dan catatan panjang' => ['value' => ['true', 'Nilai indikator wajib diisi.'], 'note' => ['true', 'Catatan terlalu panjang (maksimal 255 karakter).']],
+        'indikator sudah ada' => [['value' => ['true', 'Indikator ini sudah tercatat.']], true],
+        'edit laporan' => ['category_id' => ['true', 'Pilih kategori.'], 'channel_id' => ['true', 'Pilih kanal.']],
+        'tanpa kotak galat di atas' => true,
+        'teks bantuan' => true,
+    ],
+    json_encode($hasil124));
+
+// TC-125 kolom yang salah di Cek dan Lacak ditandai aria-invalid dan disambungkan ke pesan galatnya (aria-describedby),
+// sehingga pembaca layar membacakan pesan saat kolom difokus. Sebelum perbaikan, pesan hanya tampil secara visual.
+$atributKolom = function (string $html, string $nama): array {
+    return preg_match('#<input[^>]*name="' . $nama . '"[^>]*>#', $html, $m)
+        ? [preg_match('#aria-invalid="true"#', $m[0]) === 1, preg_match('#aria-describedby="([^"]*)"#', $m[0], $d) ? $d[1] : '']
+        : [null, null];
+};
+$cekSalah = $anon->post('cek.php', ['type' => 'url', 'value' => 'bukan alamat'])['isi'];
+$lacakSalah = $anon->post('lacak.php', ['ticket' => 'XX'])['isi'];
+$hasil125 = [
+    'cek salah' => [$atributKolom($cekSalah, 'value'), ada($cekSalah, 'class="invalid-feedback" id="galat_value"')],
+    'lacak salah' => [$atributKolom($lacakSalah, 'ticket'), ada($lacakSalah, 'class="invalid-feedback" id="galat_ticket"')],
+    'cek awal' => $atributKolom($anon->get('cek.php')['isi'], 'value'),
+    'lacak awal' => $atributKolom($anon->get('lacak.php')['isi'], 'ticket'),
+];
+uji('TC-125', 'Kolom yang salah di Cek dan Lacak disambungkan ke pesan galatnya untuk pembaca layar',
+    $hasil125 === [
+        'cek salah' => [[true, 'galat_value'], true],
+        'lacak salah' => [[true, 'galat_ticket ticketHint'], true],
+        'cek awal' => [false, ''],
+        'lacak awal' => [false, 'ticketHint'],
+    ],
+    json_encode($hasil125));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
