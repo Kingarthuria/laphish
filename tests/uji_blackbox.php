@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127 sampai TC-131 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127 sampai TC-134 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -1367,6 +1367,72 @@ $hasil131 = [
 uji('TC-131', 'Id kanal dan kategori bukan angka murni ditolak di form Lapor',
     $hasil131 === ['galat kanal' => true, 'galat kategori' => true, 'laporan bertambah' => 0],
     json_encode($hasil131));
+
+// TC-132 alamat email yang ditempel saat jenis masih URL ditolak dengan petunjuk (Cek, Lapor, form indikator admin).
+// Dulu bagian sebelum @ dibuang seperti pada kampus.ac.id@situs-palsu.top, sehingga penipu@gmail.com diperiksa dan
+// disimpan sebagai URL gmail.com. Penyamaran dengan @ yang ditulis dengan https:// atau berjalur tetap diterima.
+$pesanEmail = 'Ini terlihat seperti alamat email.';
+$lap132 = $hitung('reports');
+$ind132 = $hitung('indicators');
+$r132 = $anon->post('lapor.php', bentuk_lapor(['ind_value' => ['hadiah.bb-uji-132@gmail.com']]));
+$f132 = $admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => 'mailto:admin@bb-uji-132.example', 'verification_status' => 'phishing', 'note' => 'uji']);
+$hasil132 = [
+    'cek email di jenis URL' => ada($cek('url', 'penipu@gmail.com')['isi'], $pesanEmail),
+    'cek defanged dengan titik akhir' => ada($cek('url', 'rektor@webmail-kampus[.]example.')['isi'], $pesanEmail),
+    'lapor ditolak' => [ada($r132['isi'], 'Indikator 1: ' . $pesanEmail), $hitung('reports') - $lap132],
+    'admin ditolak' => [ada($f132['isi'], $pesanEmail), $hitung('indicators') - $ind132],
+    'cek jenis email' => $judul($cek('email', 'helpdesk@webmail-kampus.example')['isi']),
+    'cek @ dengan https' => $judul($cek('url', 'https://sso.kampus.ac.id@portal-mahasiswa-update.example/verifikasi')['isi']),
+    'cek @ dengan jalur' => $judul($cek('url', 'sso.kampus.ac.id@portal-mahasiswa-update.example/verifikasi')['isi']),
+];
+uji('TC-132', 'Email di jenis URL ditolak dengan petunjuk, penyamaran @ dengan https:// tetap diterima',
+    $hasil132 === [
+        'cek email di jenis URL' => true,
+        'cek defanged dengan titik akhir' => true,
+        'lapor ditolak' => [true, 0],
+        'admin ditolak' => [true, 0],
+        'cek jenis email' => 'Terverifikasi phishing',
+        'cek @ dengan https' => 'Terverifikasi phishing',
+        'cek @ dengan jalur' => 'Terverifikasi phishing',
+    ],
+    json_encode($hasil132));
+
+// TC-133 domain layanan bersama diberi label "layanan bersama" di bedah alamat halaman Cek, bukan "pemilik situs".
+// Dulu docs.google.com/forms/... menyorot google.com sebagai "pemilik situs", padahal isi formulirnya bisa dibuat siapa saja.
+// Beranda menerima daftar yang sama lewat atribut data-layanan-bersama (perilaku JavaScript-nya diuji di peramban).
+$label133 = fn(array $r): string => preg_match('#lp-seg key"><code>[^<]*</code><small>([^<]*)#', $r['isi'], $m) ? $m[1] : '';
+$beranda133 = $anon->get('index.php')['isi'];
+$hasil133 = [
+    'google form' => $label133($cek('url', 'https://docs.google.com/forms/d/e/1FAIpQL/viewform')),
+    'bit.ly' => $label133($cek('url', 'https://bit.ly/bb-uji-133')),
+    'akun hosting' => $label133($cek('url', 'https://bb-uji-133.github.io/login')),
+    'situs biasa' => $label133($cek('url', 'https://bb-uji-133.example/login')),
+    'daftar untuk beranda' => ada($beranda133, 'data-layanan-bersama=') && ada($beranda133, '&quot;forms.gle&quot;'),
+];
+uji('TC-133', 'Domain layanan bersama diberi label layanan bersama, bukan pemilik situs',
+    $hasil133 === [
+        'google form' => 'domain: layanan bersama, siapa pun bisa membuat tautan',
+        'bit.ly' => 'domain: layanan bersama, siapa pun bisa membuat tautan',
+        'akun hosting' => 'domain: akun hosting, bebas didaftar',
+        'situs biasa' => 'domain: pemilik situs',
+        'daftar untuk beranda' => true,
+    ],
+    json_encode($hasil133));
+
+// TC-134 kolom cari daftar laporan admin menerima kode tiket tanpa "-" atau dengan spasi, sama seperti Lacak (TC-128).
+// Dulu LP8ZJUVN8K ditemukan di Lacak tetapi tidak di daftar laporan admin.
+$t134 = (string) $satu('SELECT ticket_code FROM reports ORDER BY report_id LIMIT 1');
+$polos134 = str_replace('-', '', $t134);
+$cari134 = fn(string $q): int => substr_count($admin->get('admin/laporan.php?q=' . urlencode($q))['isi'], 'laporan_detail.php?id=');
+$hasil134 = [
+    'dengan -' => $cari134($t134),
+    'tanpa -' => $cari134($polos134),
+    'huruf kecil dan spasi' => $cari134(strtolower(substr($polos134, 0, 6) . ' ' . substr($polos134, 6))),
+    'bukan kode tiket' => $cari134('LP-ZZZZ'),
+];
+uji('TC-134', 'Cari kode tiket di admin tanpa tanda - atau dengan spasi',
+    $hasil134 === ['dengan -' => 1, 'tanpa -' => 1, 'huruf kecil dan spasi' => 1, 'bukan kode tiket' => 0],
+    json_encode($hasil134) . " ($t134)");
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
