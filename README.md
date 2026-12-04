@@ -9,7 +9,7 @@ Peringatan phishing di kampus biasanya hanya beredar di grup chat, cepat tenggel
 **Pengunjung (tanpa login)**
 - **Lapor**: kirim laporan dengan 1–5 indikator (URL, email, atau nomor, termasuk nomor luar negeri yang ditulis dengan tanda `+`). Identitas boleh dikosongkan.
 - **Kode tiket**: setiap laporan mendapat kode acak `LP-XXXXXXXX` yang tidak bisa ditebak. Halaman kode tiket hanya bisa dibuka ulang selama 10 menit, agar aman di komputer bersama.
-- **Cek**: periksa tautan, email, atau nomor. Hasilnya salah satu dari *Terverifikasi phishing*, *Tercatat, masih ditinjau*, *Sudah diperiksa, tidak terbukti phishing*, atau *Belum ada data*. Tautan selalu ditampilkan dalam bentuk *defanged* (tidak bisa diklik). Nilai yang disalin dari peringatan dalam bentuk defanged (`hxxps://situs[.]com`) juga diterima, begitu pula alamat yang menyisipkan nama kampus sebelum `@`. Jika alamat persisnya belum terverifikasi tetapi alamat lain di domain yang sama sudah terverifikasi phishing, hasil diberi peringatan tambahan (kecuali layanan bersama seperti pemendek tautan dan Google Forms). Peringatan yang sama muncul saat mengecek email yang domainnya dipakai tautan phishing.
+- **Cek**: periksa tautan, email, atau nomor. Hasilnya salah satu dari *Terverifikasi phishing*, *Tercatat, masih ditinjau*, *Sudah diperiksa, tidak terbukti phishing*, atau *Belum ada data*. Tautan selalu ditampilkan dalam bentuk *defanged* (tidak bisa diklik). Nilai yang disalin dari peringatan dalam bentuk defanged (`hxxps://situs[.]com`) juga diterima, begitu pula alamat yang menyisipkan nama kampus sebelum `@`. Jika alamat persisnya belum terverifikasi tetapi alamat lain di domain yang sama sudah terverifikasi phishing, hasil diberi peringatan tambahan (kecuali layanan bersama seperti pemendek tautan dan Google Forms). Peringatan yang sama muncul saat mengecek email yang domainnya dipakai tautan phishing. Email yang ditempel saat jenis URL dipilih ditolak dengan petunjuk, dan bedah alamat memberi label *layanan bersama* untuk domain seperti Google Forms dan pemendek tautan.
 - **Lacak**: lihat status dan riwayat penanganan laporan dengan kode tiket.
 
 **Admin (unit TI)**
@@ -48,7 +48,7 @@ Halaman admin: `http://localhost/laphish/admin/`
 
 ## Data contoh
 
-Semua data di `database/laphish.sql` **fiktif**: 116 laporan (Desember 2025 sampai November 2026), 77 indikator, 38 pelapor, 6 kategori, dan 6 kanal. 42 laporan pertama ditulis tangan; 74 sisanya dibuat dengan skrip berseed tetap agar grafik dashboard punya data 12 bulan. Jumlah laporan per bulan sengaja dibuat naik untuk demo, jadi bukan temuan. Domain memakai akhiran `.example` yang memang dicadangkan untuk contoh (RFC 2606), dan nomor telepon memakai pola fiktif `08xx-0000-xxxx`. Tidak ada nama, email, atau nomor milik orang sungguhan.
+Semua data di `database/laphish.sql` **fiktif**: 116 laporan (Desember 2025 sampai November 2026), 77 indikator, 38 pelapor, 6 kategori, dan 6 kanal. 42 laporan pertama ditulis tangan; 74 sisanya dibuat dengan skrip berseed tetap agar grafik dashboard punya data 12 bulan. Skrip pembuatnya tidak disimpan di repo; acuannya adalah `database/laphish.sql`. Jumlah laporan per bulan sengaja dibuat naik untuk demo, jadi bukan temuan. Domain memakai akhiran `.example` yang memang dicadangkan untuk contoh (RFC 2606), dan nomor telepon memakai pola fiktif `08xx-0000-xxxx`. Tidak ada nama, email, atau nomor milik orang sungguhan.
 
 ## Struktur folder
 
@@ -80,11 +80,11 @@ Semua data di `database/laphish.sql` **fiktif**: 116 laporan (Desember 2025 samp
 | [docs/02a_desain_database.md](docs/02a_desain_database.md) | ERD, kamus data, normalisasi, aturan relasi |
 | [docs/02b_mockup.md](docs/02b_mockup.md) | Panduan visual, peta halaman, wireframe dan mockup (`docs/mockup/`) |
 | [docs/03_implementasi.md](docs/03_implementasi.md) | Struktur kode, mekanisme koneksi database, progres implementasi |
-| [docs/04_pengujian.md](docs/04_pengujian.md) | Tabel pengujian Black-Box (131 kasus tercatat, 130 berlaku) |
-| [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (114 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
+| [docs/04_pengujian.md](docs/04_pengujian.md) | Tabel pengujian Black-Box (134 kasus tercatat, 133 berlaku) |
+| [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (117 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
 | [docs/05_deploy_pemeliharaan.md](docs/05_deploy_pemeliharaan.md) | Rencana deploy online, pemeliharaan, dan pengembangan |
 | [docs/laporan/laporan.pdf](docs/laporan/laporan.pdf) | Laporan proyek akhir lengkap (PDF). Sumbernya `docs/laporan/laporan.html` |
-| [docs/presentasi/](docs/presentasi/) | Slide presentasi. Versi terbaru: `LaPhish_Presentasi_v11.pptx`; versi sebelumnya disimpan sebagai riwayat |
+| [docs/presentasi/](docs/presentasi/) | Slide presentasi. Versi terbaru: `LaPhish_Presentasi_v12.pptx`; versi sebelumnya di `docs/presentasi/arsip/` |
 | [docs/skrip_demo.md](docs/skrip_demo.md) | Skrip presentasi dan live demo (urutan, data contoh, dan langkah demo) |
 | [docs/permintaan_perubahan.md](docs/permintaan_perubahan.md) | Permintaan perubahan dari simulasi tanya jawab penguji (PP-01 sampai PP-05) beserta keputusannya |
 

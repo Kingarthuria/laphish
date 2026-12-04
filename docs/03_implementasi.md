@@ -115,7 +115,7 @@ halaman.php
   └─ require includes/init.php
         ├─ includes/db.php       → app_config() membaca includes/config.php
         │                        → db() membuat satu objek PDO (dipakai ulang)
-        ├─ includes/helpers.php  → e(), url(), refang(), buang_tanda_akhir(), buang_pelacak(), normalize_indicator(), validate_indicator(), defang(), url_segments(), domain_pemilik(), domain_indikator(), domain_tercatat_phishing(), like_escape(), like_mengandung(), teks_input(), generate_ticket(), flash()
+        ├─ includes/helpers.php  → e(), url(), refang(), buang_tanda_akhir(), buang_pelacak(), normalize_indicator(), validate_indicator(), pesan_url_mirip_email(), defang(), url_segments(), domain_pemilik(), label_domain(), domain_indikator(), domain_tercatat_phishing(), like_escape(), like_mengandung(), teks_input(), generate_ticket(), tiket_baku(), flash()
         └─ includes/auth.php     → require_admin(), attempt_login(), logout()
 ```
 
