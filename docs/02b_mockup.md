@@ -22,8 +22,8 @@ Gambar mockup di laporan (`docs/laporan/img/mockup_*.png`) diambil pada 2026-11-
 | Bagian | Di mockup (22 November 2026) | Di aplikasi akhir | Rujukan |
 |---|---|---|---|
 | Lencana status (semua halaman) | Kapsul berwarna penuh, teks putih | Sudut 4 px, latar warna muda, teks gelap warna status | Bagian 0, riwayat 2026-12-03 |
-| P3 Laporan terkirim | Kode tiket tanpa tombol salin | Tombol "Salin kode" di samping kode tiket (tersembunyi tanpa JavaScript) | `04_pengujian.md` bagian 16, TC-107 |
-| P4 Cek | Empat varian hasil | Ditambah peringatan per domain jika alamat lain di domain pemilik yang sama sudah terverifikasi phishing, juga saat mengecek email | `04_pengujian.md` bagian 10, TC-93 sampai TC-95; bagian 28, TC-129 |
+| P3 Laporan terkirim | Kode tiket tanpa tombol salin | Tombol "Salin kode" di samping kode tiket (tersembunyi tanpa JavaScript) | `04_pengujian.md` bagian 9, TC-107 |
+| P4 Cek | Empat varian hasil | Ditambah peringatan per domain jika alamat lain di domain pemilik yang sama sudah terverifikasi phishing, juga saat mengecek email | `04_pengujian.md` bagian 9, TC-93 sampai TC-95 dan TC-129 |
 | A2 Dashboard | Lima kartu (total dan empat status), tiga tabel angka (kategori, kanal, bulan) dengan penanda kuning | Satu kartu ringkasan (Perlu tindakan dan Sudah diputuskan), grafik garis 12 bulan, batang per kategori dan kanal | PP-03, TC-101 sampai TC-103 |
 | A4 Detail laporan | Tabel keterangan di atas indikator (termasuk "Belum pernah diedit"), tombol Simpan indikator ungu penuh | Baris data ringkas di bawah judul, kronologi di atas indikator, tombol Simpan indikator bergaris. Ditambah pengingat (indikator "Belum", dan laporan Tidak valid berindikator Phishing), kotak centang "Tandai juga indikator", dan baris "Ditulis pelapor" | TC-87 dan TC-88, PP-02, PP-05, TC-106, TC-108 |
 | A6 dan A7 Indikator | Tombol Edit dan Hapus di setiap baris daftar (Hapus nonaktif untuk indikator yang dipakai laporan) | Daftar hanya berisi tombol Edit. Hapus ada di bawah form Edit (A7), atau diganti kalimat "Dipakai N laporan" | PP-04 putaran 3, TC-44 dan TC-45 |

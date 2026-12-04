@@ -127,7 +127,7 @@ halaman.php
 3. **Penanganan galat.** Pembuatan koneksi dibungkus `try/catch (PDOException)`. Detail teknis dicatat ke log server dengan `error_log()`, sedangkan pengguna hanya melihat pesan umum ("Database tidak dapat dihubungi…"). Detail teknis baru ditampilkan di layar jika `debug` di konfigurasi diubah menjadi `true`.
 4. **Keamanan kueri.** Setiap kueri yang memakai input pengguna ditulis dengan placeholder dan dijalankan lewat `prepare()` + `execute([...])`, contohnya di `attempt_login()`: `SELECT … FROM admins WHERE username = ?`. Semua output ke HTML melewati `e()` (`htmlspecialchars`).
 5. **Perlindungan file.** `includes/.htaccess` dan `database/.htaccess` menolak akses langsung dari browser (403), dan `.htaccess` di akar proyek menyembunyikan daftar isi folder serta folder `.git`.
-6. **CSRF dan clickjacking (2026-12-04).** `includes/init.php` menolak POST yang header `Origin`-nya bukan host dan port aplikasi ini, sebelum session dibuka, dan mengirim header `X-Frame-Options: DENY` serta `Content-Security-Policy: frame-ancestors 'none'` di setiap halaman. Cookie session tetap `HttpOnly` dan `SameSite=Lax` (`04_pengujian.md` bagian 40).
+6. **CSRF dan clickjacking (2026-12-04).** `includes/init.php` menolak POST yang header `Origin`-nya bukan host dan port aplikasi ini, sebelum session dibuka, dan mengirim header `X-Frame-Options: DENY` serta `Content-Security-Policy: frame-ancestors 'none'` di setiap halaman. Cookie session tetap `HttpOnly` dan `SameSite=Lax` (`04_pengujian.md` bagian 9, TC-158 sampai TC-160).
 
 ## 7. Catatan
 

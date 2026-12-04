@@ -440,7 +440,7 @@ uji('TC-19', 'Melacak laporan yang mencantumkan email pelapor', ada($r['isi'], $
 
 // TC-107 tombol Salin di halaman Laporan terkirim. Skrip hanya memeriksa markup: tombol tersembunyi tanpa JavaScript,
 // menunjuk ke elemen yang berisi kode tiket persis, dan ada wadah status untuk pembaca layar.
-// Perilaku saat diklik (clipboard, cara lama, dan pilihan otomatis) diuji di peramban, lihat docs/04_pengujian.md bagian 16.
+// Perilaku saat diklik (clipboard, cara lama, dan pilihan otomatis) diuji manual di peramban, lihat TC-107 di docs/04_pengujian.md bagian 9.
 $r = $anon->post('lapor.php', bentuk_lapor(['ind_value' => ['bb-uji-107.example/a']]));
 $t107 = tiket_di($r['isi'])[0] ?? '';
 $tombol107 = preg_match('/<button[^>]*data-salin="([^"]+)"[^>]*>/', $r['isi'], $m) ? $m[0] : '';
@@ -1761,7 +1761,7 @@ uji('TC-153', 'Daftar Laporan dan Indikator mengingat filter terakhir',
     $hasil153 === ['kembali indikator' => true, 'setelah simpan' => true, 'kembali laporan' => true, 'setelah reset' => true],
     json_encode($hasil153));
 
-// TC-154 sampai TC-157 berasal dari uji perilaku pengguna sembarangan (04 bagian 39).
+// TC-154 sampai TC-157 berasal dari uji perilaku pengguna sembarangan (04 bagian 9).
 // TC-154 nama kategori dan kanal dirapikan sebelum disimpan. Dulu "Pencurian  akun" (dua spasi) tersimpan sebagai kategori
 // kedua yang tampil sama persis di layar, karena peramban menampilkan spasi beruntun sebagai satu spasi.
 $tambah154 = $admin->post('admin/kategori_form.php', ['name' => "  BB\u{200B}  Kategori\u{00A0} 154 ", 'description' => '']);
@@ -1825,7 +1825,7 @@ uji('TC-157', 'Laporan yang sama tidak tersimpan dua kali dari browser yang sama
     $hasil157 === ['pertama' => true, 'ulang ke tiket yang sama' => true, 'tersimpan sekali' => 1, 'isi berbeda' => 2, 'browser lain' => 3],
     json_encode($hasil157));
 
-// TC-158 sampai TC-160 berasal dari uji keamanan terarah (04 bagian 40).
+// TC-158 sampai TC-160 berasal dari uji keamanan terarah (04 bagian 9).
 // TC-158 XSS tersimpan: skrip yang dikirim pengunjung lewat Lapor dan catatan admin tidak dijalankan di halaman mana pun.
 // TC-26 hanya menguji nilai yang langsung ditampilkan lagi di Cek; di sini isian disimpan dulu, lalu dibuka di halaman lain.
 // Penanda berbeda per tempat masuk, dan bentuk ter-escape-nya harus ada (bukti isian sampai ke halaman, bukan dibuang).
