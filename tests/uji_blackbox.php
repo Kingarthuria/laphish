@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127, TC-128 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127 sampai TC-131 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -1304,6 +1304,69 @@ uji('TC-128', 'Kode tiket tanpa tanda "-" atau dengan spasi di tengah tetap dite
         'huruf lain di depan' => [false, true, 'XP' . $a128 . $b128],
     ],
     json_encode($hasil128));
+
+// TC-129 peringatan per domain juga untuk email. Sumbernya tetap URL terverifikasi phishing di domain pemilik yang sama.
+// Email phishing tidak dihitung (alamat pengirim mudah dipalsukan), dan layanan email umum (gmail.com) tidak diberi peringatan.
+// Data awal: webmail-kampus.example/reset-password (URL) dan helpdesk@webmail-kampus.example (email) terverifikasi phishing.
+$waspadaEmail = fn(array $r) => ada(teks($r['isi']), 'sudah terverifikasi phishing. Jangan balas email dari alamat ini');
+$admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => 'https://gmail.com/bb-uji-129', 'verification_status' => 'phishing', 'note' => 'uji']);
+$admin->post('admin/indikator_form.php', ['type' => 'email', 'value' => 'rektor@bb-resmi-129.example', 'verification_status' => 'phishing', 'note' => 'uji']);
+$e129 = $cek('email', 'rektor@webmail-kampus.example');
+$hasil129 = [
+    'email baru di domain phishing' => [$judul($e129['isi']), $waspadaEmail($e129), ada(teks($e129['isi']), '1 tautan di domain webmail-kampus[.]example')],
+    'subdomain email' => $waspadaEmail($cek('email', 'info@mail.webmail-kampus.example')),
+    'email yang sudah phishing' => [$judul($cek('email', 'helpdesk@webmail-kampus.example')['isi']), $waspadaEmail($cek('email', 'helpdesk@webmail-kampus.example'))],
+    'layanan email umum' => $waspadaEmail($cek('email', 'bb-uji-129@gmail.com')),
+    'hanya email phishing di domain' => $waspadaEmail($cek('email', 'bak@bb-resmi-129.example')),
+    'teks URL tetap' => $waspada($cek('url', 'https://webmail-kampus.example/login')),
+];
+uji('TC-129', 'Peringatan per domain untuk email, dihitung dari URL phishing di domain yang sama',
+    $hasil129 === [
+        'email baru di domain phishing' => ['Belum ada data', true, true],
+        'subdomain email' => true,
+        'email yang sudah phishing' => ['Terverifikasi phishing', false],
+        'layanan email umum' => false,
+        'hanya email phishing di domain' => false,
+        'teks URL tetap' => true,
+    ],
+    json_encode($hasil129));
+
+// TC-130 tanda baca yang ikut tersalin di akhir URL (. , ; : ! dan ) tanpa pasangan) dibuang saat normalisasi.
+// Dulu "https://situs.example/login." tersimpan sebagai alamat lain, sehingga Cek alamat yang bersih menjawab "Belum ada data".
+$t130 = tiket_di($anon->post('lapor.php', bentuk_lapor(['ind_value' => ['https://bb-uji-130.example/login.']]))['isi'])[0] ?? '';
+$ind130 = $baris('SELECT i.value, ri.raw_value FROM report_indicators ri JOIN indicators i ON i.indicator_id = ri.indicator_id WHERE ri.report_id = ?', [$idLaporan($t130)]);
+$admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => 'https://bb-uji-130.example/wiki/A_(b)', 'verification_status' => 'belum', 'note' => 'uji']);
+$hasil130 = [
+    'tersimpan' => $ind130,
+    'cek alamat bersih' => $judul($cek('url', 'bb-uji-130.example/login')['isi']),
+    'cek dengan koma' => $judul($cek('url', 'https://portal-mahasiswa-update.example/verifikasi,')['isi']),
+    'cek dengan tutup kurung' => $judul($cek('url', 'portal-mahasiswa-update.example/verifikasi)')['isi']),
+    'kurung berpasangan tetap' => (int) $satu("SELECT COUNT(*) FROM indicators WHERE type = 'url' AND value = 'bb-uji-130.example/wiki/A_(b)'"),
+    'teks asli tidak ditampilkan' => ada($admin->get('admin/laporan_detail.php?id=' . $idLaporan($t130))['isi'], 'Ditulis pelapor'),
+];
+uji('TC-130', 'Tanda baca di akhir URL dibuang, kurung berpasangan tetap',
+    $hasil130 === [
+        'tersimpan' => ['value' => 'bb-uji-130.example/login', 'raw_value' => 'https://bb-uji-130.example/login.'],
+        'cek alamat bersih' => 'Tercatat, masih ditinjau',
+        'cek dengan koma' => 'Terverifikasi phishing',
+        'cek dengan tutup kurung' => 'Terverifikasi phishing',
+        'kurung berpasangan tetap' => 1,
+        'teks asli tidak ditampilkan' => false,
+    ],
+    json_encode($hasil130));
+
+// TC-131 form Lapor membaca id kanal dan kategori dengan id_input(), sama seperti halaman admin (TC-111).
+// Dulu (int) membaca "2abc" sebagai 2 dan " 1.9" sebagai 1, sehingga kiriman buatan seperti itu tetap tersimpan.
+$lap131 = $hitung('reports');
+$r131 = $anon->post('lapor.php', bentuk_lapor(['channel_id' => '2abc', 'category_id' => ' 1.9', 'ind_value' => ['bb-uji-131.example/a']]));
+$hasil131 = [
+    'galat kanal' => ada($r131['isi'], 'Pilih kanal.'),
+    'galat kategori' => ada($r131['isi'], 'Pilih kategori.'),
+    'laporan bertambah' => $hitung('reports') - $lap131,
+];
+uji('TC-131', 'Id kanal dan kategori bukan angka murni ditolak di form Lapor',
+    $hasil131 === ['galat kanal' => true, 'galat kategori' => true, 'laporan bertambah' => 0],
+    json_encode($hasil131));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
