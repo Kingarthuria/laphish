@@ -9,8 +9,6 @@
 require __DIR__ . '/includes/init.php';
 
 const MAX_INDICATORS = 5;
-// Contoh isian per jenis indikator (placeholder). assets/js/app.js menggantinya saat jenis pada satu baris diubah.
-const CONTOH_INDIKATOR = ['url' => 'https://contoh.example/login', 'email' => 'penipu@contoh.example', 'phone' => '0812-3456-7890'];
 
 // Urut sesuai urutan dibuat, kecuali "Lainnya" yang selalu paling bawah. Tanpa ini, kategori yang ditambah admin
 // belakangan muncul setelah "Lainnya".

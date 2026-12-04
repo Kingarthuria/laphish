@@ -97,6 +97,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Mode Tambah: contoh isian dan teks bantuan mengikuti jenis yang dipilih, sama seperti Cek dan Lapor
+// (assets/js/app.js menggantinya saat jenis berubah). Sebelumnya contohnya selalu URL, juga saat jenis Nomor dipilih.
+$bantuanNilai = [
+    'url'   => 'Nilai otomatis dinormalisasi: http/https dan www dibuang, nama domain menjadi huruf kecil. Jalur alamat tetap dibedakan huruf besar-kecilnya.',
+    'email' => 'Nilai otomatis dinormalisasi: huruf kecil, dan bentuk seperti [.] atau [at] dikembalikan menjadi titik dan @.',
+    'phone' => 'Nilai otomatis dinormalisasi: 0812-... disimpan 62812..., nomor luar negeri ditulis lengkap dengan tanda +. Tulis nomornya saja, tanpa keterangan.',
+];
+$jenisTampil = isset(INDICATOR_TYPES[$item['type']]) ? $item['type'] : 'url';
+
 // Galat disimpan per kolom dan ditampilkan di bawah kolomnya, sama seperti form Lapor dan form kategori.
 // Galat sistem tidak menunjuk kolom mana pun, jadi tampil sebagai kotak di atas form.
 $kelasGalat = fn(string $kolom): string => isset($errors[$kolom]) ? ' is-invalid' : '';
@@ -116,8 +125,8 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
         <div class="row g-3">
             <div class="col-6">
                 <label class="form-label" for="type">Jenis<?= $editing ? '' : ' <span class="req">*</span>' ?></label>
-                <select class="form-select<?= $kelasGalat('type') ?>" id="type" name="type"<?= $editing ? ' disabled' : '' ?><?= $ariaGalat('type') ?>>
-                    <?php foreach (INDICATOR_TYPES as $k => $l): ?><option value="<?= $k ?>"<?= $item['type'] === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach; ?>
+                <select class="form-select<?= $kelasGalat('type') ?>" id="type" name="type"<?= $editing ? ' disabled' : ' data-cek-petunjuk' ?><?= $ariaGalat('type') ?>>
+                    <?php foreach (INDICATOR_TYPES as $k => $l): ?><option value="<?= $k ?>" data-hint="<?= e($bantuanNilai[$k]) ?>" data-placeholder="<?= e(CONTOH_INDIKATOR[$k]) ?>"<?= $item['type'] === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach; ?>
                 </select>
                 <?= $pesanGalat('type') ?>
             </div>
@@ -134,10 +143,10 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
                     <input class="form-control font-monospace" id="value" value="<?= e(defang($item['value'])) ?>" disabled>
                     <div class="form-text">Jenis dan nilai tidak bisa diubah. Jika salah, tambahkan indikator baru.</div>
                 <?php else: ?>
-                    <input class="form-control<?= $kelasGalat('value') ?>" id="value" name="value" maxlength="500" value="<?= e($item['value']) ?>" placeholder="https://contoh.example/login"<?= $ariaGalat('value') ?>>
+                    <input class="form-control<?= $kelasGalat('value') ?>" id="value" name="value" maxlength="500" value="<?= e($item['value']) ?>" placeholder="<?= e(CONTOH_INDIKATOR[$jenisTampil]) ?>"<?= $ariaGalat('value') ?>>
                     <?= $pesanGalat('value') ?>
                     <?php if ($existingId): ?><div class="small mt-1"><a href="<?= url('admin/indikator_form.php?id=' . (int) $existingId) ?>">Lihat data yang sudah ada</a></div><?php endif; ?>
-                    <div class="form-text">Nilai otomatis dinormalisasi sesuai jenisnya, misalnya http/https dan www dibuang, nama domain dan email menjadi huruf kecil. Jalur alamat tetap dibedakan huruf besar-kecilnya.</div>
+                    <div class="form-text" id="cekHint"><?= e($bantuanNilai[$jenisTampil]) ?></div>
                 <?php endif; ?>
             </div>
             <div class="col-12">

@@ -128,7 +128,8 @@ document.querySelectorAll('[data-lihat-sandi]').forEach(function (button) {
   });
 });
 
-// Halaman Cek: petunjuk di atas formulir dan contoh isian mengikuti jenis yang dipilih (URL, email, atau nomor).
+// Halaman Cek dan form Tambah indikator admin: petunjuk (#cekHint) dan contoh isian (#value) mengikuti jenis yang
+// dipilih (URL, email, atau nomor). Di Cek petunjuknya di atas formulir, di form admin teks bantuan di bawah kolom nilai.
 (function () {
   var select = document.querySelector('select[data-cek-petunjuk]');
   var hint = document.getElementById('cekHint');

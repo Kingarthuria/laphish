@@ -115,6 +115,10 @@ function kolom_konfirmasi_hapus(): string
 
 const INDICATOR_TYPES = ['url' => 'URL', 'email' => 'Email', 'phone' => 'Nomor'];
 
+// Contoh isian per jenis indikator (placeholder) di form Lapor dan form Tambah indikator admin.
+// assets/js/app.js menggantinya saat jenis yang dipilih berubah.
+const CONTOH_INDIKATOR = ['url' => 'https://contoh.example/login', 'email' => 'penipu@contoh.example', 'phone' => '0812-3456-7890'];
+
 /**
  * Kebalikan dari defang(): "[.]" menjadi "." dan "hxxp" di awal menjadi "http".
  * Peringatan phishing (dan aplikasi ini sendiri) sering menulis alamat dalam bentuk defanged,

@@ -44,6 +44,13 @@ if ($categoryId > 0) {
     $where[] = 'r.category_id = ?';
     $params[] = $categoryId;
 }
+// Rentang terbalik (Masuk dari lebih akhir dari Sampai) ditukar, dengan keterangan di atas daftar.
+// Tanpa ini hasilnya selalu kosong, dan admin bisa mengira memang tidak ada laporan di rentang itu.
+$catatanTanggal = null;
+if ($from !== '' && $to !== '' && $isDate($from) && $isDate($to) && $from > $to) {
+    [$from, $to] = [$to, $from];
+    $catatanTanggal = 'Tanggal "Masuk dari" lebih akhir dari "Sampai", jadi keduanya ditukar.';
+}
 if ($from !== '' && $isDate($from)) {
     $where[] = 'r.created_at >= ?';
     $params[] = $from . ' 00:00:00';
@@ -115,6 +122,9 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
     </div>
 </form>
 
+<?php if ($catatanTanggal): ?>
+<div class="alert alert-info-lp small py-2" role="status"><?= e($catatanTanggal) ?></div>
+<?php endif; ?>
 <?php if ($reports): ?>
 <div class="small text-muted-lp mb-2">Laporan <?= rentang_baris($offset, count($reports)) ?> dari <?= $cocok ?><?= $cocok < $total ? ' yang cocok (seluruhnya ' . $total . ')' : '' ?>, terbaru di atas</div>
 <?php endif; ?>

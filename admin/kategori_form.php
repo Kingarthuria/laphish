@@ -22,6 +22,8 @@ if ($editing) {
         redirect('admin/kategori.php');
     }
 }
+// Nama di database (bukan isian form), untuk peringatan saat yang diedit adalah "Lainnya".
+$namaAsli = $editing ? $item['name'] : '';
 
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -71,6 +73,8 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <div class="page-head"><h1 class="h4 fw-bold mb-0"><?= $editing ? 'Edit Kategori' : 'Tambah Kategori' ?></h1></div>
 <div class="card p-4" style="max-width: 560px">
     <?php if (isset($errors['sistem'])): ?><div class="alert alert-err small" role="alert"><?= e($errors['sistem']) ?></div><?php endif; ?>
+    <?php // Aplikasi mengenali "Lainnya" dari namanya (NAMA_LAINNYA), dan larangan menggantinya sebelumnya hanya ada di dokumen. ?>
+    <?php if ($namaAsli === NAMA_LAINNYA): ?><div class="alert alert-warn small" role="note">Ini kategori "Lainnya". Aplikasi mengenalinya dari namanya dan selalu menaruhnya paling bawah di setiap daftar. Jika namanya diganti, urutan itu tidak berlaku lagi.</div><?php endif; ?>
     <form method="post" action="<?= url('admin/kategori_form.php' . ($editing ? '?id=' . $id : '')) ?>" novalidate>
         <div class="mb-3">
             <label class="form-label" for="name">Nama <span class="req">*</span></label>
