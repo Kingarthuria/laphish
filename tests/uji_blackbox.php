@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-157 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-160 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -58,8 +58,11 @@ final class Klien
         @unlink($this->jar);
     }
 
-    /** @return array{kode:int,url:string,isi:string} */
-    public function minta(string $metode, string $path, array $data = []): array
+    /**
+     * $header: header tambahan, misalnya ['Origin: http://situs-lain.example'] (TC-159).
+     * @return array{kode:int,url:string,isi:string,header:string}
+     */
+    public function minta(string $metode, string $path, array $data = [], array $header = []): array
     {
         $url = str_starts_with($path, 'http') ? $path : $this->base . ltrim($path, '/');
         $ch = curl_init();
@@ -71,13 +74,20 @@ final class Klien
             CURLOPT_COOKIEJAR => $this->jar,
             CURLOPT_COOKIEFILE => $this->jar,
             CURLOPT_TIMEOUT => 30,
+            CURLOPT_HTTPHEADER => $header,
+            // Header respons dikumpulkan terpisah dari isi (semua respons, termasuk yang dialihkan)
+            CURLOPT_HEADERFUNCTION => function ($ch, string $baris) use (&$kepala): int {
+                $kepala .= $baris;
+                return strlen($baris);
+            },
         ]);
         if ($metode === 'POST') {
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
         }
+        $kepala = '';
         $isi = (string) curl_exec($ch);
-        $hasil = ['kode' => (int) curl_getinfo($ch, CURLINFO_HTTP_CODE), 'url' => (string) curl_getinfo($ch, CURLINFO_EFFECTIVE_URL), 'isi' => $isi];
+        $hasil = ['kode' => (int) curl_getinfo($ch, CURLINFO_HTTP_CODE), 'url' => (string) curl_getinfo($ch, CURLINFO_EFFECTIVE_URL), 'isi' => $isi, 'header' => $kepala];
         curl_close($ch);
         return $hasil;
     }
@@ -99,9 +109,9 @@ final class Klien
         return $this->minta('GET', $path);
     }
 
-    public function post(string $path, array $data): array
+    public function post(string $path, array $data, array $header = []): array
     {
-        return $this->minta('POST', $path, $data);
+        return $this->minta('POST', $path, $data, $header);
     }
 }
 
@@ -1814,6 +1824,72 @@ $hasil157['browser lain'] = $jumlah157();
 uji('TC-157', 'Laporan yang sama tidak tersimpan dua kali dari browser yang sama',
     $hasil157 === ['pertama' => true, 'ulang ke tiket yang sama' => true, 'tersimpan sekali' => 1, 'isi berbeda' => 2, 'browser lain' => 3],
     json_encode($hasil157));
+
+// TC-158 sampai TC-160 berasal dari uji keamanan terarah (04 bagian 40).
+// TC-158 XSS tersimpan: skrip yang dikirim pengunjung lewat Lapor dan catatan admin tidak dijalankan di halaman mana pun.
+// TC-26 hanya menguji nilai yang langsung ditampilkan lagi di Cek; di sini isian disimpan dulu, lalu dibuka di halaman lain.
+// Penanda berbeda per tempat masuk, dan bentuk ter-escape-nya harus ada (bukti isian sampai ke halaman, bukan dibuang).
+$xss158 = fn(string $id) => "\"'><svg onload=alert('$id')><script>alert('$id')</script>";
+$pelapor158 = new Klien($BASE);
+$kirim158 = $pelapor158->post('lapor.php', bentuk_lapor([
+    'chronology' => 'Uji TC-158 XSS tersimpan ' . $xss158('x158kron'), 'name' => $xss158('x158nama'),
+    'ind_value' => ["https://bb-uji-158.example/a?q=\"><svg/onload=alert('x158raw')>"],
+]));
+$tiket158 = tiket_di($kirim158['isi'])[0] ?? '';
+$id158 = $idLaporan($tiket158);
+$admin->post("admin/laporan_detail.php?id=$id158", ['action' => 'status', 'status' => 'ditinjau', 'note' => $xss158('x158catatan')]);
+$admin->post('admin/kategori_form.php', ['name' => 'BB Kategori 158', 'description' => $xss158('x158desk') . '" onmouseover="alert(\'x158atr\')']);
+$mentah158 = fn(string $h): bool => (bool) preg_match("/<svg[^>]*onload=alert\('x158|<script>alert\('x158|\" onmouseover=\"alert\('x158/", $h);
+$halaman158 = [
+    'Lacak' => $pelapor158->post('lacak.php', ['ticket' => $tiket158])['isi'],
+    'detail admin' => $admin->get("admin/laporan_detail.php?id=$id158")['isi'],
+    'daftar admin' => $admin->get('admin/laporan.php?q=' . rawurlencode('Uji TC-158'))['isi'],
+    'form Lapor' => $anon->get('lapor.php')['isi'],
+];
+$hasil158 = [
+    'tersimpan' => $id158 > 0,
+    'tidak dijalankan' => array_map(fn($h) => !$mentah158($h), $halaman158),
+    'tampil ter-escape' => [
+        ada($halaman158['Lacak'], '&lt;svg onload=alert(&#039;x158kron&#039;)') && ada($halaman158['Lacak'], 'x158catatan'),
+        ada($halaman158['detail admin'], 'x158nama') && ada($halaman158['detail admin'], 'x158raw'),
+        ada($halaman158['form Lapor'], '&quot; onmouseover=&quot;alert(&#039;x158atr&#039;)'),
+    ],
+];
+uji('TC-158', 'Skrip yang disimpan lewat Lapor dan admin tidak dijalankan',
+    $hasil158 === ['tersimpan' => true, 'tidak dijalankan' => ['Lacak' => true, 'detail admin' => true, 'daftar admin' => true, 'form Lapor' => true],
+        'tampil ter-escape' => [true, true, true]],
+    json_encode($hasil158));
+
+// TC-159 POST dari alamat lain ditolak (CSRF). Dulu perlindungannya hanya cookie SameSite=Lax: halaman di alamat lain
+// pada domain yang sama (di uji peramban: 127.0.0.1:8099) bisa menghapus laporan lewat browser admin, dan situs lain bisa
+// memaksa admin logout karena kirimannya membuat session baru yang menimpa cookie admin. Skrip ini meniru header Origin
+// yang dikirim peramban. Kiriman ditolak sebelum session dibuka, jadi session admin tetap utuh.
+$id159 = (int) $satu('SELECT MIN(report_id) FROM reports');
+$jumlah159 = $hitung('reports');
+$asing159 = $admin->post("admin/laporan_detail.php?id=$id159", ['action' => 'delete', 'konfirmasi' => '1'], ['Origin: http://127.0.0.1:8099']);
+$hasil159 = [
+    'alamat lain ditolak' => [$asing159['kode'], ada($asing159['isi'], 'Formulir ini dikirim dari situs lain, jadi tidak diproses.')],
+    'tanpa cookie baru' => !preg_match('/^Set-Cookie:/mi', $asing159['header']),
+    'situs lain ditolak' => $admin->post('admin/logout.php', [], ['Origin: http://situs-lain.example'])['kode'],
+    'Origin null ditolak' => $admin->post('cek.php', ['type' => 'url', 'value' => 'a.example'], ['Origin: null'])['kode'],
+    'laporan tetap ada' => $hitung('reports') === $jumlah159,
+    'admin tetap masuk' => str_ends_with($admin->get('admin/laporan.php')['url'], 'admin/laporan.php'),
+    'alamat sendiri diterima' => $admin->post('cek.php', ['type' => 'url', 'value' => 'a.example'], ['Origin: ' . rtrim(preg_replace('#^(https?://[^/]+).*#', '$1', $BASE), '/')])['kode'],
+];
+uji('TC-159', 'POST dari alamat lain ditolak tanpa mengganggu session admin',
+    $hasil159 === ['alamat lain ditolak' => [403, true], 'tanpa cookie baru' => true, 'situs lain ditolak' => 403, 'Origin null ditolak' => 403,
+        'laporan tetap ada' => true, 'admin tetap masuk' => true, 'alamat sendiri diterima' => 200],
+    json_encode($hasil159));
+
+// TC-160 halaman tidak boleh dimuat di dalam iframe (clickjacking). Dulu tidak ada header, dan di uji peramban dashboard
+// admin tampil dalam keadaan login di dalam iframe halaman lain di domain yang sama.
+$hasil160 = [];
+foreach (['index.php' => $anon, 'lapor.php' => $anon, 'admin/login.php' => new Klien($BASE), 'admin/index.php' => $admin] as $hal160 => $klien160) {
+    $h160 = $klien160->get($hal160)['header'];
+    $hasil160[$hal160] = (bool) preg_match('/^X-Frame-Options: DENY\r?$/mi', $h160) && (bool) preg_match("/^Content-Security-Policy: frame-ancestors 'none'\r?$/mi", $h160);
+}
+uji('TC-160', 'Halaman mengirim header anti-iframe',
+    $hasil160 === ['index.php' => true, 'lapor.php' => true, 'admin/login.php' => true, 'admin/index.php' => true], json_encode($hasil160));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
