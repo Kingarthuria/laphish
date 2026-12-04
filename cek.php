@@ -27,8 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Pilih jenis yang tersedia.';
     } else {
         $normalized = normalize_indicator($type, $value);
-        // Email yang ditempel saat jenis masih URL ditolak dengan petunjuk, bukan diperiksa sebagai domainnya saja
-        $error = pesan_url_mirip_email($type, $value) ?? validate_indicator($type, $normalized, $value);
+        // Email yang ditempel saat jenis masih URL ditolak dengan petunjuk, bukan diperiksa sebagai domainnya saja.
+        // Nomor telepon di jenis URL juga diberi petunjuk memilih jenis Nomor (pesan_url_mirip_nomor()).
+        $error = pesan_url_mirip_email($type, $value) ?? pesan_url_mirip_nomor($type, $value) ?? validate_indicator($type, $normalized, $value);
         if (!$error) {
             $stmt = db()->prepare(
                 'SELECT i.verification_status, COUNT(ri.report_id) AS total
@@ -44,11 +45,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'value'   => $normalized,
                 'reports' => $row ? (int) $row['total'] : 0,
                 'domain'  => null,
+                'nomor'   => null,
             ];
             // Peringatan per domain (URL dan email) hanya untuk "Belum ada data" dan "masih ditinjau". Hasil "tidak terbukti
             // phishing" adalah keputusan admin untuk nilai persis ini, jadi tidak diberi peringatan yang bertentangan.
             if (in_array($result['kind'], ['none', 'belum'], true)) {
                 $result['domain'] = domain_tercatat_phishing(db(), domain_indikator($type, $normalized), $type === 'url' ? $normalized : '');
+                // Tautan chat WhatsApp (wa.me/628...): nomor tujuannya juga dicocokkan dengan indikator jenis Nomor.
+                // Hanya Phishing dan Belum yang ditampilkan, sama seperti peringatan per domain.
+                $nomorWa = $type === 'url' ? nomor_dari_tautan_wa($normalized) : null;
+                if ($nomorWa !== null) {
+                    $n = db()->prepare(
+                        "SELECT i.verification_status, COUNT(ri.report_id) AS total
+                         FROM indicators i LEFT JOIN report_indicators ri ON ri.indicator_id = i.indicator_id
+                         WHERE i.type = 'phone' AND i.value = ? AND i.verification_status IN ('phishing', 'belum')
+                         GROUP BY i.indicator_id, i.verification_status"
+                    );
+                    $n->execute([$nomorWa]);
+                    if ($rowNomor = $n->fetch()) {
+                        $result['nomor'] = ['value' => $nomorWa, 'status' => $rowNomor['verification_status'], 'reports' => (int) $rowNomor['total']];
+                    }
+                }
             }
         }
     }
@@ -88,6 +105,17 @@ if ($result && $result['domain']) {
             : $result['domain']['jumlah'] . ' alamat lain di domain ' . $namaDomain . ' sudah terverifikasi phishing.'
                 . ' Jangan buka tautan ini sampai unit TI memeriksanya.')
         . '</div>';
+}
+
+// Nomor WhatsApp di dalam tautan yang sudah tercatat (Phishing atau Belum), ditampilkan di bawah peringatan per domain
+if ($result && $result['nomor']) {
+    $namaNomor = '<span class="font-monospace fw-bold text-break">' . e($result['nomor']['value']) . '</span>';
+    $domainBlock .= $result['nomor']['status'] === 'phishing'
+        ? '<div class="alert alert-err small mt-3 mb-0" role="alert"><strong>Waspada:</strong> tautan ini membuka chat WhatsApp ke nomor '
+            . $namaNomor . ', yang sudah terverifikasi phishing. Jangan kirim pesan atau data apa pun ke nomor itu.</div>'
+        : '<div class="alert alert-warn small mt-3 mb-0" role="alert">Tautan ini membuka chat WhatsApp ke nomor ' . $namaNomor
+            . ', yang sudah tercatat dan belum diputuskan unit TI' . ($result['nomor']['reports'] > 0 ? ' (' . $result['nomor']['reports'] . ' laporan)' : '')
+            . '. Tetap waspada.</div>';
 }
 
 $pageTitle = 'Cek indikator';

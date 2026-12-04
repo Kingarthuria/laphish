@@ -105,8 +105,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
                 continue;
             }
             $normalized = normalize_indicator($row['type'], $row['value']);
-            // Email di baris berjenis URL ditolak, agar tidak tersimpan sebagai URL domainnya saja (penipu@gmail.com -> gmail.com)
-            if ($msg = pesan_url_mirip_email($row['type'], $row['value']) ?? validate_indicator($row['type'], $normalized, $row['value'])) {
+            // Email di baris berjenis URL ditolak, agar tidak tersimpan sebagai URL domainnya saja (penipu@gmail.com -> gmail.com).
+            // Nomor telepon di baris berjenis URL diberi petunjuk memilih jenis Nomor.
+            if ($msg = pesan_url_mirip_email($row['type'], $row['value']) ?? pesan_url_mirip_nomor($row['type'], $row['value']) ?? validate_indicator($row['type'], $normalized, $row['value'])) {
                 $errors['ind_' . $n] = 'Indikator ' . ($n + 1) . ': ' . $msg;
                 continue;
             }
@@ -179,7 +180,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
 
             $pdo->commit();
             // Waktu kirim dicatat agar halaman tiket hanya bisa dibuka ulang sebentar (lihat terkirim.php)
-            $_SESSION['last_ticket'] = ['code' => $ticket, 'at' => time()];
+            // Jumlah isian yang digabung karena sama dengan isian lain di form ini (misalnya 0812-... dan +62 812-...),
+            // agar halaman tiket bisa menjelaskan kenapa indikator yang tersimpan lebih sedikit dari yang diisi.
+            $_SESSION['last_ticket'] = ['code' => $ticket, 'at' => time(), 'gabung' => count($filled) - count($cleanIndicators), 'indikator' => count($cleanIndicators)];
             redirect('terkirim.php');
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {

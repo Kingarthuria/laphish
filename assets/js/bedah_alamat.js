@@ -71,6 +71,15 @@
     return /^(mailto:)?[^\s\/\\?#@:<>"']+@[^\s\/\\?#@:<>"']+$/i.test(v.replace(/^["']+|["']+$/g, ''));
   }
 
+  // Nomor telepon (hanya angka, spasi, +, -, dan tanda kurung, 8 sampai 15 angka) juga bukan tautan. Titik tidak
+  // termasuk, agar alamat IP tetap dibedah. Sama dengan pesan_url_mirip_nomor() di PHP.
+  var PESAN_NOMOR = 'Ini terlihat seperti nomor telepon. Untuk mengecek nomor, buka halaman Cek dan pilih jenis Nomor.';
+  function miripNomor(raw) {
+    var v = buangTandaAkhir(raw.trim());
+    var angka = v.replace(/\D/g, '').length;
+    return /^\+?[\d\s()-]+$/.test(v) && angka >= 8 && angka <= 15;
+  }
+
   function parse(raw) {
     var s = buangTandaAkhir(refang(raw.trim()));
     if (!s) return null;
@@ -126,10 +135,14 @@
   function render(raw) {
     out.textContent = '';
     var p = parse(raw);
-    // Satu-satunya teks di bawah alamat: pesan bila masukan berbentuk email atau belum berupa alamat. Selain itu cukup bagian-bagian alamatnya.
+    // Satu-satunya teks di bawah alamat: pesan bila masukan berbentuk email, nomor, atau belum berupa alamat. Selain itu cukup bagian-bagian alamatnya.
     verdict.textContent = '';
     if (miripEmail(raw)) {
       verdict.textContent = PESAN_EMAIL;
+      return;
+    }
+    if (miripNomor(raw)) {
+      verdict.textContent = PESAN_NOMOR;
       return;
     }
     if (!p) {
@@ -139,7 +152,9 @@
     if (p.scheme) out.appendChild(segment(p.scheme, 'protokol', 'dim'));
     if (p.userinfo) out.appendChild(segment(p.userinfo, 'sebelum @: diabaikan', 'dim'));
     if (p.sub) out.appendChild(segment(p.sub, 'subdomain: bebas dibuat', 'dim'));
-    var labelDomain = BERSAMA.indexOf(p.domain.toLowerCase()) !== -1 ? 'domain: layanan bersama, siapa pun bisa membuat tautan'
+    // Sama dengan label_domain() di PHP. Alamat IP tidak punya nama domain, jadi tidak diberi label pemilik situs.
+    var labelDomain = p.isIp ? 'alamat IP: tanpa nama domain'
+      : BERSAMA.indexOf(p.domain.toLowerCase()) !== -1 ? 'domain: layanan bersama, siapa pun bisa membuat tautan'
       : (p.hosting ? 'domain: akun hosting, bebas didaftar' : 'domain: pemilik situs');
     out.appendChild(segment(p.domain, labelDomain, 'key'));
     if (p.port) out.appendChild(segment(p.port, 'port', 'dim'));

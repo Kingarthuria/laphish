@@ -13,6 +13,9 @@ const TIKET_TAMPIL_DETIK = 600; // 10 menit
 $last = $_SESSION['last_ticket'] ?? null;
 $ticket = is_array($last) ? (string) ($last['code'] ?? '') : '';
 $sentAt = is_array($last) ? (int) ($last['at'] ?? 0) : 0;
+// Isian indikator yang digabung karena sama dengan isian lain (lihat lapor.php). 0 untuk data session lama.
+$digabung = is_array($last) ? (int) ($last['gabung'] ?? 0) : 0;
+$tersimpan = is_array($last) ? (int) ($last['indikator'] ?? 0) : 0;
 
 if ($ticket === '' || time() - $sentAt > TIKET_TAMPIL_DETIK) {
     $expired = $last !== null;
@@ -37,6 +40,9 @@ require __DIR__ . '/includes/layout_publik_atas.php';
             <button class="btn btn-outline-primary" type="button" data-salin="kodeTiket" data-salin-status="salinStatus" hidden>Salin kode</button>
         </div>
         <div class="small text-muted-lp mt-2" id="salinStatus" role="status"></div>
+        <?php if ($digabung > 0): ?>
+            <p class="small text-muted-lp mt-3 mb-0"><?= $digabung ?> isian indikator sama dengan isian lain setelah dirapikan (misalnya 0812-... dan +62 812-...), jadi disimpan satu kali. Tersimpan <?= $tersimpan ?> indikator.</p>
+        <?php endif; ?>
         <div class="alert alert-warn text-start small mt-4 mb-4">
             <strong>Penting:</strong> kode tiket tidak bisa dipulihkan jika hilang. Salin atau screenshot halaman ini. Halaman ini hanya bisa dibuka ulang selama 10 menit.
         </div>

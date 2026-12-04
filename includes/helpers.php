@@ -317,6 +317,36 @@ function pesan_url_mirip_email(string $type, string $raw): ?string
     return 'Ini terlihat seperti alamat email. Jika ini email, pilih jenis Email. Jika ini tautan, tulis lengkap dengan https://.';
 }
 
+/**
+ * Pesan untuk nomor telepon yang ditempel saat jenis URL (pilihan bawaan) masih dipilih. Mengembalikan null jika bukan.
+ * Nomor = hanya angka, spasi, +, -, dan tanda kurung, dengan 8 sampai 15 angka. Titik tidak termasuk, agar alamat IP
+ * seperti 192.168.1.1 tetap dibaca sebagai URL. Sama dengan miripNomor() di assets/js/bedah_alamat.js.
+ */
+function pesan_url_mirip_nomor(string $type, string $raw): ?string
+{
+    $v = buang_tanda_akhir(trim($raw));
+    $jumlahAngka = strlen(preg_replace('/\D/', '', $v));
+    if ($type !== 'url' || !preg_match('#^\+?[\d\s()-]+$#', $v) || $jumlahAngka < 8 || $jumlahAngka > 15) {
+        return null;
+    }
+    return 'Ini terlihat seperti nomor telepon. Jika ini nomor, pilih jenis Nomor.';
+}
+
+/**
+ * Nomor tujuan dari tautan chat WhatsApp (wa.me/628... atau api.whatsapp.com/send?phone=628...) yang sudah
+ * dinormalisasi sebagai URL, dalam bentuk normalisasi jenis Nomor. Null jika bukan tautan seperti itu.
+ * Nomor di tautan ini selalu ditulis lengkap dengan kode negara, jadi diberi + sebelum dinormalisasi
+ * (nomor luar negeri tetap ber-+, nomor Indonesia menjadi 62...).
+ */
+function nomor_dari_tautan_wa(string $normalizedUrl): ?string
+{
+    if (!preg_match('#^(?:wa\.me/|api\.whatsapp\.com/send/?\?(?:[^\#]*&)?phone=)\+?(\d{8,15})(?:[/?&\#]|$)#i', $normalizedUrl, $m)) {
+        return null;
+    }
+    $nomor = normalize_indicator('phone', '+' . $m[1]);
+    return validate_indicator('phone', $nomor) === null ? $nomor : null;
+}
+
 /** Pesan untuk nilai yang formatnya tidak dikenali, per jenis indikator. */
 const PESAN_FORMAT_INDIKATOR = [
     'url'   => 'Format URL tidak dikenali. Contoh: https://contoh.example/login',
@@ -474,7 +504,8 @@ function url_segments(string $normalized): array
         $host = substr($host, 0, -strlen($port));
     }
     $labels = explode('.', $host);
-    if (preg_match('/^\d+(\.\d+){3}$/', $host)) {
+    $ip = (bool) preg_match('/^\d+(\.\d+){3}$/', $host);
+    if ($ip) {
         [$n, $hosting] = [count($labels), false]; // alamat berupa angka (IP): seluruhnya dianggap satu kesatuan
     } else {
         [$n, $hosting] = domain_pemilik($labels);
@@ -483,6 +514,7 @@ function url_segments(string $normalized): array
         'sub'     => count($labels) > $n ? implode('.', array_slice($labels, 0, -$n)) . '.' : '',
         'domain'  => implode('.', array_slice($labels, -$n)),
         'hosting' => $hosting,
+        'ip'      => $ip,
         'port'    => $port,
         'rest'    => $rest,
     ];
@@ -495,6 +527,10 @@ function url_segments(string $normalized): array
  */
 function label_domain(array $segmen): string
 {
+    // Alamat IP tidak punya nama domain, jadi tidak diberi label "pemilik situs"
+    if (!empty($segmen['ip'])) {
+        return 'alamat IP: tanpa nama domain';
+    }
     if (in_array($segmen['domain'], LAYANAN_BERSAMA, true)) {
         return 'domain: layanan bersama, siapa pun bisa membuat tautan';
     }
