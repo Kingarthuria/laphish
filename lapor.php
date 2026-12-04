@@ -25,6 +25,9 @@ $old = [
     'indicators'    => [['type' => 'url', 'value' => '']],
 ];
 $errors = [];
+// Tanggal kejadian paling lama 1 tahun yang lalu: phishing yang sudah lewat setahun jarang bisa ditindaklanjuti,
+// dan tanggal seperti 1900-01-01 jelas salah ketik. Dipakai di validasi server dan atribut min kolom tanggal.
+$tanggalPalingAwal = new DateTime('today -1 year');
 
 $action = teks_input($_POST, 'action');
 
@@ -68,6 +71,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
         $errors['incident_date'] = 'Tanggal kejadian wajib diisi dengan format yang benar.';
     } elseif ($date > new DateTime('today')) {
         $errors['incident_date'] = 'Tanggal kejadian tidak boleh di masa depan.';
+    } elseif ($date < $tanggalPalingAwal) {
+        $errors['incident_date'] = 'Tanggal kejadian paling lama 1 tahun yang lalu (sejak ' . format_date($tanggalPalingAwal->format('Y-m-d')) . ').';
     }
     $chronoLen = mb_strlen($old['chronology']);
     if ($chronoLen < 10) {
@@ -215,9 +220,9 @@ require __DIR__ . '/includes/layout_publik_atas.php';
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="incident_date">Tanggal kejadian <span class="req">*</span></label>
-                    <input type="date" class="form-control<?= $kelasGalat('incident_date') ?>" id="incident_date" name="incident_date" max="<?= date('Y-m-d') ?>" value="<?= e($old['incident_date']) ?>" required<?= $ariaGalat('incident_date') ?>>
+                    <input type="date" class="form-control<?= $kelasGalat('incident_date') ?>" id="incident_date" name="incident_date" min="<?= $tanggalPalingAwal->format('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" value="<?= e($old['incident_date']) ?>" required<?= $ariaGalat('incident_date') ?>>
                     <?= $pesanGalat('incident_date') ?>
-                    <div class="form-text">Tidak boleh tanggal di masa depan.</div>
+                    <div class="form-text">Paling lama 1 tahun yang lalu, tidak boleh di masa depan.</div>
                 </div>
                 <div class="col-12">
                     <label class="form-label" for="category_id">Kategori <span class="req">*</span></label>

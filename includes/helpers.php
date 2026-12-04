@@ -186,8 +186,10 @@ function normalize_indicator(string $type, string $raw): string
             $v = strtolower(str_replace('[.]', '.', $raw));
             // Tautan email yang disalin bisa membawa mailto: dan ?subject=...; yang dicocokkan hanya alamatnya.
             $v = explode('?', preg_replace('#^mailto:#', '', $v), 2)[0];
-            // Peringatan phishing sering menyamarkan @ menjadi [at] atau (at), kadang dengan spasi di sekitarnya.
+            // Peringatan phishing sering menyamarkan @ menjadi [at] atau (at), dan titik menjadi [dot] atau (dot),
+            // kadang dengan spasi di sekitarnya. Keduanya diterima agar penyamaran @ dan titik diperlakukan sama.
             $v = preg_replace('#\s*(\[at\]|\(at\))\s*#', '@', $v);
+            $v = preg_replace('#\s*(\[dot\]|\(dot\))\s*#', '.', $v);
             return rtrim($v, '.');
         case 'phone':
             // Awalan + atau 00 berarti nomor ditulis lengkap dengan kode negara
@@ -277,7 +279,7 @@ function teks_asli_bermakna(string $type, string $raw, string $value): bool
             $r = $host . $port . substr($r, $cut);
             return strtolower(rtrim($r, '/?')) !== strtolower($value);
         case 'email':
-            // Semua perbedaan email kosmetik: huruf besar-kecil, [.], [at]/(at), mailto: dan ?subject=, titik di akhir.
+            // Semua perbedaan email kosmetik: huruf besar-kecil, [.], [at]/(at), [dot]/(dot), mailto: dan ?subject=, titik di akhir.
             return normalize_indicator('email', $raw) !== $value;
         case 'phone':
             return (bool) preg_match('/[^0-9\s+\-().]/', $raw);

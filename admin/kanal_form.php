@@ -7,7 +7,9 @@ require_admin();
 
 $pdo = db();
 $id = id_input($_GET, 'id');
-$editing = $id > 0;
+// ?id= yang ada tetapi bukan angka (misalnya ?id=abc atau ?id[]=1) berarti data tidak ditemukan, bukan mode Tambah.
+// Tanpa ini, admin yang membuka tautan rusak mengira sedang mengedit, padahal Simpan menambah data baru.
+$editing = isset($_GET['id']);
 $item = ['name' => ''];
 
 if ($editing) {
