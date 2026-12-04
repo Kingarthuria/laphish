@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-153 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-157 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -1750,6 +1750,70 @@ $hasil153 = [
 uji('TC-153', 'Daftar Laporan dan Indikator mengingat filter terakhir',
     $hasil153 === ['kembali indikator' => true, 'setelah simpan' => true, 'kembali laporan' => true, 'setelah reset' => true],
     json_encode($hasil153));
+
+// TC-154 sampai TC-157 berasal dari uji perilaku pengguna sembarangan (04 bagian 39).
+// TC-154 nama kategori dan kanal dirapikan sebelum disimpan. Dulu "Pencurian  akun" (dua spasi) tersimpan sebagai kategori
+// kedua yang tampil sama persis di layar, karena peramban menampilkan spasi beruntun sebagai satu spasi.
+$tambah154 = $admin->post('admin/kategori_form.php', ['name' => "  BB\u{200B}  Kategori\u{00A0} 154 ", 'description' => '']);
+$hasil154 = [
+    'tersimpan rapi' => $satu('SELECT name FROM categories WHERE name LIKE ?', ['BB%154']),
+    'kembar NBSP' => ada($admin->post('admin/kategori_form.php', ['name' => "BB Kategori\u{00A0}154", 'description' => ''])['isi'], 'Nama kategori sudah ada.'),
+    'kanal kembar spasi ganda' => ada($admin->post('admin/kanal_form.php', ['name' => 'Media  sosial'])['isi'], 'Nama kanal sudah ada.'),
+    'jumlah kanal Media sosial' => (int) $satu('SELECT COUNT(*) FROM channels WHERE name LIKE ?', ['Media%sosial']),
+];
+uji('TC-154', 'Nama kategori dan kanal dirapikan sebelum disimpan',
+    ada(teks($tambah154['isi']), 'Kategori "BB Kategori 154" berhasil ditambahkan.')
+    && $hasil154 === ['tersimpan rapi' => 'BB Kategori 154', 'kembar NBSP' => true, 'kanal kembar spasi ganda' => true, 'jumlah kanal Media sosial' => 1],
+    json_encode($hasil154));
+
+// TC-155 nama kategori dan kanal "Lainnya" tidak bisa diganti. Dulu hanya diperingatkan (TC-150), dan nama "lainnya"
+// (huruf kecil) membuat perlakuannya setengah-setengah: tetap paling bawah di daftar, tetapi peringatannya hilang.
+// Deskripsi "Lainnya" disimpan ulang dengan isi yang sama, jadi datanya tidak berubah.
+$deskLain155 = (string) $satu('SELECT description FROM categories WHERE category_id = ?', [$idKatLain]);
+$hasil155 = [
+    'kategori ditolak' => ada(teks($admin->post("admin/kategori_form.php?id=$idKatLain", ['name' => 'Lain-lain', 'description' => $deskLain155])['isi']), 'Nama "Lainnya" tidak bisa diganti.'),
+    'kanal ditolak' => ada(teks($admin->post("admin/kanal_form.php?id=$idKanLain", ['name' => 'Lain-lain'])['isi']), 'Nama "Lainnya" tidak bisa diganti.'),
+    'huruf kecil dibakukan' => ada(teks($admin->post("admin/kategori_form.php?id=$idKatLain", ['name' => 'lainnya', 'description' => $deskLain155])['isi']), 'Kategori "Lainnya" berhasil diperbarui.'),
+    'nama di database' => [$satu('SELECT name FROM categories WHERE category_id = ?', [$idKatLain]), $satu('SELECT name FROM channels WHERE channel_id = ?', [$idKanLain])],
+    'kolom terkunci' => (bool) preg_match('/id="name"[^>]*readonly/', $admin->get("admin/kategori_form.php?id=$idKatLain")['isi']),
+    'kanal lain tidak terkunci' => !ada($admin->get("admin/kanal_form.php?id=$idKanLainBukan")['isi'], 'readonly'),
+];
+uji('TC-155', 'Nama kategori dan kanal Lainnya tidak bisa diganti',
+    $hasil155 === ['kategori ditolak' => true, 'kanal ditolak' => true, 'huruf kecil dibakukan' => true, 'nama di database' => ['Lainnya', 'Lainnya'],
+        'kolom terkunci' => true, 'kanal lain tidak terkunci' => true],
+    json_encode($hasil155));
+
+// TC-156 kronologi yang hanya berisi karakter tak terlihat (zero-width space) atau spasi NBSP ditolak, sama seperti
+// kronologi berisi spasi saja. Dulu 12 zero-width space lolos dari batas minimal 10 karakter.
+$jumlah156 = $hitung('reports');
+$hasil156 = [
+    'zero-width space' => ada($anon->post('lapor.php', bentuk_lapor(['chronology' => str_repeat("\u{200B}", 12)]))['isi'], 'Kronologi wajib diisi (minimal 10 karakter).'),
+    'NBSP' => ada($anon->post('lapor.php', bentuk_lapor(['chronology' => str_repeat("\u{00A0}", 12)]))['isi'], 'Kronologi wajib diisi (minimal 10 karakter).'),
+    'tidak tersimpan' => $hitung('reports') === $jumlah156,
+];
+uji('TC-156', 'Kronologi berisi karakter tak terlihat saja ditolak',
+    $hasil156 === ['zero-width space' => true, 'NBSP' => true, 'tidak tersimpan' => true], json_encode($hasil156));
+
+// TC-157 laporan yang sama tidak tersimpan dua kali dari browser yang sama. Dulu Back setelah terkirim lalu Kirim lagi
+// membuat laporan kembar. Kiriman ulang diarahkan ke kode tiket laporan pertama; isi berbeda, atau browser lain, tetap diterima.
+$pelapor157 = new Klien($BASE);
+$isi157 = bentuk_lapor(['chronology' => 'Uji TC-157: kirim, tekan Back, lalu kirim lagi.', 'ind_value' => ['bb-uji-157.example/a']]);
+$jumlah157 = fn() => (int) $satu('SELECT COUNT(*) FROM reports WHERE chronology LIKE ?', ['Uji TC-157:%']);
+$kirim157 = $pelapor157->post('lapor.php', $isi157);
+$ulang157 = $pelapor157->post('lapor.php', $isi157);
+$hasil157 = [
+    'pertama' => str_ends_with($kirim157['url'], 'terkirim.php') && count(tiket_di($kirim157['isi'])) === 1,
+    'ulang ke tiket yang sama' => str_ends_with($ulang157['url'], 'terkirim.php') && tiket_di($ulang157['isi']) === tiket_di($kirim157['isi'])
+        && ada(teks($ulang157['isi']), 'Laporan dengan isi yang sama sudah terkirim dari browser ini, jadi tidak dikirim dua kali.'),
+    'tersimpan sekali' => $jumlah157(),
+];
+$pelapor157->post('lapor.php', ['chronology' => 'Uji TC-157: kirim, tekan Back, ubah sedikit, lalu kirim lagi.'] + $isi157);
+$hasil157['isi berbeda'] = $jumlah157();
+(new Klien($BASE))->post('lapor.php', $isi157);
+$hasil157['browser lain'] = $jumlah157();
+uji('TC-157', 'Laporan yang sama tidak tersimpan dua kali dari browser yang sama',
+    $hasil157 === ['pertama' => true, 'ulang ke tiket yang sama' => true, 'tersimpan sekali' => 1, 'isi berbeda' => 2, 'browser lain' => 3],
+    json_encode($hasil157));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
