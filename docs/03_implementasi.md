@@ -92,7 +92,7 @@ Setiap langkah ditunjukkan hasilnya dulu sebelum lanjut ke langkah berikutnya.
 | No | Hal | Keputusan | Alasan |
 |---|---|---|---|
 | K1 | Repo git | `git init` di folder proyek, branch `main`. Commit dibuat per tahap setelah disetujui | Commit dan push hanya setelah disetujui per langkah |
-| K2 | `.gitignore` | `includes/config.php`, `.claude/`, dokumen tugas dari dosen (PDF deskripsi dan `Penjelasan Tambahan.txt`), file sistem (`Thumbs.db`, `.DS_Store`) | Kredensial dan path lokal tidak boleh masuk repo; dokumen tugas milik dosen tidak perlu dipublikasikan |
+| K2 | `.gitignore` | `includes/config.php`, folder konfigurasi alat lokal, dokumen tugas dari dosen (PDF deskripsi dan `Penjelasan Tambahan.txt`), file sistem (`Thumbs.db`, `.DS_Store`) | Kredensial dan path lokal tidak boleh masuk repo; dokumen tugas milik dosen tidak perlu dipublikasikan |
 | K3 | Aset lokal | Mengunduh Bootstrap 5.3.3 (`bootstrap.min.css`, `bootstrap.bundle.min.js`), Bootstrap Icons 1.11.3 (CSS + font), dan Plus Jakarta Sans (satu file `woff2` variabel dari paket Fontsource) dari jsDelivr, beserta file LICENSE masing-masing. **Selesai 2026-11-20**, total sekitar 736 KB di `assets/vendor/` | Demo tetap berjalan tanpa internet |
 | K4 | Akses proyek dari Apache | Membuat *junction* `htdocs/laphish` (di folder instalasi XAMPP) → folder proyek ini | Kode tetap di satu tempat, tanpa menyalin file |
 | K5 | Apache hanya untuk komputer sendiri | Ubah `Listen 80` menjadi `Listen 127.0.0.1:80` di `httpd.conf` (dicadangkan dulu) | Sesuai aturan server lokal; berlaku juga untuk proyek lain di htdocs |
