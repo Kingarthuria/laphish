@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute([$item['type'], $normalized, $vs, $note !== '' ? $note : null, $verified ? $admin : null]);
                 flash('sukses', 'Indikator berhasil ditambahkan.');
             }
-            redirect('admin/indikator.php');
+            redirect(daftar_terakhir('admin/indikator.php'));
         } catch (PDOException $e) {
             error_log('[LaPhish] Simpan indikator gagal: ' . $e->getMessage());
             $errors['sistem'] = 'Indikator gagal disimpan karena gangguan sistem.';
@@ -116,7 +116,7 @@ $pageTitle = $editing ? 'Edit indikator' : 'Tambah indikator';
 $activeMenu = 'indikator';
 require __DIR__ . '/../includes/layout_admin_atas.php';
 ?>
-<div class="small mb-2"><a href="<?= url('admin/indikator.php') ?>" class="text-decoration-none">Kembali ke daftar indikator</a></div>
+<div class="small mb-2"><a href="<?= e(url(daftar_terakhir('admin/indikator.php'))) ?>" class="text-decoration-none">Kembali ke daftar indikator</a></div>
 <div class="page-head"><h1 class="h4 fw-bold mb-0"><?= $editing ? 'Edit Indikator' : 'Tambah Indikator' ?></h1></div>
 
 <div class="card p-4" style="max-width: 640px">
@@ -159,7 +159,7 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
             <div class="small text-muted-lp mt-3">Diverifikasi oleh <?= e($item['verifier'] ?? '(akun dihapus)') ?> pada <?= e(format_datetime($item['verified_at'])) ?></div>
         <?php endif; ?>
         <div class="d-flex gap-2 justify-content-end mt-4">
-            <a class="btn btn-outline-secondary" href="<?= url('admin/indikator.php') ?>">Batal</a>
+            <a class="btn btn-outline-secondary" href="<?= e(url(daftar_terakhir('admin/indikator.php'))) ?>">Batal</a>
             <button class="btn btn-primary" type="submit">Simpan</button>
         </div>
     </form>

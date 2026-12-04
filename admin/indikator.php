@@ -14,7 +14,7 @@ $pdo = db();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
     if (!hapus_dikonfirmasi()) {
         flash('galat', 'Belum dihapus: centang "Ya, hapus" lalu tekan Hapus lagi.');
-        redirect('admin/indikator.php');
+        redirect(daftar_terakhir('admin/indikator.php'));
     }
     $id = id_input($_POST, 'id');
     try {
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
             flash('galat', 'Indikator gagal dihapus karena gangguan sistem.');
         }
     }
-    redirect('admin/indikator.php');
+    redirect(daftar_terakhir('admin/indikator.php'));
 }
 
 $q = trim(teks_input($_GET, 'q'));
@@ -83,6 +83,8 @@ $stmt->execute($params);
 $indicators = $stmt->fetchAll();
 $totalSemua = (int) $pdo->query('SELECT COUNT(*) FROM indicators')->fetchColumn();
 $filterAktif = ['q' => $q, 'type' => $type, 'vs' => $vs];
+// Diingat agar form indikator kembali ke daftar dengan filter dan halaman ini (setelah Simpan, Batal, atau Hapus)
+ingat_daftar('admin/indikator.php', $filterAktif, $halaman);
 
 $pageTitle = 'Indikator';
 $activeMenu = 'indikator';

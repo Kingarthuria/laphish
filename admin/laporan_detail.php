@@ -128,7 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('sukses', 'Laporan ' . $report['ticket_code'] . ' berhasil dihapus beserta riwayatnya'
                 . ($pelaporTerhapus ? ' dan data pelapornya' : '') . '. Indikatornya tetap tersimpan.'
                 . ($belumTanpaLaporan > 0 ? ' ' . $belumTanpaLaporan . ' indikator berstatus Belum kini tidak punya laporan dan masih tampil "Tercatat, masih ditinjau" di Cek. Tandai atau hapus di halaman Indikator (saring status Belum).' : ''));
-            redirect('admin/laporan.php');
+            redirect(daftar_terakhir('admin/laporan.php'));
         }
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) {
@@ -182,7 +182,7 @@ $pageTitle = 'Laporan ' . $report['ticket_code'];
 $activeMenu = 'laporan';
 require __DIR__ . '/../includes/layout_admin_atas.php';
 ?>
-<div class="small mb-2"><a href="<?= url('admin/laporan.php') ?>" class="text-decoration-none">Kembali ke daftar laporan</a></div>
+<div class="small mb-2"><a href="<?= e(url(daftar_terakhir('admin/laporan.php'))) ?>" class="text-decoration-none">Kembali ke daftar laporan</a></div>
 <div class="page-head">
     <h1 class="h4 fw-bold mb-0">Laporan <span class="font-monospace"><?= e($report['ticket_code']) ?></span> <span class="align-middle ms-1 lp-st-besar"><?= status_badge($report['status']) ?></span></h1>
     <div class="d-flex gap-2">

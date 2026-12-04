@@ -621,6 +621,24 @@ function rentang_baris(int $offset, int $jumlahBaris): string
 }
 
 /**
+ * Filter dan nomor halaman terakhir di daftar admin (Laporan, Indikator), disimpan di session.
+ * Tautan "Kembali ke daftar" dan arahan setelah Simpan memakainya (daftar_terakhir()), agar admin yang memproses
+ * laporan Baru atau indikator Belum satu per satu tidak perlu memilih filter ulang setiap kali.
+ */
+function ingat_daftar(string $path, array $filter, int $halaman): void
+{
+    $q = array_filter($filter, fn($v) => $v !== '' && $v !== 0 && $v !== null) + ($halaman > 1 ? ['halaman' => $halaman] : []);
+    $_SESSION['daftar'][$path] = $q ? '?' . http_build_query($q) : '';
+}
+
+/** Alamat daftar admin beserta filter terakhirnya (ingat_daftar()), untuk url() atau redirect(). */
+function daftar_terakhir(string $path): string
+{
+    $q = $_SESSION['daftar'][$path] ?? '';
+    return $path . (is_string($q) ? $q : '');
+}
+
+/**
  * Navigasi halaman: Sebelumnya, nomor halaman, Berikutnya. Filter yang aktif ikut terbawa di tautan.
  * Tidak menampilkan apa pun jika hanya ada satu halaman.
  */

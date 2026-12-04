@@ -86,6 +86,8 @@ $stmt->execute($params);
 $reports = $stmt->fetchAll();
 $total = (int) db()->query('SELECT COUNT(*) FROM reports')->fetchColumn();
 $filterAktif = ['q' => $q, 'status' => $status, 'category_id' => $categoryId, 'from' => $from, 'to' => $to];
+// Diingat agar "Kembali ke daftar laporan" di halaman detail membuka daftar dengan filter dan halaman ini lagi
+ingat_daftar('admin/laporan.php', $filterAktif, $halaman);
 
 $pageTitle = 'Laporan';
 $activeMenu = 'laporan';
