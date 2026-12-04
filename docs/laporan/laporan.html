@@ -788,7 +788,7 @@ try {
       <tr><td>Domain tiruan berhuruf mirip</td><td>Domain berhuruf non-Latin diubah ke punycode (<code>xn--...</code>) lewat ekstensi <code>intl</code>, sehingga terlihat berbeda dari aslinya di Cek, Lapor, dan bedah alamat.</td></tr>
       <tr><td>Form diubah agar mengirim array (misalnya <code>ticket[]</code>)</td><td>Masukan teks diambil lewat <code>teks_input()</code>: array dianggap kosong lalu ditolak validasi, sehingga tidak muncul pesan galat PHP yang menampilkan path folder (NFR-07).</td></tr>
       <tr><td>Laporan ganda karena klik ganda</td><td>Setiap form POST hanya dikirim sekali (<code>assets/js/app.js</code>). Di server, laporan berisi sama yang dikirim lagi dari browser yang sama diarahkan ke kode tiket pertama (TC-157). Untuk form admin, pengaman di server belum ada (rencana P2 di Bab 6).</td></tr>
-      <tr><td>File sensitif dibuka langsung</td><td><code>.htaccess</code> menolak akses ke <code>includes/</code> dan <code>database/</code> (403), menyembunyikan daftar isi folder, dan menyembunyikan folder <code>.git</code>.</td></tr>
+      <tr><td>File sensitif dibuka langsung</td><td><code>.htaccess</code> menolak akses ke <code>includes/</code> dan <code>database/</code> (403), menyembunyikan daftar isi folder, dan menyembunyikan semua folder dan file berawalan titik, misalnya <code>.git</code>.</td></tr>
     </tbody>
   </table>
 

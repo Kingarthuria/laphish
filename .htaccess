@@ -3,8 +3,8 @@
 Options -Indexes
 DirectoryIndex index.php
 
-# Sembunyikan folder dan file tersembunyi (.git, .claude, .gitignore, .htaccess)
-RedirectMatch 404 /\.(git|claude)(/|$)
+# Sembunyikan semua folder dan file berawalan titik (misalnya .git dan .gitignore), kecuali .well-known
+RedirectMatch 404 /\.(?!well-known(/|$))[^/]+(/|$)
 <FilesMatch "^\.">
     Require all denied
 </FilesMatch>

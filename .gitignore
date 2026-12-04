@@ -1,9 +1,6 @@
 # Kredensial database lokal (yang di-commit hanya includes/config.example.php)
 includes/config.php
 
-# Konfigurasi alat bantu lokal (berisi path absolut komputer ini)
-.claude/
-
 # Dokumen tugas dari dosen (bukan milik proyek ini)
 Deskripsi_Tugas_*.pdf
 Penjelasan Tambahan.txt

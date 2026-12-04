@@ -92,7 +92,7 @@ Setiap langkah ditunjukkan hasilnya dulu sebelum lanjut ke langkah berikutnya.
 | No | Hal | Keputusan | Alasan |
 |---|---|---|---|
 | K1 | Repo git | `git init` di folder proyek, branch `main`. Commit dibuat per tahap setelah disetujui | Commit dan push hanya setelah disetujui per langkah |
-| K2 | `.gitignore` | `includes/config.php`, folder konfigurasi alat lokal, dokumen tugas dari dosen (PDF deskripsi dan `Penjelasan Tambahan.txt`), file sistem (`Thumbs.db`, `.DS_Store`) | Kredensial dan path lokal tidak boleh masuk repo; dokumen tugas milik dosen tidak perlu dipublikasikan |
+| K2 | `.gitignore` | `includes/config.php`, dokumen tugas dari dosen (PDF deskripsi dan `Penjelasan Tambahan.txt`), file sistem (`Thumbs.db`, `.DS_Store`) | Kredensial dan path lokal tidak boleh masuk repo; dokumen tugas milik dosen tidak perlu dipublikasikan |
 | K3 | Aset lokal | Mengunduh Bootstrap 5.3.3 (`bootstrap.min.css`, `bootstrap.bundle.min.js`), Bootstrap Icons 1.11.3 (CSS + font), dan Plus Jakarta Sans (satu file `woff2` variabel dari paket Fontsource) dari jsDelivr, beserta file LICENSE masing-masing. **Selesai 2026-11-20**, total sekitar 736 KB di `assets/vendor/` | Demo tetap berjalan tanpa internet |
 | K4 | Akses proyek dari Apache | Membuat *junction* `htdocs/laphish` (di folder instalasi XAMPP) → folder proyek ini | Kode tetap di satu tempat, tanpa menyalin file |
 | K5 | Apache hanya untuk komputer sendiri | Ubah `Listen 80` menjadi `Listen 127.0.0.1:80` di `httpd.conf` (dicadangkan dulu) | Sesuai aturan server lokal; berlaku juga untuk proyek lain di htdocs |
@@ -126,7 +126,7 @@ halaman.php
    Koneksi dibuat sekali per permintaan halaman (disimpan di variabel `static`), lalu zona waktu sesi database disamakan dengan WIB.
 3. **Penanganan galat.** Pembuatan koneksi dibungkus `try/catch (PDOException)`. Detail teknis dicatat ke log server dengan `error_log()`, sedangkan pengguna hanya melihat pesan umum ("Database tidak dapat dihubungi…"). Detail teknis baru ditampilkan di layar jika `debug` di konfigurasi diubah menjadi `true`.
 4. **Keamanan kueri.** Setiap kueri yang memakai input pengguna ditulis dengan placeholder dan dijalankan lewat `prepare()` + `execute([...])`, contohnya di `attempt_login()`: `SELECT … FROM admins WHERE username = ?`. Semua output ke HTML melewati `e()` (`htmlspecialchars`).
-5. **Perlindungan file.** `includes/.htaccess` dan `database/.htaccess` menolak akses langsung dari browser (403), dan `.htaccess` di akar proyek menyembunyikan daftar isi folder serta folder `.git`.
+5. **Perlindungan file.** `includes/.htaccess` dan `database/.htaccess` menolak akses langsung dari browser (403), dan `.htaccess` di akar proyek menyembunyikan daftar isi folder serta semua folder dan file berawalan titik, misalnya `.git`.
 6. **CSRF dan clickjacking (2026-12-04).** `includes/init.php` menolak POST yang header `Origin`-nya bukan host dan port aplikasi ini, sebelum session dibuka, dan mengirim header `X-Frame-Options: DENY` serta `Content-Security-Policy: frame-ancestors 'none'` di setiap halaman. Cookie session tetap `HttpOnly` dan `SameSite=Lax` (`04_pengujian.md` bagian 9, TC-158 sampai TC-160).
 
 ## 7. Catatan
