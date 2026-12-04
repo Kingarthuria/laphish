@@ -915,7 +915,9 @@ Tinjauan QA kedelapan memakai aplikasi sebagai pengguna: menempel pengirim email
 | `admin/laporan_detail.php` | Pesan hapus laporan menyebut jumlah indikator Belum yang kini tidak punya laporan dan mengarahkan ke halaman Indikator |
 | `assets/js/bedah_alamat.js` | `refang()` dan `buangTandaAkhir()` mengikuti aturan PHP. Masukan berbentuk email ditolak dengan petunjuk ke halaman Cek (`miripEmail()`) |
 | `tests/uji_blackbox.php` | TC-135 sampai TC-138 |
-| `docs/02a_desain_database.md`, `README.md`, `docs/skrip_demo.md`, `PROJECT_GUIDE.md` | Aturan normalisasi dan jumlah kasus |
+| `docs/02a_desain_database.md`, `docs/01_analisis_kebutuhan.md`, `README.md`, `docs/skrip_demo.md`, `PROJECT_GUIDE.md` | Aturan normalisasi dan jumlah kasus |
+| `docs/laporan/laporan.html`, `docs/laporan/laporan.pdf` | Bagian 2.4, 3.2.8, 5.3, 5.5, dan 7.1. PDF dicetak ulang (77 halaman) |
+| `docs/presentasi/` | `LaPhish_Presentasi_v13.pptx` (angka pengujian di slide 12 diperbarui). v12 dipindah ke `docs/presentasi/arsip/` |
 
 | ID | Kebutuhan | Skenario | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
 |---|---|---|---|---|---|---|

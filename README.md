@@ -84,7 +84,7 @@ Semua data di `database/laphish.sql` **fiktif**: 116 laporan (Desember 2025 samp
 | [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (121 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
 | [docs/05_deploy_pemeliharaan.md](docs/05_deploy_pemeliharaan.md) | Rencana deploy online, pemeliharaan, dan pengembangan |
 | [docs/laporan/laporan.pdf](docs/laporan/laporan.pdf) | Laporan proyek akhir lengkap (PDF). Sumbernya `docs/laporan/laporan.html` |
-| [docs/presentasi/](docs/presentasi/) | Slide presentasi. Versi terbaru: `LaPhish_Presentasi_v12.pptx`; versi sebelumnya di `docs/presentasi/arsip/` |
+| [docs/presentasi/](docs/presentasi/) | Slide presentasi. Versi terbaru: `LaPhish_Presentasi_v13.pptx`; versi sebelumnya di `docs/presentasi/arsip/` |
 | [docs/skrip_demo.md](docs/skrip_demo.md) | Skrip presentasi dan live demo (urutan, data contoh, dan langkah demo) |
 | [docs/permintaan_perubahan.md](docs/permintaan_perubahan.md) | Permintaan perubahan dari simulasi tanya jawab penguji (PP-01 sampai PP-05) beserta keputusannya |
 
