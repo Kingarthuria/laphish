@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-151 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-152 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -1718,6 +1718,16 @@ $hasil151 = [
 uji('TC-151', 'Cek Nomor juga mencocokkan tautan WhatsApp yang tercatat',
     $hasil151 === ['phishing' => ['Belum ada data', true], 'api.whatsapp.com Belum' => true, 'Bukan phishing' => true, 'awalan sama' => true],
     json_encode($hasil151));
+
+// TC-152 form Lapor mengingatkan agar kronologi tidak berisi kata sandi, OTP, atau nomor identitas (kronologi tampil lagi
+// di Lacak bagi pemegang kode tiket). Dulu Kronologi satu-satunya kolom wajib tanpa teks bantuan. Teks tetap ada setelah galat.
+$pesan152 = 'Minimal 10 karakter. Jangan tulis kata sandi, kode OTP, atau nomor identitas: kronologi bisa dibaca lagi oleh siapa pun yang memegang kode tiket.';
+$hasil152 = [
+    'form kosong' => ada($anon->get('lapor.php')['isi'], $pesan152),
+    'setelah galat' => ada($anon->post('lapor.php', bentuk_lapor(['chronology' => 'pendek']))['isi'], $pesan152),
+];
+uji('TC-152', 'Form Lapor mengingatkan isi kronologi',
+    $hasil152 === ['form kosong' => true, 'setelah galat' => true], json_encode($hasil152));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
