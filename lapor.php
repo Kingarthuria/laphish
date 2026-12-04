@@ -105,7 +105,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
                 continue;
             }
             $normalized = normalize_indicator($row['type'], $row['value']);
-            if ($msg = validate_indicator($row['type'], $normalized)) {
+            // Email di baris berjenis URL ditolak, agar tidak tersimpan sebagai URL domainnya saja (penipu@gmail.com -> gmail.com)
+            if ($msg = pesan_url_mirip_email($row['type'], $row['value']) ?? validate_indicator($row['type'], $normalized)) {
                 $errors['ind_' . $n] = 'Indikator ' . ($n + 1) . ': ' . $msg;
                 continue;
             }

@@ -1,7 +1,7 @@
 <?php
 /**
  * A3: Daftar laporan (FR-08, Read + Cari)
- * Pencarian: kode tiket atau kata di kronologi.
+ * Pencarian: kode tiket (boleh tanpa "-" atau dengan spasi, seperti Lacak) atau kata di kronologi.
  * Filter: status, kategori, rentang tanggal laporan masuk.
  * Laporan baru dibuat pengunjung lewat formulir publik (P2), jadi tidak ada tombol tambah.
  */
@@ -24,9 +24,15 @@ $isDate = fn(string $d) => ($dt = DateTime::createFromFormat('!Y-m-d', $d)) && $
 $where = [];
 $params = [];
 if ($q !== '') {
-    $where[] = '(r.ticket_code LIKE ? OR r.chronology LIKE ?)';
+    // Kode tiket yang diketik tanpa "-" atau dengan spasi (LP8ZJUVN8K, LP 8ZJU VN8K) juga dicari dalam bentuk bakunya,
+    // sama seperti halaman Lacak (tiket_baku()).
+    $tiket = tiket_baku($q);
+    $where[] = '(r.ticket_code LIKE ? OR r.chronology LIKE ?' . ($tiket ? ' OR r.ticket_code = ?' : '') . ')';
     $like = like_mengandung($q);
     array_push($params, $like, $like);
+    if ($tiket) {
+        $params[] = $tiket;
+    }
 }
 if (isset(REPORT_STATUSES[$status])) {
     $where[] = 's.status = ?';

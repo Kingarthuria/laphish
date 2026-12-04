@@ -20,6 +20,14 @@
     AKHIRAN.hosting = dariHalaman.hosting || [];
   } catch (e) { /* tanpa daftar: pemilik = dua label terakhir */ }
 
+  // Layanan bersama (Google, pemendek tautan, media sosial): siapa pun bisa membuat tautan di sana, jadi domainnya
+  // diberi label "layanan bersama", bukan "pemilik situs". Daftarnya hanya ada di PHP (LAYANAN_BERSAMA), dikirim lewat
+  // atribut data-layanan-bersama. Sama dengan label_domain() di PHP.
+  var BERSAMA = [];
+  try {
+    BERSAMA = JSON.parse(form.closest('[data-layanan-bersama]').getAttribute('data-layanan-bersama')) || [];
+  } catch (e) { /* tanpa daftar: semua domain diberi label pemilik situs atau akun hosting */ }
+
   // Sama dengan domain_pemilik() di PHP: akhiran terpanjang yang cocok, lalu satu label di kirinya.
   function domainPemilik(labels) {
     for (var k = Math.min(3, labels.length - 1); k >= 2; k--) {
@@ -108,7 +116,9 @@
     if (p.scheme) out.appendChild(segment(p.scheme, 'protokol', 'dim'));
     if (p.userinfo) out.appendChild(segment(p.userinfo, 'sebelum @: diabaikan', 'dim'));
     if (p.sub) out.appendChild(segment(p.sub, 'subdomain: bebas dibuat', 'dim'));
-    out.appendChild(segment(p.domain, p.hosting ? 'domain: akun hosting, bebas didaftar' : 'domain: pemilik situs', 'key'));
+    var labelDomain = BERSAMA.indexOf(p.domain.toLowerCase()) !== -1 ? 'domain: layanan bersama, siapa pun bisa membuat tautan'
+      : (p.hosting ? 'domain: akun hosting, bebas didaftar' : 'domain: pemilik situs');
+    out.appendChild(segment(p.domain, labelDomain, 'key'));
     if (p.port) out.appendChild(segment(p.port, 'port', 'dim'));
     if (p.rest) out.appendChild(segment(p.rest, 'jalur', 'dim'));
     // Layar sempit: alamat bisa digeser, jadi geser otomatis agar bagian domain langsung terlihat.

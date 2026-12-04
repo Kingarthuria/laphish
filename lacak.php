@@ -20,14 +20,14 @@ $indicators = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ticket = strtoupper(trim(teks_input($_POST, 'ticket')));
-    // Bentuk baku untuk dicari: semua spasi dan "-" dibuang, lalu "-" dipasang lagi setelah LP.
+    // Bentuk baku untuk dicari (tiket_baku() di includes/helpers.php, sama dengan kolom cari admin).
     // Jika formatnya salah, kolom isian menampilkan apa yang diketik pengguna; jika benar, bentuk bakunya.
-    $polos = preg_replace('/[\s-]+/', '', $ticket);
+    $baku = tiket_baku($ticket);
 
-    if (!preg_match('/^LP[A-Z0-9]{8}$/', $polos)) {
+    if ($baku === null) {
         $error = 'Format kode tiket tidak sesuai. Contoh: LP-7F3K9QX2';
     } else {
-        $ticket = 'LP-' . substr($polos, 2);
+        $ticket = $baku;
         $stmt = db()->prepare(
             'SELECT r.report_id, r.ticket_code, r.incident_date, r.chronology, c.name AS category, ch.name AS channel, s.status
              FROM reports r

@@ -278,6 +278,23 @@ function varian_cari_indikator(string $q): array
     return $hasil;
 }
 
+/**
+ * Isian jenis URL yang berbentuk alamat email polos (nama@domain atau mailto:nama@domain), tanpa skema seperti
+ * https:// dan tanpa garis miring. Diperiksa pada teks asli, sebelum normalisasi: normalisasi URL membuang bagian
+ * sebelum @ (aturan untuk kampus.ac.id@situs-palsu.top), sehingga email yang ditempel saat jenis masih URL diam-diam
+ * diperiksa atau disimpan sebagai domainnya saja (penipu@gmail.com menjadi URL gmail.com).
+ * Akibatnya, penyamaran dengan @ hanya diterima jika ditulis lengkap dengan skema (https://kampus.ac.id@situs-palsu.top).
+ * Tautan yang disalin dari pesan hampir selalu membawa skema.
+ * Mengembalikan pesan galat, atau null jika bukan jenis URL atau tidak berbentuk email.
+ */
+function pesan_url_mirip_email(string $type, string $raw): ?string
+{
+    if ($type !== 'url' || !preg_match('#^(mailto:)?[^\s/\\\\?\#@:]+@[^\s/\\\\?\#@:]+$#i', trim(refang($raw)))) {
+        return null;
+    }
+    return 'Ini terlihat seperti alamat email. Jika ini email, pilih jenis Email. Jika ini tautan, tulis lengkap dengan https://.';
+}
+
 /** Validasi nilai yang sudah dinormalisasi. Mengembalikan pesan galat atau null jika valid. */
 function validate_indicator(string $type, string $normalized): ?string
 {
@@ -364,7 +381,10 @@ const AKHIRAN_DOMAIN = [
  * Layanan bersama: domain yang dipakai banyak orang untuk membuat tautan atau alamat email (pemendek tautan, formulir,
  * penyimpanan berkas, media sosial, layanan email umum). Satu tautan phishing di sana tidak berarti tautan lain di domain yang sama juga phishing,
  * jadi halaman Cek tidak memberi peringatan per domain untuk domain pemilik di daftar ini.
+ * Bedah alamat (Cek dan beranda) juga memberi domain ini label "layanan bersama" (label_domain()), bukan "pemilik situs":
+ * Google Form atau bit.ly milik Google atau bit.ly, tetapi isinya bisa dibuat penipu.
  * Dicocokkan dengan domain pemilik dari url_segments(), contoh docs.google.com -> google.com.
+ * Beranda menerima daftar ini lewat atribut data-layanan-bersama di index.php (bedah_alamat.js tidak menyimpan salinan).
  */
 const LAYANAN_BERSAMA = [
     // Pemendek tautan
@@ -428,6 +448,19 @@ function url_segments(string $normalized): array
         'port'    => $port,
         'rest'    => $rest,
     ];
+}
+
+/**
+ * Label bagian domain di bedah alamat halaman Cek, dari hasil url_segments(). Aturannya sama dengan render() di
+ * assets/js/bedah_alamat.js. Layanan bersama didahulukan: siapa pun bisa membuat tautan di sana, jadi nama domainnya
+ * tidak menunjukkan siapa pembuat isinya.
+ */
+function label_domain(array $segmen): string
+{
+    if (in_array($segmen['domain'], LAYANAN_BERSAMA, true)) {
+        return 'domain: layanan bersama, siapa pun bisa membuat tautan';
+    }
+    return $segmen['hosting'] ? 'domain: akun hosting, bebas didaftar' : 'domain: pemilik situs';
 }
 
 /**
@@ -545,6 +578,17 @@ function generate_ticket(): string
         $code .= $alphabet[ord($byte) % 32];
     }
     return $code;
+}
+
+/**
+ * Bentuk baku kode tiket dari isian pengguna: huruf besar, semua spasi dan "-" dibuang, lalu "-" dipasang lagi setelah LP.
+ * LP7F3K9QX2, lp 7f3k 9qx2, dan LP-7F3K-9QX2 menjadi LP-7F3K9QX2. Mengembalikan null jika bentuknya bukan kode tiket.
+ * Dipakai halaman Lacak dan kolom cari daftar laporan admin, supaya keduanya menerima bentuk yang sama.
+ */
+function tiket_baku(string $isian): ?string
+{
+    $polos = preg_replace('/[\s-]+/', '', strtoupper($isian));
+    return preg_match('/^LP[A-Z0-9]{8}$/', $polos) ? 'LP-' . substr($polos, 2) : null;
 }
 
 /* ---------------- Label dan warna status ---------------- */

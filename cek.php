@@ -27,7 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Pilih jenis yang tersedia.';
     } else {
         $normalized = normalize_indicator($type, $value);
-        $error = validate_indicator($type, $normalized);
+        // Email yang ditempel saat jenis masih URL ditolak dengan petunjuk, bukan diperiksa sebagai domainnya saja
+        $error = pesan_url_mirip_email($type, $value) ?? validate_indicator($type, $normalized);
         if (!$error) {
             $stmt = db()->prepare(
                 'SELECT i.verification_status, COUNT(ri.report_id) AS total
@@ -59,7 +60,7 @@ if ($result) {
     if ($type === 'url') {
         $p = url_segments($result['value']);
         $valueBlock = '<div class="lp-url my-2">';
-        foreach ([[$p['sub'], 'subdomain: bebas dibuat', 'dim'], [$p['domain'], $p['hosting'] ? 'domain: akun hosting, bebas didaftar' : 'domain: pemilik situs', 'key'], [$p['port'], 'port', 'dim'], [$p['rest'], 'jalur', 'dim']] as [$text, $label, $cls]) {
+        foreach ([[$p['sub'], 'subdomain: bebas dibuat', 'dim'], [$p['domain'], label_domain($p), 'key'], [$p['port'], 'port', 'dim'], [$p['rest'], 'jalur', 'dim']] as [$text, $label, $cls]) {
             if ($text !== '') {
                 $valueBlock .= '<div class="lp-seg ' . $cls . '"><code>' . e(defang($text)) . '</code><small>' . e($label) . '</small></div>';
             }
