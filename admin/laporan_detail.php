@@ -91,11 +91,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!isset(VERIFICATION_STATUSES[$vs]) || !$owned->fetchColumn()) {
                 flash('galat', 'Verifikasi tidak valid.');
             } else {
-                $sql = $vs === 'belum'
-                    ? 'UPDATE indicators SET verification_status = ?, verified_by = NULL, verified_at = NULL WHERE indicator_id = ?'
-                    : 'UPDATE indicators SET verification_status = ?, verified_by = ' . (int) $admin . ', verified_at = NOW() WHERE indicator_id = ?';
-                $pdo->prepare($sql)->execute([$vs, $indicatorId]);
-                flash('sukses', 'Status verifikasi indikator diperbarui menjadi "' . VERIFICATION_STATUSES[$vs]['label'] . '".');
+                // Sama dengan form indikator: pencatat verifikasi (verified_by/at) hanya berubah jika statusnya berubah.
+                // Memilih status yang sama tidak menimpa siapa dan kapan indikator itu pertama kali diverifikasi.
+                $u = $vs === 'belum'
+                    ? $pdo->prepare('UPDATE indicators SET verification_status = ?, verified_by = NULL, verified_at = NULL WHERE indicator_id = ? AND verification_status <> ?')
+                    : $pdo->prepare('UPDATE indicators SET verification_status = ?, verified_by = ' . (int) $admin . ', verified_at = NOW() WHERE indicator_id = ? AND verification_status <> ?');
+                $u->execute([$vs, $indicatorId, $vs]);
+                $label = VERIFICATION_STATUSES[$vs]['label'];
+                flash('sukses', $u->rowCount() > 0
+                    ? 'Status verifikasi indikator diperbarui menjadi "' . $label . '".'
+                    : 'Status verifikasi indikator tetap "' . $label . '".');
             }
         } elseif ($action === 'delete') {
             // Nama dan email pelapor tidak disimpan lebih lama dari yang diperlukan: setelah laporannya dihapus,

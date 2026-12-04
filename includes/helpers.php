@@ -36,11 +36,14 @@ function redirect(string $path): never
  * Nilai teks dari $_GET atau $_POST (NFR-07).
  * Form yang diubah sendiri bisa mengirim array (misalnya name[]=a). Array dianggap kosong,
  * sehingga tidak memicu PHP Warning dan tidak tersimpan sebagai teks "Array".
+ * Baris baru diseragamkan menjadi \n. Peramban mengirim baris baru dari <textarea> sebagai \r\n (2 karakter),
+ * padahal maxlength di peramban menghitungnya 1 karakter. Tanpa ini, kronologi 3.000 karakter yang lolos
+ * di peramban ditolak server karena terhitung lebih dari 3.000.
  */
 function teks_input(array $sumber, string $kunci, string $bawaan = ''): string
 {
     $nilai = $sumber[$kunci] ?? $bawaan;
-    return is_string($nilai) ? $nilai : '';
+    return is_string($nilai) ? str_replace(["\r\n", "\r"], "\n", $nilai) : '';
 }
 
 /**
@@ -206,6 +209,28 @@ function normalize_indicator(string $type, string $raw): string
             return $international ? '+' . $digits : $digits;
     }
     return $raw;
+}
+
+/**
+ * Bentuk kata kunci pencarian indikator di admin, per jenis. Nilai di database sudah dinormalisasi, jadi kata kunci
+ * yang disalin dari tampilan (hxxps://...[.]example), diawali https://, atau nomor 0812-... ikut dinormalisasi
+ * dengan aturan jenis itu. Bentuk nomor hanya dipakai jika kata kunci memang terlihat seperti nomor, agar kata
+ * kunci "situs123" tidak mencocokkan nomor yang mengandung 123.
+ * @return array<string, string> [jenis => bentuk normalisasi], hanya yang tidak kosong dan berbeda dari kata kunci
+ */
+function varian_cari_indikator(string $q): array
+{
+    $hasil = [];
+    foreach (array_keys(INDICATOR_TYPES) as $t) {
+        if ($t === 'phone' && !preg_match('/^[\d\s+().-]*\d[\d\s+().-]*$/', $q)) {
+            continue;
+        }
+        $v = normalize_indicator($t, $q);
+        if ($v !== '' && mb_strtolower($v) !== mb_strtolower($q)) {
+            $hasil[$t] = $v;
+        }
+    }
+    return $hasil;
 }
 
 /** Validasi nilai yang sudah dinormalisasi. Mengembalikan pesan galat atau null jika valid. */

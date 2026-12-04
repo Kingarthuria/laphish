@@ -38,8 +38,14 @@ $where = [];
 $params = [];
 if ($q !== '') {
     // Kolom value dicocokkan persis (utf8mb4_bin), tetapi pencarian admin tetap tidak peka huruf besar-kecil
-    $where[] = 'i.value COLLATE utf8mb4_unicode_ci LIKE ?';
+    // Kata kunci juga dicari dalam bentuk normalisasinya (varian_cari_indikator), terbatas pada jenis yang sesuai.
+    $atauCocok = ['i.value COLLATE utf8mb4_unicode_ci LIKE ?'];
     $params[] = like_mengandung($q);
+    foreach (varian_cari_indikator($q) as $t => $v) {
+        $atauCocok[] = '(i.type = ? AND i.value COLLATE utf8mb4_unicode_ci LIKE ?)';
+        array_push($params, $t, like_mengandung($v));
+    }
+    $where[] = '(' . implode(' OR ', $atauCocok) . ')';
 }
 if (isset(INDICATOR_TYPES[$type])) {
     $where[] = 'i.type = ?';
