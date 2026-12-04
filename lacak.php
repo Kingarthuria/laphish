@@ -7,6 +7,8 @@
  * Memakai POST agar kode tiket tidak tersimpan di alamat URL atau riwayat browser.
  * Kolom kode tiket menerima sampai 20 karakter (bukan 11), supaya kode yang ditempel dengan spasi di tepi
  * tidak terpotong oleh browser. Spasinya dibuang di server sebelum format diperiksa.
+ * Tanda "-" dan spasi di dalam kode juga tidak wajib: LP7F3K9QX2, LP 7F3K 9QX2, dan LP-7F3K-9QX2 dibaca LP-7F3K9QX2.
+ * Orang sering melewatkan tanda "-" saat mengetik ulang kode dari kertas atau screenshot.
  */
 require __DIR__ . '/includes/init.php';
 
@@ -18,10 +20,14 @@ $indicators = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ticket = strtoupper(trim(teks_input($_POST, 'ticket')));
+    // Bentuk baku untuk dicari: semua spasi dan "-" dibuang, lalu "-" dipasang lagi setelah LP.
+    // Jika formatnya salah, kolom isian menampilkan apa yang diketik pengguna; jika benar, bentuk bakunya.
+    $polos = preg_replace('/[\s-]+/', '', $ticket);
 
-    if (!preg_match('/^LP-[A-Z0-9]{8}$/', $ticket)) {
+    if (!preg_match('/^LP[A-Z0-9]{8}$/', $polos)) {
         $error = 'Format kode tiket tidak sesuai. Contoh: LP-7F3K9QX2';
     } else {
+        $ticket = 'LP-' . substr($polos, 2);
         $stmt = db()->prepare(
             'SELECT r.report_id, r.ticket_code, r.incident_date, r.chronology, c.name AS category, ch.name AS channel, s.status
              FROM reports r
@@ -66,7 +72,7 @@ require __DIR__ . '/includes/layout_publik_atas.php';
                     <label class="form-label" for="ticket">Kode tiket <span class="req">*</span></label>
                     <input class="form-control font-monospace<?= $error ? ' is-invalid' : '' ?>" id="ticket" name="ticket" maxlength="20" value="<?= e($ticket) ?>" placeholder="LP-XXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="<?= $error ? 'galat_ticket ' : '' ?>ticketHint" required<?= $error ? ' aria-invalid="true"' : '' ?>>
                     <?php if ($error): ?><div class="invalid-feedback" id="galat_ticket"><?= e($error) ?></div><?php endif; ?>
-                    <div class="form-text" id="ticketHint">Bentuknya LP- diikuti 8 huruf atau angka.</div>
+                    <div class="form-text" id="ticketHint">Bentuknya LP- diikuti 8 huruf atau angka. Tanda - dan spasi boleh dilewati.</div>
                 </div>
                 <div class="col-md-auto"><span class="form-label d-none d-md-block invisible" aria-hidden="true">&nbsp;</span><button class="btn btn-primary w-100" type="submit">Lacak</button></div>
             </div>

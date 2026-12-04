@@ -69,6 +69,14 @@ if ($result) {
         $valueBlock = '<div class="lp-defang my-1">' . e(defang($result['value'])) . '</div>';
     }
 }
+// Tombol "Laporkan nilai ini" membawa jenis dan nilai ke formulir Lapor (indikator pertama sudah terisi).
+// Tampil di hasil "Belum ada data" dan "Tercatat, masih ditinjau": korban berikutnya dari alamat yang masih ditinjau
+// juga perlu bisa melapor tanpa mengetik ulang, dan jumlah laporan membantu unit TI menentukan urutan pemeriksaan.
+$laporBlock = '<form method="post" action="' . url('lapor.php') . '">'
+    . '<input type="hidden" name="action" value="prefill">'
+    . '<input type="hidden" name="type" value="' . e($type) . '">'
+    . '<input type="hidden" name="value" value="' . e($value) . '">'
+    . '<button class="btn btn-outline-primary btn-sm" type="submit">Laporkan nilai ini</button></form>';
 $domainBlock = '';
 if ($result && $result['domain']) {
     $domainBlock = '<div class="alert alert-err small mt-3 mb-0" role="alert"><strong>Waspada:</strong> '
@@ -116,8 +124,10 @@ require __DIR__ . '/includes/layout_publik_atas.php';
             <div class="res res-orange" role="status">
                 <div class="t fw-bold fs-5">Tercatat, masih ditinjau</div>
                 <?= $valueBlock ?>
-                <div><?= $result['reports'] > 0 ? 'Sudah dilaporkan (' . $result['reports'] . ' laporan) dan' : 'Sudah tercatat dan' ?> sedang diperiksa unit TI. Tetap waspada.</div>
-                <?= $domainBlock ?>
+                <div class="mb-2"><?= $result['reports'] > 0 ? 'Sudah dilaporkan (' . $result['reports'] . ' laporan) dan' : 'Sudah tercatat dan' ?> sedang diperiksa unit TI. Tetap waspada.</div>
+                <?php if ($domainBlock): ?><div class="mb-3"><?= $domainBlock ?></div><?php endif; ?>
+                <div class="small mb-2">Anda juga menerima ini? Laporkan agar unit TI tahu ada korban lain.</div>
+                <?= $laporBlock ?>
             </div>
         <?php elseif ($result['kind'] === 'bukan_phishing'): ?>
             <div class="res res-green" role="status">
@@ -131,12 +141,7 @@ require __DIR__ . '/includes/layout_publik_atas.php';
                 <?= $valueBlock ?>
                 <div class="mb-2">Belum ada laporan atau data tentang nilai ini. Ini <strong>bukan</strong> jaminan aman.</div>
                 <?php if ($domainBlock): ?><div class="mb-3"><?= $domainBlock ?></div><?php endif; ?>
-                <form method="post" action="<?= url('lapor.php') ?>">
-                    <input type="hidden" name="action" value="prefill">
-                    <input type="hidden" name="type" value="<?= e($type) ?>">
-                    <input type="hidden" name="value" value="<?= e($value) ?>">
-                    <button class="btn btn-outline-primary btn-sm" type="submit">Laporkan nilai ini</button>
-                </form>
+                <?= $laporBlock ?>
             </div>
         <?php endif; ?>
     <?php endif; ?>
