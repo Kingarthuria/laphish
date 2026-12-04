@@ -126,7 +126,7 @@
   function render(raw) {
     out.textContent = '';
     var p = parse(raw);
-    // Satu-satunya teks di bawah alamat: pesan bila masukan belum berupa alamat. Selain itu cukup bagian-bagian alamatnya.
+    // Satu-satunya teks di bawah alamat: pesan bila masukan berbentuk email atau belum berupa alamat. Selain itu cukup bagian-bagian alamatnya.
     verdict.textContent = '';
     if (miripEmail(raw)) {
       verdict.textContent = PESAN_EMAIL;

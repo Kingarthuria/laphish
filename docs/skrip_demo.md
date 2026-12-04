@@ -14,7 +14,8 @@ Durasi sasaran sekitar 15 menit: bagian 1 (2 menit), bagian 2 (5 menit), bagian 
    - Laporan PDF (untuk bagian 2)
 5. Perbesar zoom browser (Ctrl + plus) agar terbaca dari belakang kelas, **maksimal 150%**. Di zoom 200% pada laptop 1366 px, lebar efektif turun di bawah 768 px dan sidebar admin berubah menjadi laci dengan tombol menu (fitur layar kecil, TC-74).
 6. Muat ulang tiap tab sekali dengan **Ctrl + F5** agar browser memakai CSS dan JS terbaru.
-7. Cadangan jika demo gagal: tangkapan layar di Bab 4.5 laporan dan skrip `tests/uji_blackbox.php`.
+7. Data contoh berakhir November 2026, dan grafik dashboard menampilkan 12 bulan penuh terakhir. Jika demo berlangsung setelah Desember 2026, bulan di ujung kanan grafik akan kosong. Tanggal di `database/laphish.sql` perlu digeser lebih dulu (lihat PROJECT_GUIDE, keputusan data contoh).
+8. Cadangan jika demo gagal: tangkapan layar di Bab 4.5 laporan dan skrip `tests/uji_blackbox.php`.
 
 ## Bagian 1: Pengenalan dan nilai manfaat (2 menit)
 
@@ -93,6 +94,8 @@ Tempel kode tiket di halaman Lacak. Status "Baru" tampil. Buka "Lihat laporan sa
    SELECT * FROM indicators ORDER BY indicator_id DESC LIMIT 2;                    -- indikator tetap ada
    ```
    Riwayat dan penghubung ikut terhapus, indikator tetap tersimpan sebagai data keamanan. Jika laporan tadi mengisi email yang tidak dipakai laporan lain, baris pelapornya juga hilang (pesan sukses menyebut "dan data pelapornya").
+
+   Pesan sukses juga menulis "1 indikator berstatus Belum kini tidak punya laporan ...": nomor `0812-0000-5555` belum diverifikasi, dan setelah laporannya dihapus Cek nomor itu masih menjawab "Tercatat, masih ditinjau". Jelaskan bahwa aplikasi tidak menghapusnya otomatis, karena admin juga bisa menambah indikator tanpa laporan; admin yang memutuskan lewat menu Indikator (saring status Belum).
 
 ### F. Dashboard (penutup demo)
 

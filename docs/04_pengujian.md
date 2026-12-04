@@ -936,3 +936,17 @@ Tinjauan QA kedelapan memakai aplikasi sebagai pengguna: menempel pengirim email
 - **Akibat aturan baru:** alamat yang memang berakhir dengan `"`, `'`, atau `>` dicocokkan tanpa tanda itu, sama seperti tanda baca di akhir (TC-130). Teks aslinya tetap di `raw_value`.
 - **Data awal tidak terdampak:** kueri ke `indicators` mencari nilai yang memuat `"`, `'`, `<`, `>`, `{`, `}`, `(.)`, `[dot]`, `(dot)`, atau `[:]`, yang tidak akan pernah cocok lagi dengan aturan baru. Hasilnya 0 baris.
 - **Indikator tanpa laporan tidak dihapus otomatis:** indikator bisa ditambah admin tanpa laporan (dari peringatan resmi), jadi aplikasi tidak bisa membedakannya dari sisa laporan iseng. Pesan hapus memberi tahu admin, dan keputusannya tetap di admin.
+
+## 31. Tinjauan QA kesembilan (2026-12-04)
+
+Tinjauan ini membaca ulang halaman admin yang belum ditinjau di bagian 30 (ubah kategori dan kanal laporan, form kategori dan kanal, dashboard, daftar indikator), README, dan file SQL, lalu menjalankan langkah demo A sampai E di `docs/skrip_demo.md` lewat HTTP. Hasil Cek, data yang tersimpan, Lacak, dan hasil Cek setelah verifikasi sesuai skrip, lalu database diimpor ulang. Tidak ditemukan cacat di aplikasi, jadi tidak ada kasus uji baru. **Total tetap 139 tercatat, 138 berlaku, 138 lulus; skrip 121 dari 121.**
+
+| No | Temuan | Penanganan |
+|---|---|---|
+| 1 | `02b_mockup.md` (P1 dan tabel perubahan) dan komentar `bedah_alamat.js` masih menulis bahwa beranda hanya menampilkan pesan bila masukan belum berupa alamat, padahal sejak bagian 30 pesan juga muncul untuk masukan berbentuk email | Dokumen dan komentar dibetulkan |
+| 2 | Langkah demo E3: pesan hapus kini menyebut nomor `0812-0000-5555` yang masih Belum tanpa laporan (TC-138), tetapi skrip demo belum menyebutnya | Penjelasan ditambahkan di E3 |
+| 3 | Catatan bahwa data contoh berakhir November 2026 (grafik kosong di ujung jika demo setelah Desember 2026) hanya ada di PROJECT_GUIDE, tidak di skrip demo | Ditambahkan di persiapan skrip demo |
+| 4 | Hasil Cek "tidak terbukti phishing" tanpa cara lapor ulang jika situasinya berubah | Rencana pengembangan (`05` bagian 7, laporan 6.5) |
+| 5 | Judul "Tercatat, masih ditinjau" dan legenda "Sudah ada yang melapor" tidak tepat untuk indikator Belum tanpa laporan (perbaikan bagian 30 baru mengubah kalimat isinya) | Batasan yang diketahui, masuk rencana pengembangan |
+
+Laporan PDF dicetak ulang (77 halaman) karena Bab 6.5 bertambah dua butir.
