@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors['type'] = 'Pilih jenis indikator.';
         } else {
             $normalized = normalize_indicator($item['type'], $item['value']);
-            if ($msg = pesan_url_mirip_email($item['type'], $item['value']) ?? validate_indicator($item['type'], $normalized)) {
+            if ($msg = pesan_url_mirip_email($item['type'], $item['value']) ?? validate_indicator($item['type'], $normalized, $item['value'])) {
                 $errors['value'] = $msg;
             } else {
                 $check = $pdo->prepare('SELECT indicator_id FROM indicators WHERE type = ? AND value = ?');

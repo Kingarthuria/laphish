@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $normalized = normalize_indicator($type, $value);
         // Email yang ditempel saat jenis masih URL ditolak dengan petunjuk, bukan diperiksa sebagai domainnya saja
-        $error = pesan_url_mirip_email($type, $value) ?? validate_indicator($type, $normalized);
+        $error = pesan_url_mirip_email($type, $value) ?? validate_indicator($type, $normalized, $value);
         if (!$error) {
             $stmt = db()->prepare(
                 'SELECT i.verification_status, COUNT(ri.report_id) AS total

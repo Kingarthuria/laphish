@@ -317,11 +317,23 @@ function pesan_url_mirip_email(string $type, string $raw): ?string
     return 'Ini terlihat seperti alamat email. Jika ini email, pilih jenis Email. Jika ini tautan, tulis lengkap dengan https://.';
 }
 
-/** Validasi nilai yang sudah dinormalisasi. Mengembalikan pesan galat atau null jika valid. */
-function validate_indicator(string $type, string $normalized): ?string
+/** Pesan untuk nilai yang formatnya tidak dikenali, per jenis indikator. */
+const PESAN_FORMAT_INDIKATOR = [
+    'url'   => 'Format URL tidak dikenali. Contoh: https://contoh.example/login',
+    'email' => 'Format email tidak valid.',
+    'phone' => 'Nomor telepon tidak valid. Contoh: 0812-3456-7890, atau nomor luar negeri dengan tanda + seperti +1 202 555 0143',
+];
+
+/**
+ * Validasi nilai yang sudah dinormalisasi. Mengembalikan pesan galat atau null jika valid.
+ * $raw adalah teks asli isian. Jika pengguna mengetik sesuatu tetapi hasil normalisasinya kosong (misalnya hanya
+ * "https://", tanda kutip, atau "WA" di kolom nomor), pesannya pesan format per jenis, bukan "wajib diisi",
+ * karena kolomnya memang tidak kosong. "Wajib diisi" hanya untuk isian yang benar-benar kosong.
+ */
+function validate_indicator(string $type, string $normalized, string $raw = ''): ?string
 {
     if ($normalized === '') {
-        return 'Nilai indikator wajib diisi.';
+        return trim($raw) !== '' && isset(PESAN_FORMAT_INDIKATOR[$type]) ? PESAN_FORMAT_INDIKATOR[$type] : 'Nilai indikator wajib diisi.';
     }
     if (mb_strlen($normalized) > 500) {
         return 'Nilai indikator terlalu panjang (maksimal 500 karakter).';
@@ -329,13 +341,13 @@ function validate_indicator(string $type, string $normalized): ?string
     switch ($type) {
         case 'url':
             return preg_match('#^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:\d+)?([/?\#]\S*)?$#', $normalized)
-                ? null : 'Format URL tidak dikenali. Contoh: https://contoh.example/login';
+                ? null : PESAN_FORMAT_INDIKATOR['url'];
         case 'email':
-            return filter_var($normalized, FILTER_VALIDATE_EMAIL) ? null : 'Format email tidak valid.';
+            return filter_var($normalized, FILTER_VALIDATE_EMAIL) ? null : PESAN_FORMAT_INDIKATOR['email'];
         case 'phone':
             // Indonesia: 62 + 7 sampai 13 angka. Luar negeri: + lalu kode negara dan nomor, total 8 sampai 15 angka.
             return preg_match('/^62\d{7,13}$/', $normalized) || preg_match('/^\+[1-9]\d{7,14}$/', $normalized)
-                ? null : 'Nomor telepon tidak valid. Contoh: 0812-3456-7890, atau nomor luar negeri dengan tanda + seperti +1 202 555 0143';
+                ? null : PESAN_FORMAT_INDIKATOR['phone'];
     }
     return 'Jenis indikator tidak dikenal.';
 }
