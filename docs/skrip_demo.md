@@ -29,7 +29,7 @@ Durasi sasaran sekitar 15 menit: bagian 1 (2 menit), bagian 2 (5 menit), bagian 
 | 1. Planning dan analisis kebutuhan | Ruang lingkup, 13 kebutuhan fungsional, 10 non-fungsional | Bab 2 |
 | 2. System dan database design | Mockup, ERD 8 tabel, relasi PK/FK, normalisasi sampai 3NF | Bab 3 |
 | 3. Implementation | Struktur folder, PHP native + PDO, koneksi di `includes/db.php`, kredensial di `config.php` | Bab 4 |
-| 4. Testing | Tabel Black-Box: 120 kasus tercatat, 1 dicabut, 119 berlaku, 119 lulus. Skrip otomatis 105 kasus HTTP, 105 lulus. Termasuk perbaikan hasil tinjauan QA (Bab 5.5) | Bab 5 |
+| 4. Testing | Tabel Black-Box: 122 kasus tercatat, 1 dicabut, 121 berlaku, 121 lulus. Skrip otomatis 106 kasus HTTP, 106 lulus. Termasuk perbaikan hasil tinjauan QA (Bab 5.5) | Bab 5 |
 | 5. Deployment dan maintenance | Rencana shared hosting berbayar. Hosting gratis diuji dan gagal karena hak CREATE VIEW ditolak | Bab 6 |
 
 ## Bagian 3: Live demo (8 menit)

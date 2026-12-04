@@ -59,7 +59,8 @@ Semua data di `database/laphish.sql` **fiktif**: 116 laporan (Desember 2025 samp
 │   └── config.example.php   Contoh konfigurasi (salin menjadi config.php)
 ├── assets/               CSS, JavaScript, dan library lokal (vendor/)
 ├── database/             laphish.sql (struktur + data contoh)
-└── docs/                 Dokumentasi SDLC dan mockup
+├── tests/                uji_blackbox.php (uji Black-Box otomatis lewat HTTP, dijalankan dari terminal)
+└── docs/                 Dokumentasi SDLC, mockup (mockup/), laporan (laporan/), dan slide (presentasi/)
 ```
 
 ## Keamanan dasar
@@ -79,10 +80,13 @@ Semua data di `database/laphish.sql` **fiktif**: 116 laporan (Desember 2025 samp
 | [docs/02a_desain_database.md](docs/02a_desain_database.md) | ERD, kamus data, normalisasi, aturan relasi |
 | [docs/02b_mockup.md](docs/02b_mockup.md) | Panduan visual, peta halaman, wireframe dan mockup (`docs/mockup/`) |
 | [docs/03_implementasi.md](docs/03_implementasi.md) | Struktur kode, mekanisme koneksi database, progres implementasi |
-| [docs/04_pengujian.md](docs/04_pengujian.md) | Tabel pengujian Black-Box (120 kasus tercatat, 119 berlaku) |
-| [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (105 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
+| [docs/04_pengujian.md](docs/04_pengujian.md) | Tabel pengujian Black-Box (122 kasus tercatat, 121 berlaku) |
+| [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (106 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql` |
 | [docs/05_deploy_pemeliharaan.md](docs/05_deploy_pemeliharaan.md) | Rencana deploy online, pemeliharaan, dan pengembangan |
 | [docs/laporan/laporan.pdf](docs/laporan/laporan.pdf) | Laporan proyek akhir lengkap (PDF). Sumbernya `docs/laporan/laporan.html` |
+| [docs/presentasi/](docs/presentasi/) | Slide presentasi. Versi terbaru: `LaPhish_Presentasi_v8.pptx`; versi sebelumnya disimpan sebagai riwayat |
+| [docs/skrip_demo.md](docs/skrip_demo.md) | Skrip presentasi dan live demo (urutan, data contoh, dan langkah demo) |
+| [docs/permintaan_perubahan.md](docs/permintaan_perubahan.md) | Permintaan perubahan dari simulasi tanya jawab penguji (PP-01 sampai PP-05) beserta keputusannya |
 
 ## Pembuat
 

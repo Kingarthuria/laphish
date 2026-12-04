@@ -870,8 +870,8 @@ try {
       <tr><td>Tinjauan QA kedua, TC-96 sampai TC-100 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
       <tr><td>Simulasi penguji, TC-101 sampai TC-103 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
       <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-113 (bagian 5.5)</td><td>10</td><td>0</td><td>10</td><td>10</td></tr>
-      <tr><td>Tinjauan QA keempat, TC-114 sampai TC-120 (bagian 5.5)</td><td>7</td><td>0</td><td>7</td><td>7</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>120</strong></td><td><strong>1</strong></td><td><strong>119</strong></td><td><strong>119</strong></td></tr>
+      <tr><td>Tinjauan QA keempat, TC-114 sampai TC-122 (bagian 5.5)</td><td>9</td><td>0</td><td>9</td><td>9</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>122</strong></td><td><strong>1</strong></td><td><strong>121</strong></td><td><strong>121</strong></td></tr>
     </tbody>
   </table>
   <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, setelah tinjauan QA ketiga, dan setelah tinjauan QA keempat. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
@@ -911,6 +911,8 @@ try {
       <tr><td>Tinjauan QA keempat 2026-12-04: form Edit indikator, kategori, dan kanal dengan <code>?id=abc</code> membuka mode Tambah, sehingga Simpan menambah data baru</td><td>Id yang bukan nomor valid menampilkan "... tidak ditemukan" dan kembali ke daftar</td><td>TC-118 lulus</td></tr>
       <tr><td>Tinjauan QA keempat 2026-12-04: tanggal kejadian tidak punya batas bawah (1900-01-01 diterima)</td><td>Paling lama 1 tahun yang lalu, di server dan lewat atribut <code>min</code></td><td>TC-119 lulus</td></tr>
       <tr><td>Tinjauan QA keempat 2026-12-04: email dengan <code>[at]</code> diterima, tetapi <code>[dot]</code> ditolak</td><td><code>[dot]</code>/<code>(dot)</code> diubah menjadi titik</td><td>TC-120 lulus</td></tr>
+      <tr><td>Tinjauan QA keempat 2026-12-04: kategori atau kanal yang ditambah admin belakangan muncul setelah "Lainnya" di form Lapor, dan di daftar admin "Lainnya" ada di tengah</td><td>"Lainnya" selalu paling bawah di semua daftar, memakai konstanta <code>NAMA_LAINNYA</code> yang dipindah ke <code>includes/helpers.php</code></td><td>TC-121 lulus</td></tr>
+      <tr><td>Tinjauan QA keempat 2026-12-04: di layar 375 px kode tiket di halaman terkirim terpotong menjadi dua baris (<code>LP-</code> dan sisanya)</td><td>Di bawah 576 px huruf dan jarak huruf kotak kode dikecilkan, dan kode tidak boleh terpotong baris</td><td>TC-122 lulus di 375 dan 320 px</td></tr>
     </tbody>
   </table>
   <h3>Batasan pengujian</h3>
@@ -1126,6 +1128,16 @@ try {
     </tbody>
   </table>
   <p><strong>Hasil: skrip 105 dari 105 lulus. Total 120 kasus tercatat, 1 dicabut, 119 berlaku, 119 lulus.</strong> Kode versi lama membuat kasus baru di tiap putaran gagal (99 dari 102, lalu 102 dari 105). Tanggal kejadian bawaan di skrip uji diubah menjadi 15 hari sebelum hari ini, agar skrip tidak gagal setelah batas 1 tahun terlewati. Data awal tidak berubah, karena batas tanggal hanya berlaku saat laporan baru dikirim.</p>
+  <h3>Tinjauan QA keempat: kode tiket di ponsel dan urutan "Lainnya"</h3>
+  <p>Di layar 375 px, kotak kode tiket di halaman terkirim (sekitar 316 px) lebih lebar dari isi kartu (301 px), sehingga kode terpotong menjadi dua baris. Di bawah 576 px huruf dan jarak hurufnya kini dikecilkan. Selain itu, form Lapor mengurutkan kategori dan kanal menurut urutan dibuat, sehingga data yang ditambah admin belakangan muncul setelah "Lainnya", sedangkan daftar admin menaruh "Lainnya" di tengah karena urut abjad. Kini "Lainnya" selalu paling bawah di semua daftar, sama seperti di dashboard. Pada putaran yang sama, daftar berkas yang tidak diunggah saat deploy dilengkapi (bagian 6.3), dan README dilengkapi dengan folder <code>tests/</code>, slide, skrip demo, dan permintaan perubahan.</p>
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:8%">Kebutuhan</th><th style="width:14%">Skenario</th><th style="width:16%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:7%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>TC-121</td><td>FR-02, FR-08, FR-11, FR-12</td><td>"Lainnya" selalu paling bawah di daftar kategori dan kanal</td><td>Admin menambah "BB Kategori 121" dan "BB Kanal 121". Buka form Lapor, filter daftar laporan, edit laporan, tabel kategori, dan tabel kanal</td><td>Form Lapor: data baru tepat sebelum "Lainnya". Daftar admin: "Lainnya" terakhir, sisanya urut abjad</td><td>Sesuai harapan</td><td>Lulus</td></tr>
+      <tr><td>TC-122</td><td>FR-03, NFR-08</td><td>Kode tiket di halaman terkirim tetap satu baris di ponsel</td><td>Kirim laporan di Chromium, ukur kotak kode tiket di 375 dan 320 px</td><td>Satu baris, muat di kartu, halaman tidak melebar. Kotak kecil di Lacak tidak berubah</td><td>Lebar 225 px, tinggi 62 px di kedua lebar (sebelumnya 124 px, dua baris)</td><td>Lulus</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hasil: skrip 106 dari 106 lulus, TC-122 lulus di Chromium. Total 122 kasus tercatat, 1 dicabut, 121 berlaku, 121 lulus.</strong> Kode versi lama membuat TC-121 gagal di ketujuh bagiannya (105 dari 106).</p>
   <h3>Catatan dan batasan</h3>
   <ul>
     <li><strong>Bergantung pada <code>intl</code>:</strong> TC-79 dan TC-80 butuh ekstensi <code>intl</code> di PHP yang dipakai Apache. Tanpa <code>intl</code>, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa <code>intl</code>).</li>
@@ -1204,7 +1216,7 @@ try {
     <li><strong>Jalankan uji U1–U6</strong> di hosting yang dipilih, dengan tabel uji sementara, sebelum mengunggah apa pun. Lanjut hanya jika semuanya lolos.</li>
     <li><strong>Buat database lewat panel.</strong> Hosting memberi nama database berawalan (misalnya <code>xxxx_laphish</code>), username, password, dan alamat host MySQL. Alamat host belum tentu <code>localhost</code>.</li>
     <li><strong>Siapkan file SQL versi hosting.</strong> Salin <code>database/laphish.sql</code>, lalu hapus dua baris awal <code>CREATE DATABASE …</code> dan <code>USE laphish;</code>, karena database sudah dibuat oleh panel. Impor salinan ini lewat phpMyAdmin hosting.</li>
-    <li><strong>Unggah kode</strong> lewat FTP atau File Manager ke folder web (<code>htdocs</code> atau <code>public_html</code>), tanpa folder <code>.git/</code>, <code>database/</code>, dan dokumen tugas dari dosen.</li>
+    <li><strong>Unggah kode</strong> lewat FTP atau File Manager ke folder web (<code>htdocs</code> atau <code>public_html</code>), tanpa folder <code>.git/</code>, <code>database/</code>, <code>tests/</code>, <code>docs/</code>, berkas <code>README.md</code> dan <code>PROJECT_GUIDE.md</code>, serta dokumen tugas dari dosen. Semua itu bukan bagian aplikasi, dan di server bisa dibuka siapa saja lewat alamatnya.</li>
     <li><strong>Buat <code>includes/config.php</code> di server</strong> dari <code>config.example.php</code>, isi dengan data dari langkah 2, dan pastikan <code>'debug' =&gt; false</code>. File ini hanya ada di server, tidak di repo. Pastikan juga <code>display_errors</code> mati di pengaturan PHP hosting (cek lewat panel), agar pesan galat PHP tidak menampilkan path folder. XAMPP menyalakannya secara bawaan.</li>
     <li><strong>Ganti password admin demo.</strong> Password demo tercantum di README publik, jadi harus diganti sebelum situs bisa diakses. Hash baru dibuat dengan <code>password_hash()</code> lalu disimpan lewat phpMyAdmin.</li>
     <li><strong>Aktifkan HTTPS</strong> di panel dan arahkan semua akses <code>http://</code> ke <code>https://</code> lewat <code>.htaccess</code>.</li>
@@ -1275,7 +1287,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 120 kasus uji, 1 dicabut, dan 119 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, tinjauan QA ketiga, dan tinjauan QA keempat sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (105 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 122 kasus uji, 1 dicabut, dan 121 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, tinjauan QA ketiga, dan tinjauan QA keempat sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (106 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 
