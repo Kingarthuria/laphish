@@ -156,8 +156,10 @@ $idLaporan = fn(string $tiket): int => (int) $satu('SELECT report_id FROM report
 function bentuk_lapor(array $o = []): array
 {
     global $kat, $kan;
+    // Tanggal kejadian relatif terhadap hari ini: lapor.php menolak tanggal lebih dari 1 tahun yang lalu (TC-119),
+    // jadi tanggal tetap akan membuat semua kasus yang mengirim laporan gagal setahun kemudian.
     return array_merge([
-        'action' => 'kirim', 'channel_id' => $kan['WhatsApp'], 'incident_date' => '2026-11-19', 'category_id' => $kat['Pencurian akun'],
+        'action' => 'kirim', 'channel_id' => $kan['WhatsApp'], 'incident_date' => date('Y-m-d', strtotime('-15 days')), 'category_id' => $kat['Pencurian akun'],
         'chronology' => 'Menerima pesan WhatsApp berisi tautan palsu untuk keperluan uji.',
         'ind_type' => ['url'], 'ind_value' => ['bb-uji-satu.example/a'], 'name' => '', 'email' => '',
     ], $o);
