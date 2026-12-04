@@ -197,23 +197,3 @@ Menu admin → A6/A8/A10 (daftar) → A7/A9/A11 (form). Hapus kategori dan kanal
 | A7 | Satu form untuk dua mode. Mode edit mengunci jenis dan nilai. Mode tambah menampilkan pesan "sudah tercatat" jika nilainya sudah ada. Di mode edit, di bawah tombol Simpan dan dipisah garis, ada bagian "Hapus indikator". Isinya tombol "Hapus indikator" dengan dialog konfirmasi jika indikator belum dipakai laporan, atau kalimat "Dipakai N laporan, jadi tidak bisa dihapus. Jika ternyata aman, ubah verifikasinya menjadi Bukan phishing." jika dipakai (sejak 2026-12-03, PP-04). Hapus sengaja dipisah dari daftar karena jarang dipakai dan tidak bisa dibatalkan. |
 | A8–A11 | Di wireframe, daftar dan form ditampilkan berdampingan agar ringkas, tetapi di aplikasi tetap halaman terpisah. Tombol Hapus tetap aktif, dan penolakan datang dari database (RESTRICT) sehingga aturan FR-13 bisa didemokan. |
 | Semua | Setiap aksi simpan atau hapus menampilkan pesan hasil (berhasil atau galat) di bagian atas halaman. Hapus selalu lewat form POST dengan dialog konfirmasi. |
-
-## 5. Versi Figma (bisa diedit)
-
-File: **LaporPhish — Mockup UI** (nama lama aplikasi, belum diganti di Figma) di Drafts tim pribadi Figma  
-Tautan: https://www.figma.com/design/jikPy6XFfwXOyj0iWMHWxF
-
-Status per 2026-11-20: **sebagian**. Pembuatan terhenti karena batas panggilan Figma MCP paket Starter.
-
-| Bagian | Status |
-|---|---|
-| Halaman: "Fondasi & Komponen", "Publik (P1–P5)", "Admin (A1–A11)" | Selesai |
-| 23 variabel warna (koleksi "LaporPhish — Warna", nama lama), 14 text style Plus Jakarta Sans / JetBrains Mono, 2 efek bayangan | Selesai |
-| 31 komponen ikon garis 24 px (`icon/...`) | Selesai |
-| Komponen Button, Badge Status, Alert, Kartu Statistik | Selesai |
-| Komponen Field, Hasil Cek, Navbar, Footer, Sidebar | Terhenti di tengah (perlu dicek dan dirapikan) |
-| 16 layar P1–P5 dan A1–A11 | Belum dibuat |
-
-Catatan 2026-11-21: file Figma mengikuti **rancangan awal** (navbar gelap, hijau `#16A34A`) dan belum diperbarui ke tampilan akhir pada bagian 0. Memperbaruinya hanya dilakukan jika diminta.
-
-Rencana cek perubahan: setelah file lengkap, struktur dan teks setiap layar disimpan sebagai snapshot acuan (`docs/mockup/figma_snapshot_v1.json`), lalu dibandingkan dengan isi file Figma saat diminta.
