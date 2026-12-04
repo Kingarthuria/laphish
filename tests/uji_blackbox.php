@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-150 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-151 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -1700,6 +1700,24 @@ $hasil150 = [
 uji('TC-150', 'Form Edit kategori dan kanal Lainnya memberi peringatan',
     $hasil150 === ['kategori Lainnya' => true, 'kanal Lainnya' => true, 'kanal lain' => true, 'form Tambah' => true],
     json_encode($hasil150));
+
+// TC-151 arah sebaliknya dari TC-144: Cek jenis Nomor juga mencocokkan tautan WhatsApp yang tercatat sebagai URL.
+// Dulu nomor dari tautan wa.me yang sudah terverifikasi phishing dijawab "Belum ada data" saat dicek sebagai Nomor.
+// Tautan Bukan phishing tidak disebut. Nomor yang hanya awalannya sama (lebih pendek) tidak ikut cocok.
+foreach ([['https://wa.me/6281299990151', 'phishing'], ['https://api.whatsapp.com/send?phone=6281299990152&text=halo', 'belum'],
+          ['https://wa.me/6281299990153', 'bukan_phishing']] as [$u151, $s151]) {
+    $admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => $u151, 'verification_status' => $s151, 'note' => '']);
+}
+$wa151 = fn(string $nomor) => teks($cek('phone', $nomor)['isi']);
+$hasil151 = [
+    'phishing' => [$judul($cek('phone', '0812-9999-0151')['isi']), ada($wa151('0812-9999-0151'), 'Waspada: 1 tautan WhatsApp ke nomor ini sudah terverifikasi phishing')],
+    'api.whatsapp.com Belum' => ada($wa151('+62 812 9999 0152'), '1 tautan WhatsApp ke nomor ini sudah tercatat dan belum diputuskan unit TI'),
+    'Bukan phishing' => !ada($wa151('0812-9999-0153'), 'tautan WhatsApp ke nomor ini'),
+    'awalan sama' => !ada($wa151('0812-9999-015'), 'tautan WhatsApp ke nomor ini'),
+];
+uji('TC-151', 'Cek Nomor juga mencocokkan tautan WhatsApp yang tercatat',
+    $hasil151 === ['phishing' => ['Belum ada data', true], 'api.whatsapp.com Belum' => true, 'Bukan phishing' => true, 'awalan sama' => true],
+    json_encode($hasil151));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
