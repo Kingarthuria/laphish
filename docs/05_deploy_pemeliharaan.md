@@ -117,8 +117,8 @@ Penyesuaian berikut belum diperlukan di localhost, tetapi dikerjakan sebelum apl
 **Kapan admin menghapus laporan.** Hapus dipakai hanya jika datanya memang tidak layak disimpan:
 1. Spam atau laporan iseng (isian acak atau bercanda).
 2. Laporan ganda dari kejadian yang sama. Satu dipertahankan, sisanya dihapus.
-3. Data pribadi atau sensitif di kronologi, misalnya kata sandi atau nomor identitas. Admin tidak bisa mengedit kronologi, jadi laporannya yang dihapus.
-4. Permintaan pelapor agar laporannya ditarik.
+3. Data pribadi atau sensitif di kronologi, misalnya kata sandi atau nomor identitas. Admin tidak bisa mengedit kronologi, jadi laporannya yang dihapus. Sejak 2026-12-04 (TC-152), form Lapor mengingatkan di bawah kolom Kronologi agar hal ini tidak ditulis.
+4. Permintaan pelapor agar laporannya ditarik. Saluran untuk permintaan ini belum ada di aplikasi: halaman publik tidak memuat kontak unit TI, dan pelapor tidak punya akun. Jika dipakai sungguhan, kontak resmi unit TI ditambahkan di footer halaman publik, dan pelapor menyebut kode tiketnya agar laporan yang dimaksud bisa ditemukan.
 5. Data percobaan atau pengujian yang tidak sengaja masuk.
 
 Laporan yang salah atau tidak terbukti tidak dihapus, tetapi diberi status **Tidak valid** agar tetap tercatat.
