@@ -27,10 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $item['description'] = trim(teks_input($_POST, 'description'));
 
     if ($item['name'] === '' || mb_strlen($item['name']) > 100) {
-        $errors[] = 'Nama kategori wajib diisi (maksimal 100 karakter).';
+        $errors['name'] = 'Nama kategori wajib diisi (maksimal 100 karakter).';
     }
     if (mb_strlen($item['description']) > 500) {
-        $errors[] = 'Deskripsi terlalu panjang (maksimal 500 karakter).';
+        $errors['description'] = 'Deskripsi terlalu panjang (maksimal 500 karakter).';
     }
 
     if (!$errors) {
@@ -46,14 +46,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('admin/kategori.php');
         } catch (PDOException $e) {
             if (($e->errorInfo[1] ?? 0) === 1062) {
-                $errors[] = 'Nama kategori sudah ada.';
+                $errors['name'] = 'Nama kategori sudah ada.';
             } else {
                 error_log('[LaPhish] Simpan kategori gagal: ' . $e->getMessage());
-                $errors[] = 'Kategori gagal disimpan karena gangguan sistem.';
+                $errors['sistem'] = 'Kategori gagal disimpan karena gangguan sistem.';
             }
         }
     }
 }
+
+// Galat disimpan per kolom dan ditampilkan di bawah kolomnya (sama seperti form Lapor). Galat sistem tidak menunjuk
+// kolom mana pun, jadi tampil sebagai kotak di atas form.
+$kelasGalat = fn(string $kolom): string => isset($errors[$kolom]) ? ' is-invalid' : '';
+$ariaGalat = fn(string $kolom): string => isset($errors[$kolom]) ? ' aria-invalid="true" aria-describedby="galat_' . $kolom . '"' : '';
+$pesanGalat = fn(string $kolom): string => isset($errors[$kolom]) ? '<div class="invalid-feedback" id="galat_' . $kolom . '">' . e($errors[$kolom]) . '</div>' : '';
 
 $pageTitle = $editing ? 'Edit kategori' : 'Tambah kategori';
 $activeMenu = 'kategori';
@@ -62,15 +68,17 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <div class="small mb-2"><a href="<?= url('admin/kategori.php') ?>" class="text-decoration-none">Kembali ke daftar kategori</a></div>
 <div class="page-head"><h1 class="h4 fw-bold mb-0"><?= $editing ? 'Edit Kategori' : 'Tambah Kategori' ?></h1></div>
 <div class="card p-4" style="max-width: 560px">
+    <?php if (isset($errors['sistem'])): ?><div class="alert alert-err small" role="alert"><?= e($errors['sistem']) ?></div><?php endif; ?>
     <form method="post" action="<?= url('admin/kategori_form.php' . ($editing ? '?id=' . $id : '')) ?>" novalidate>
         <div class="mb-3">
             <label class="form-label" for="name">Nama <span class="req">*</span></label>
-            <input class="form-control<?= $errors ? ' is-invalid' : '' ?>" id="name" name="name" maxlength="100" value="<?= e($item['name']) ?>" required>
-            <?php if ($errors): ?><div class="invalid-feedback"><?= e(implode(' ', $errors)) ?></div><?php else: ?><div class="form-text">Harus unik.</div><?php endif; ?>
+            <input class="form-control<?= $kelasGalat('name') ?>" id="name" name="name" maxlength="100" value="<?= e($item['name']) ?>" required<?= $ariaGalat('name') ?>>
+            <?= $pesanGalat('name') ?><?php if (!isset($errors['name'])): ?><div class="form-text">Harus unik.</div><?php endif; ?>
         </div>
         <div class="mb-3">
             <label class="form-label" for="description">Deskripsi</label>
-            <textarea class="form-control" id="description" name="description" rows="3" maxlength="500"><?= e((string) $item['description']) ?></textarea>
+            <textarea class="form-control<?= $kelasGalat('description') ?>" id="description" name="description" rows="3" maxlength="500"<?= $ariaGalat('description') ?>><?= e((string) $item['description']) ?></textarea>
+            <?= $pesanGalat('description') ?>
             <div class="form-text">Tampil sebagai teks bantuan di formulir lapor.</div>
         </div>
         <div class="d-flex gap-2 justify-content-end">

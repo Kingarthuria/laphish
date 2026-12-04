@@ -864,8 +864,8 @@ try {
       <tr><td>Perbaikan sebelum pengumpulan, TC-89 sampai TC-95 (bagian 5.5)</td><td>7</td><td>0</td><td>7</td><td>7</td></tr>
       <tr><td>Tinjauan QA kedua, TC-96 sampai TC-100 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
       <tr><td>Simulasi penguji, TC-101 sampai TC-103 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
-      <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-111 (bagian 5.5)</td><td>8</td><td>0</td><td>8</td><td>8</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>111</strong></td><td><strong>1</strong></td><td><strong>110</strong></td><td><strong>110</strong></td></tr>
+      <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-112 (bagian 5.5)</td><td>9</td><td>0</td><td>9</td><td>9</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>112</strong></td><td><strong>1</strong></td><td><strong>111</strong></td><td><strong>111</strong></td></tr>
     </tbody>
   </table>
   <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, dan setelah tinjauan QA ketiga. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
@@ -896,6 +896,7 @@ try {
       <tr><td>Tinjauan QA ketiga 2026-12-03: form Lapor hanya menampilkan daftar galat di atas form tanpa menandai kolomnya. Nomor indikator di pesan juga dihitung setelah baris kosong dibuang, sehingga baris 2 yang salah disebut "Indikator 1"</td><td>Kolom yang salah diberi garis merah dan pesan di bawahnya (<code>is-invalid</code>, <code>aria-invalid</code>, <code>aria-describedby</code>). Nomor indikator mengikuti baris di form, dan baris salinan dari "Tambah indikator" tidak ikut bertanda</td><td>TC-109 lulus</td></tr>
       <tr><td>Tinjauan QA ketiga 2026-12-04: menghapus laporan tidak menghapus nama dan email pelapornya, walaupun orang itu tidak punya laporan lain, sehingga data pribadi menumpuk</td><td>Hapus laporan dijalankan dalam satu transaksi. Baris pelapor ikut dihapus hanya jika tidak dipakai laporan lain (satu email bisa punya beberapa laporan)</td><td>TC-110 lulus</td></tr>
       <tr><td>Tinjauan QA ketiga 2026-12-04: nomor id dibaca dengan <code>(int)</code>, dan <code>(int)</code> pada array menghasilkan 1. Kiriman <code>channel_id[]=6</code> di form ubah laporan menyimpan kanal Email, dan hapus kategori dengan <code>id[]</code> memproses kategori 1</td><td>Fungsi <code>id_input()</code> hanya menerima teks berisi angka. Dipakai di 13 tempat yang tadinya memakai <code>(int)</code>; selain angka hasilnya 0 dan ditolak</td><td>TC-111 lulus</td></tr>
+      <tr><td>Tinjauan QA ketiga 2026-12-04: form kategori menaruh semua galat di bawah kolom Nama dan selalu menandai Nama, termasuk galat deskripsi dan galat sistem</td><td>Galat disimpan per kolom dan ditaruh di bawah kolomnya, dengan <code>aria-invalid</code> dan <code>aria-describedby</code>. Galat sistem di form kategori dan kanal tampil sebagai kotak di atas form</td><td>TC-112 lulus</td></tr>
     </tbody>
   </table>
   <h3>Batasan pengujian</h3>
@@ -1069,7 +1070,16 @@ try {
       <tr><td>TC-111</td><td>FR-08, FR-10, FR-11, NFR-07</td><td>Id berbentuk array ditolak, tidak dibaca sebagai id 1</td><td>Ubah laporan dengan <code>channel_id[]=6</code>, hapus kategori dengan <code>id[]</code>, verifikasi cepat dengan <code>indicator_id[]</code></td><td>Ketiganya ditolak ("Pilih kanal.", "Kategori tidak ditemukan.", "Verifikasi tidak valid."), dan data id 1 tidak berubah</td><td>Sesuai harapan pada ketiga bagian</td><td>Lulus</td></tr>
     </tbody>
   </table>
-  <p><strong>Hasil: skrip 96 dari 96 lulus. Total 111 kasus tercatat, 1 dicabut, 110 berlaku, 110 lulus.</strong> <code>laporan_edit.php</code>, <code>kategori.php</code>, dan <code>laporan_detail.php</code> versi lama masing-masing membuat TC-111 gagal di bagiannya sendiri.</p>
+  <p><strong>Hasil: skrip 96 dari 96 lulus.</strong> <code>laporan_edit.php</code>, <code>kategori.php</code>, dan <code>laporan_detail.php</code> versi lama masing-masing membuat TC-111 gagal di bagiannya sendiri.</p>
+  <h3>Tinjauan QA ketiga: posisi galat di form kategori</h3>
+  <p>Form kategori menggabungkan semua pesan galat di bawah kolom Nama dan selalu menandai Nama, termasuk galat deskripsi terlalu panjang dan galat sistem. Kini galat disimpan per kolom seperti form Lapor: setiap pesan ada di bawah kolomnya, dengan <code>aria-invalid</code> dan <code>aria-describedby</code>. Galat sistem di form kategori dan kanal tampil sebagai kotak di atas form, tanpa menandai kolom.</p>
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:8%">Kebutuhan</th><th style="width:14%">Skenario</th><th style="width:16%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:7%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>TC-112</td><td>FR-11, NFR-07, NFR-08</td><td>Galat form kategori tampil di bawah kolom yang salah</td><td>(1) Nama benar, deskripsi 501 karakter. (2) Nama kosong, deskripsi 501 karakter</td><td>(1) Hanya Deskripsi ditandai. (2) Nama dan Deskripsi ditandai, masing-masing dengan pesannya. Kategori tidak tersimpan</td><td>Sesuai harapan pada kedua kiriman</td><td>Lulus</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hasil: skrip 97 dari 97 lulus. Total 112 kasus tercatat, 1 dicabut, 111 berlaku, 111 lulus.</strong> <code>kategori_form.php</code> versi lama membuat TC-112 gagal. Galat sistem diperiksa sekali dengan galat database buatan sementara: kotak pesan tampil di atas form kategori dan kanal, dan tidak ada kolom yang ditandai.</p>
   <h3>Catatan dan batasan</h3>
   <ul>
     <li><strong>Bergantung pada <code>intl</code>:</strong> TC-79 dan TC-80 butuh ekstensi <code>intl</code> di PHP yang dipakai Apache. Tanpa <code>intl</code>, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa <code>intl</code>).</li>
@@ -1218,7 +1228,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 111 kasus uji, 1 dicabut, dan 110 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, dan tinjauan QA ketiga sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (96 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 112 kasus uji, 1 dicabut, dan 111 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, dan tinjauan QA ketiga sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (97 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 

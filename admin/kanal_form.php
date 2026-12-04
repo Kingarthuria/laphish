@@ -20,7 +20,9 @@ if ($editing) {
     }
 }
 
+// Galat nama ditampilkan di bawah kolom Nama. Galat sistem tidak menunjuk kolom, jadi tampil sebagai kotak di atas form.
 $error = null;
+$errorSistem = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $item['name'] = trim(teks_input($_POST, 'name'));
     if ($item['name'] === '' || mb_strlen($item['name']) > 50) {
@@ -40,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'Nama kanal sudah ada.';
             } else {
                 error_log('[LaPhish] Simpan kanal gagal: ' . $e->getMessage());
-                $error = 'Kanal gagal disimpan karena gangguan sistem.';
+                $errorSistem = 'Kanal gagal disimpan karena gangguan sistem.';
             }
         }
     }
@@ -53,11 +55,12 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <div class="small mb-2"><a href="<?= url('admin/kanal.php') ?>" class="text-decoration-none">Kembali ke daftar kanal</a></div>
 <div class="page-head"><h1 class="h4 fw-bold mb-0"><?= $editing ? 'Edit Kanal' : 'Tambah Kanal' ?></h1></div>
 <div class="card p-4" style="max-width: 480px">
+    <?php if ($errorSistem): ?><div class="alert alert-err small" role="alert"><?= e($errorSistem) ?></div><?php endif; ?>
     <form method="post" action="<?= url('admin/kanal_form.php' . ($editing ? '?id=' . $id : '')) ?>" novalidate>
         <div class="mb-3">
             <label class="form-label" for="name">Nama <span class="req">*</span></label>
-            <input class="form-control<?= $error ? ' is-invalid' : '' ?>" id="name" name="name" maxlength="50" value="<?= e($item['name']) ?>" required>
-            <?php if ($error): ?><div class="invalid-feedback"><?= e($error) ?></div><?php else: ?><div class="form-text">Harus unik.</div><?php endif; ?>
+            <input class="form-control<?= $error ? ' is-invalid' : '' ?>" id="name" name="name" maxlength="50" value="<?= e($item['name']) ?>" required<?= $error ? ' aria-invalid="true" aria-describedby="galat_name"' : '' ?>>
+            <?php if ($error): ?><div class="invalid-feedback" id="galat_name"><?= e($error) ?></div><?php else: ?><div class="form-text">Harus unik.</div><?php endif; ?>
         </div>
         <div class="d-flex gap-2 justify-content-end">
             <a class="btn btn-outline-secondary" href="<?= url('admin/kanal.php') ?>">Batal</a>

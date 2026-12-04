@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-111 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
+ * TC-101 sampai TC-112 (TC-107 hanya markup; klik tombol Salin diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
@@ -929,6 +929,30 @@ $vs111 = $ind111['verification_status'] === 'phishing' ? 'bukan_phishing' : 'phi
 $rV = $admin->post("admin/laporan_detail.php?id={$ind111['report_id']}", ['action' => 'verify', 'indicator_id' => [(string) $ind111['indicator_id']], 'verification_status' => $vs111]);
 $verifAman = ada($rV['isi'], 'Verifikasi tidak valid.')
     && $satu('SELECT verification_status FROM indicators WHERE indicator_id = ?', [$ind111['indicator_id']]) === $ind111['verification_status'];
+// TC-112: galat di form kategori ditaruh di bawah kolomnya sendiri. Dulu semua galat digabung di bawah Nama dan Nama
+// selalu ditandai, termasuk galat deskripsi. Deskripsi 501 karakter hanya bisa dikirim lewat form yang diubah (maxlength 500).
+$tandaKolom = function (string $html): array {
+    $dom = new DOMDocument();
+    @$dom->loadHTML('<?xml encoding="UTF-8">' . $html);
+    $xp = new DOMXPath($dom);
+    $hasil = [];
+    foreach ($xp->query('//form//*[contains(concat(" ", normalize-space(@class), " "), " is-invalid ")]') as $el) {
+        $pesan = $xp->query('//*[@id="' . $el->getAttribute('aria-describedby') . '"]')->item(0);
+        $hasil[$el->getAttribute('name')] = [$el->getAttribute('aria-invalid'), $pesan ? trim($pesan->textContent) : ''];
+    }
+    return $hasil;
+};
+$kat112 = $hitung('categories');
+$panjang112 = str_repeat('a', 501);
+$t1 = $tandaKolom($admin->post('admin/kategori_form.php', ['name' => 'BB Kategori 112', 'description' => $panjang112])['isi']);
+$t2 = $tandaKolom($admin->post('admin/kategori_form.php', ['name' => '', 'description' => $panjang112])['isi']);
+$deskSalah = ['true', 'Deskripsi terlalu panjang (maksimal 500 karakter).'];
+uji('TC-112', 'Galat form kategori tampil di bawah kolom yang salah',
+    $t1 === ['description' => $deskSalah]
+    && $t2 === ['name' => ['true', 'Nama kategori wajib diisi (maksimal 100 karakter).'], 'description' => $deskSalah]
+    && $hitung('categories') === $kat112,
+    json_encode(['deskripsi saja' => $t1, 'nama dan deskripsi' => $t2], JSON_UNESCAPED_UNICODE));
+
 uji('TC-111', 'Id berbentuk array ditolak, tidak dibaca sebagai id 1',
     $editAman && $hapusAman && $verifAman, json_encode(['edit' => $editAman, 'hapus' => $hapusAman, 'verifikasi' => $verifAman]));
 
