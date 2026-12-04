@@ -13,9 +13,11 @@ Status: **selesai** (langkah 3.1–3.6, 2026-11-20). Sudah di-commit dan di-push
 | Database | MariaDB 10.4 (XAMPP), engine InnoDB, charset `utf8mb4` |
 | Web server | Apache dari XAMPP |
 | Tampilan | Bootstrap 5.3, Bootstrap Icons, font Plus Jakarta Sans, semuanya disimpan lokal di `assets/` agar demo berjalan tanpa internet |
-| JavaScript | Hanya dua fungsi kecil: tambah/hapus baris indikator (P2) dan dialog konfirmasi hapus (admin) |
+| JavaScript | Dua file kecil tanpa library. `assets/js/app.js`: dialog konfirmasi hapus, kunci tombol kirim agar form tidak terkirim dua kali, tombol Salin kode tiket, tambah/hapus baris indikator dan teks bantuan kategori (P2), petunjuk dan contoh isian di Cek, kotak centang "Tandai juga indikator" di detail laporan, tombol lihat kata sandi, geser otomatis alamat yang dibedah, dan menu laci admin di layar kecil. `assets/js/bedah_alamat.js`: alat bedah alamat di beranda. Semua formulir tetap berjalan tanpa JavaScript; hanya alat bedah alamat yang membutuhkannya (diperbarui 2026-12-04; saat tahap 3 selesai hanya ada dua fungsi: baris indikator dan konfirmasi hapus) |
 
 ## 2. Struktur folder
+
+Diperbarui 2026-12-04 sesuai isi repositori.
 
 ```
 Proyek_Akhir/
@@ -26,10 +28,10 @@ Proyek_Akhir/
 ├── lacak.php              P5 Lacak status
 ├── admin/
 │   ├── login.php          A1   (logout.php: akhiri session, tanpa tampilan)
-│   ├── index.php          A2 Dashboard
+│   ├── index.php          A2 Dashboard (grafik per bulan, batang per kategori dan kanal)
 │   ├── laporan.php        A3 Daftar laporan
 │   ├── laporan_detail.php A4 Detail + ubah status + verifikasi cepat + hapus
-│   ├── laporan_edit.php   A5
+│   ├── laporan_edit.php   A5 Ubah kategori dan kanal laporan
 │   ├── indikator.php      A6 (+ hapus)
 │   ├── indikator_form.php A7 (tambah, edit, dan bagian hapus)
 │   ├── kategori.php       A8 (+ hapus)
@@ -39,19 +41,25 @@ Proyek_Akhir/
 ├── includes/
 │   ├── config.example.php Contoh konfigurasi (di-commit)
 │   ├── config.php         Kredensial database asli (TIDAK di-commit)
+│   ├── init.php           Dimuat setiap halaman: session, zona waktu, file lain
 │   ├── db.php             Koneksi PDO + penanganan galat
-│   ├── helpers.php        escape output, defang, normalisasi indikator, kode tiket, pesan flash
+│   ├── helpers.php        Escape output, input aman (teks_input, id_input), defang, normalisasi indikator, kode tiket, pesan flash
 │   ├── auth.php           Pengecekan session admin
 │   ├── layout_publik_atas.php / layout_publik_bawah.php
 │   └── layout_admin_atas.php  / layout_admin_bawah.php
 ├── assets/
 │   ├── css/app.css        Panduan visual (variabel warna, font, badge, kartu)
-│   ├── js/app.js
+│   ├── js/app.js          Interaksi kecil halaman (lihat tabel teknologi)
+│   ├── js/bedah_alamat.js Alat bedah alamat di beranda
 │   └── vendor/            Bootstrap, Bootstrap Icons, Plus Jakarta Sans
 ├── database/
-│   └── laphish.sql     Struktur 8 tabel + view + data dummy
-├── docs/                  Dokumen SDLC dan mockup
+│   └── laphish.sql        Struktur 8 tabel + view + data dummy
+├── tests/
+│   └── uji_blackbox.php   Uji Black-Box otomatis lewat HTTP
+├── docs/                  Dokumen SDLC, mockup, laporan (laporan/), dan slide (presentasi/)
+├── .htaccess              Matikan daftar isi folder; includes/ dan database/ punya .htaccess sendiri yang menolak akses
 ├── README.md
+├── PROJECT_GUIDE.md
 └── .gitignore
 ```
 

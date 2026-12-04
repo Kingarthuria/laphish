@@ -181,7 +181,7 @@ INSERT INTO reports (report_id, ticket_code, reporter_id, category_id, channel_i
   (16, 'LP-454RHW5F', NULL, 5, 1, '2026-08-10', 'Ada pesan lewat Email soal denda perpustakaan yang harus dibayar lewat tautan dalam 1x24 jam.', '2026-08-13 09:37:22'),
   (17, 'LP-NWMW84RE', 3, 5, 2, '2026-08-17', 'Ada pesan lewat WhatsApp soal denda perpustakaan yang harus dibayar lewat tautan dalam 1x24 jam.', '2026-08-18 08:44:50'),
   (18, 'LP-9WYZ9HHG', NULL, 1, 2, '2026-08-16', 'Menerima pesan lewat WhatsApp yang mengatasnamakan BAAK, diminta login ulang akun SSO melalui tautan karena akun akan dinonaktifkan.', '2026-08-18 11:12:17'),
-  (19, 'LP-3SR7CD6E', NULL, 1, 3, '2026-08-19', 'Ragu apakah tautan yang dibagikan di grup SMS ini resmi atau tidak, mohon dicek.', '2026-08-19 08:40:03'),
+  (19, 'LP-3SR7CD6E', NULL, 1, 3, '2026-08-19', 'Ragu apakah tautan yang dikirim lewat SMS ini resmi atau tidak, mohon dicek.', '2026-08-19 08:40:03'),
   (20, 'LP-8YQTNJ98', 10, 1, 1, '2026-08-22', 'Ada pesan lewat Email berisi peringatan kuota email penuh dan diminta memasukkan password di tautan yang diberikan.', '2026-08-23 07:04:31'),
   (21, 'LP-YQZRTSCG', 11, 5, 3, '2026-08-27', 'Ada pesan lewat SMS soal denda perpustakaan yang harus dibayar lewat tautan dalam 1x24 jam.', '2026-08-27 11:58:19'),
   (22, 'LP-VRHC8JLG', 12, 1, 1, '2026-09-03', 'Menerima pesan lewat Email yang mengatasnamakan BAAK, diminta login ulang akun SSO melalui tautan karena akun akan dinonaktifkan.', '2026-09-06 06:45:07'),

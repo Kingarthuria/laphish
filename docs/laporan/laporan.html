@@ -138,7 +138,7 @@
       <tr><td>FR-07</td><td>Dashboard rekap</td><td>Kartu ringkasan jumlah laporan per status (dikelompokkan menjadi Perlu tindakan dan Sudah diputuskan), grafik garis per bulan (laporan masuk dan laporan Valid, berdasarkan tanggal laporan masuk), dan batang mendatar per kategori dan per kanal. Angkanya tetap tertulis sebagai teks.</td></tr>
       <tr><td>FR-08</td><td>Kelola laporan (CRUD)</td><td><strong>Create</strong> dilakukan pengunjung lewat formulir lapor (FR-02). Admin melihat daftar dengan pencarian (kode tiket atau kata di kronologi) dan filter (status, kategori, rentang tanggal laporan masuk), melihat detail, mengubah kategori dan kanal, dan menghapus. Tanggal kejadian dan kronologi adalah keterangan pelapor, jadi admin tidak bisa mengubahnya (hanya bisa menghapus laporan). Indikator dikelola lewat FR-10.</td></tr>
       <tr><td>FR-09</td><td>Mengubah status laporan</td><td>Status: Baru, Ditinjau, Valid, Tidak valid. Status Baru diberikan sistem saat laporan masuk. Admin memilih Ditinjau, Valid, atau Tidak valid; alur umumnya Ditinjau lalu Valid / Tidak valid, tetapi urutannya bebas. Setiap perubahan dicatat beserta catatan admin dan waktunya. Memilih status yang sama dengan status sekarang hanya menambah riwayat jika ada catatan baru, supaya halaman Lacak tidak berisi baris kembar. Status laporan menggambarkan <strong>penanganan kasus</strong>. Jika laporan berstatus Valid atau Tidak valid tetapi ada indikator yang belum diverifikasi, detail laporan menampilkan pengingat. Pengingat juga muncul jika laporan Tidak valid masih punya indikator Phishing (misalnya setelah dibalik dari Valid), beserta jumlah yang juga dipakai laporan Valid lain; indikatornya tidak diubah otomatis. Saat mengubah status, admin bisa memilih untuk ikut menandai indikator yang masih Belum (Valid menjadi Phishing, Tidak valid menjadi Bukan phishing).</td></tr>
-      <tr><td>FR-10</td><td>Kelola indikator (CRUD)</td><td>Satu indikator bisa terkait dengan banyak laporan. Admin menetapkan status verifikasi (Belum diverifikasi, Phishing, Bukan phishing). Status verifikasi menentukan <strong>hasil fitur Cek</strong>. Admin juga bisa menambah indikator tanpa laporan, misalnya dari peringatan resmi, dengan mengisi catatan sumbernya. Verifikasi bisa dilakukan langsung dari halaman detail laporan. Yang bisa diubah hanya status verifikasi dan catatan; nilai indikator tidak bisa diubah. Jika indikator yang ditambahkan sudah tercatat, sistem menampilkan pesan dan tautan ke data yang sudah ada. Indikator yang masih terkait laporan tidak bisa dihapus karena menjadi bukti laporan, tetapi bisa ditandai Bukan phishing.</td></tr>
+      <tr><td>FR-10</td><td>Kelola indikator (CRUD)</td><td>Satu indikator bisa terkait dengan banyak laporan. Admin menetapkan status verifikasi (Belum, Phishing, Bukan phishing). Status verifikasi menentukan <strong>hasil fitur Cek</strong>. Admin juga bisa menambah indikator tanpa laporan, misalnya dari peringatan resmi, dengan mengisi catatan sumbernya. Verifikasi bisa dilakukan langsung dari halaman detail laporan. Yang bisa diubah hanya status verifikasi dan catatan; nilai indikator tidak bisa diubah. Jika indikator yang ditambahkan sudah tercatat, sistem menampilkan pesan dan tautan ke data yang sudah ada. Indikator yang masih terkait laporan tidak bisa dihapus karena menjadi bukti laporan, tetapi bisa ditandai Bukan phishing.</td></tr>
       <tr><td>FR-11</td><td>Kelola kategori (CRUD)</td><td>Contoh: pencurian akun, hadiah/beasiswa palsu, lowongan palsu, APK berbahaya. Deskripsi kategori tampil sebagai teks bantuan di formulir lapor.</td></tr>
       <tr><td>FR-12</td><td>Kelola kanal (CRUD)</td><td>Contoh: email, WhatsApp, SMS, media sosial, situs web.</td></tr>
       <tr><td>FR-13</td><td>Mencegah penghapusan data yang masih dipakai</td><td>Kategori, kanal, atau indikator yang masih terkait laporan tidak bisa dihapus. Sistem menampilkan pesan yang jelas.</td></tr>
@@ -599,7 +599,7 @@ WHERE h.history_id = (
       <tr><td>Database</td><td>MariaDB 10.4 (XAMPP), engine InnoDB, charset <code>utf8mb4</code>. 8 tabel dan 1 view</td></tr>
       <tr><td>Web server</td><td>Apache dari XAMPP</td></tr>
       <tr><td>Tampilan</td><td>Bootstrap 5.3, Bootstrap Icons, font Plus Jakarta Sans. Semuanya disimpan lokal di <code>assets/vendor/</code> agar demo berjalan tanpa internet</td></tr>
-      <tr><td>JavaScript</td><td>Hanya fungsi kecil: tambah/hapus baris indikator dan teks bantuan kategori (P2), serta dialog konfirmasi hapus (admin)</td></tr>
+      <tr><td>JavaScript</td><td>Dua file kecil tanpa library. <code>app.js</code>: dialog konfirmasi hapus, kunci tombol kirim agar form tidak terkirim dua kali, tombol Salin kode tiket, tambah/hapus baris indikator dan teks bantuan kategori (P2), petunjuk dan contoh isian di Cek, kotak centang "Tandai juga indikator", tombol lihat kata sandi, geser otomatis alamat yang dibedah, dan menu laci admin di layar kecil. <code>bedah_alamat.js</code>: alat bedah alamat di beranda. Semua formulir tetap berjalan tanpa JavaScript; hanya alat bedah alamat yang membutuhkannya</td></tr>
     </tbody>
   </table>
 
@@ -615,7 +615,7 @@ WHERE h.history_id = (
 │   ├── index.php          A2 Dashboard
 │   ├── laporan.php        A3 Daftar laporan
 │   ├── laporan_detail.php A4 Detail + ubah status + verifikasi cepat + hapus
-│   ├── Ubah kategori dan kanal laporan
+│   ├── laporan_edit.php   A5 Ubah kategori dan kanal laporan
 │   ├── indikator.php      A6 Daftar indikator (+ hapus)
 │   ├── indikator_form.php A7 Tambah dan edit indikator
 │   ├── kategori.php       A8 Daftar kategori (+ hapus)
@@ -630,10 +630,12 @@ WHERE h.history_id = (
 │   ├── helpers.php        Escape output, defang, normalisasi indikator, kode tiket, pesan flash
 │   ├── auth.php           Login, logout, pengecekan session admin
 │   └── layout_*.php       Kerangka tampilan publik dan admin
-├── assets/                css/app.css, js/app.js, vendor/ (Bootstrap, ikon, font)
+├── assets/                css/app.css, js/app.js, js/bedah_alamat.js, vendor/ (Bootstrap, ikon, font)
 ├── database/
 │   └── laphish.sql     Struktur 8 tabel + view + data dummy
-├── docs/                  Dokumen SDLC, mockup, dan laporan ini
+├── tests/
+│   └── uji_blackbox.php   Uji Black-Box otomatis lewat HTTP
+├── docs/                  Dokumen SDLC, mockup, laporan ini, dan slide
 └── README.md</code></pre>
   <p>Setiap halaman yang punya form memproses POST-nya sendiri di bagian atas file, lalu mengalihkan (redirect) ke halaman tujuan dengan pesan flash (pola <em>Post/Redirect/Get</em>). Dengan pola ini, memuat ulang halaman tidak mengirim form dua kali. Semua tautan memakai path relatif, sehingga aplikasi tetap berjalan walaupun foldernya diberi nama lain di <code>htdocs</code>.</p>
 
@@ -711,7 +713,8 @@ try {
     $pdo-&gt;prepare("INSERT INTO status_histories (report_id, status, note) VALUES (?, 'baru', NULL)")
         -&gt;execute([$reportId]);
     $pdo-&gt;commit();
-    $_SESSION['last_ticket'] = $ticket;
+    // Waktu kirim dicatat agar halaman tiket hanya bisa dibuka ulang 10 menit (terkirim.php)
+    $_SESSION['last_ticket'] = ['code' =&gt; $ticket, 'at' =&gt; time()];
     redirect('terkirim.php');
 } catch (Throwable $e) {
     if ($pdo-&gt;inTransaction()) {
