@@ -880,7 +880,8 @@ try {
       <tr><td>Tinjauan QA keenam, TC-129 sampai TC-131 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
       <tr><td>Tinjauan QA ketujuh, TC-132 sampai TC-134 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
       <tr><td>Tinjauan QA kedelapan, TC-135 sampai TC-139 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>139</strong></td><td><strong>1</strong></td><td><strong>138</strong></td><td><strong>138</strong></td></tr>
+      <tr><td>Tinjauan QA kesepuluh, TC-140 (bagian 5.5)</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>140</strong></td><td><strong>1</strong></td><td><strong>139</strong></td><td><strong>139</strong></td></tr>
     </tbody>
   </table>
   <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, setelah tinjauan QA ketiga, dan setelah tinjauan QA keempat. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
@@ -939,6 +940,7 @@ try {
       <tr><td>Tinjauan QA kedelapan 2026-12-04: bentuk defanged <code>(.)</code>, <code>{.}</code>, <code>[dot]</code>, <code>[://]</code> ditolak di URL, padahal Email menerima <code>[dot]</code></td><td>Diterima di URL, di PHP dan bedah alamat beranda</td><td>TC-137 lulus</td></tr>
       <tr><td>Tinjauan QA kedelapan 2026-12-04: setelah laporannya dihapus, indikator Belum tetap ditulis "sedang diperiksa unit TI" di Cek</td><td>Tanpa laporan ditulis "belum diputuskan"; pesan hapus menyebut indikator yang tertinggal</td><td>TC-138 lulus</td></tr>
       <tr><td>Tinjauan QA kedelapan 2026-12-04: bedah alamat beranda membedah <code>penipu@gmail.com</code> sebagai tautan, sedangkan Cek menolaknya</td><td>Beranda menolak masukan berbentuk email dengan petunjuk ke halaman Cek</td><td>TC-139 lulus (peramban)</td></tr>
+      <tr><td>Tinjauan QA kesepuluh 2026-12-04: isian yang hanya berisi awalan (<code>https://</code>, tanda kutip, <code>WA</code> di kolom nomor) dijawab "Nilai indikator wajib diisi.", padahal kolomnya terisi</td><td>Pesan format per jenis; "wajib diisi" hanya untuk kolom yang benar-benar kosong</td><td>TC-140 lulus</td></tr>
     </tbody>
   </table>
   <h3>Batasan pengujian</h3>
@@ -1221,6 +1223,15 @@ try {
     </tbody>
   </table>
   <p><strong>Hasil: skrip 121 dari 121 lulus, TC-139 lulus di Chromium. Total 139 kasus tercatat, 1 dicabut, 138 berlaku, 138 lulus.</strong> Kode versi lama membuat tepat TC-135 sampai TC-138 gagal (117 dari 121). Saat perbaikan, email bernama di jenis URL sempat terbaca sebagai URL <code>gmail.com</code>; regresi ini diperbaiki dan masuk TC-136. Indikator tanpa laporan tidak dihapus otomatis, karena admin juga bisa menambah indikator tanpa laporan dari peringatan resmi.</p>
+  <h3>Tinjauan QA kesembilan dan kesepuluh: pesan untuk isian yang hanya berisi awalan</h3>
+  <p>Tinjauan kesembilan membaca ulang halaman admin yang tersisa dan menjalankan langkah live demo lewat HTTP; tidak ada cacat di aplikasi, hanya celah dokumen yang dibetulkan. Tinjauan kesepuluh menemukan bahwa isian seperti <code>https://</code> saja atau <code>WA</code> di kolom nomor dijawab "Nilai indikator wajib diisi.", padahal pengguna sudah mengetik sesuatu. Kini yang tampil pesan format per jenis. Sesi admin yang habis saat menulis catatan dicatat sebagai rencana pengembangan (6.5).</p>
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:8%">Kebutuhan</th><th style="width:14%">Skenario</th><th style="width:16%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:7%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>TC-140</td><td>FR-02, FR-05, FR-10, NFR-07</td><td>Isian yang hanya berisi awalan</td><td>Cek URL <code>https://</code> dan <code>"</code>, Email <code>mailto:</code>, Nomor <code>WA</code>, URL berisi spasi saja; Lapor URL <code>https://</code>; admin menambah Nomor <code>WA</code></td><td>Pesan format per jenis; isian spasi saja tetap "wajib diisi"; Lapor menolak tanpa laporan baru</td><td>Sesuai harapan</td><td>Lulus</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hasil: skrip 122 dari 122 lulus. Total 140 kasus tercatat, 1 dicabut, 139 berlaku, 139 lulus.</strong> Kode versi lama membuat hanya TC-140 gagal (121 dari 122).</p>
   <h3>Catatan dan batasan</h3>
   <ul>
     <li><strong>Bergantung pada <code>intl</code>:</strong> TC-79 dan TC-80 butuh ekstensi <code>intl</code> di PHP yang dipakai Apache. Tanpa <code>intl</code>, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa <code>intl</code>).</li>
@@ -1349,6 +1360,7 @@ try {
     <li>Pencarian laporan berdasarkan indikator: kolom cari di daftar laporan admin kini mencari kode tiket dan kronologi saja. Admin yang menerima peringatan tentang satu alamat belum bisa langsung menemukan semua laporan yang memuatnya, dan halaman edit indikator hanya menulis "Dipakai N laporan" tanpa tautan ke laporan-laporan itu. Rencananya: pencarian ikut mencocokkan nilai indikator (lewat <code>report_indicators</code>), dan angka "Dipakai N laporan" menjadi tautan ke daftar laporan yang sudah tersaring.</li>
     <li>Lapor ulang dari hasil Cek "Sudah diperiksa, tidak terbukti phishing": situs yang dulu dinyatakan aman bisa diretas belakangan, tetapi hasil ini sengaja dibuat tanpa tombol "Laporkan nilai ini" karena alamatnya sudah diputuskan unit TI. Rencananya: tautan kecil "Laporkan jika situasinya berubah" yang membuka formulir Lapor dengan nilai terisi.</li>
     <li>Judul dan legenda hasil Cek untuk indikator Belum tanpa laporan: kalimat isinya sudah menulis "belum diputuskan unit TI" (TC-138), tetapi judulnya masih "Tercatat, masih ditinjau" dan legendanya masih "Sudah ada yang melapor". Rencananya: judul dan legenda menyesuaikan jumlah laporan.</li>
+    <li>Sesi admin yang habis: PHP menghapus sesi yang tidak aktif sekitar 24 menit. Jika itu terjadi saat admin menulis catatan status, catatannya hilang dan setelah login admin dibawa ke dashboard. Rencananya: halaman login kembali ke alamat tujuan setelah masuk, dan batas sesi diatur di server saat deploy.</li>
   </ul>
   <h3>Fase 2: klasifikasi URL phishing</h3>
   <ul>
@@ -1373,7 +1385,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 139 kasus uji, 1 dicabut, dan 138 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, tinjauan QA ketiga, tinjauan QA keempat, tinjauan QA kelima, tinjauan QA keenam, tinjauan QA ketujuh, dan tinjauan QA kedelapan sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (121 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 140 kasus uji, 1 dicabut, dan 139 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, tinjauan QA ketiga, tinjauan QA keempat, tinjauan QA kelima, tinjauan QA keenam, tinjauan QA ketujuh sampai kesepuluh sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (122 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 
