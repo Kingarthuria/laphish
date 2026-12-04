@@ -92,7 +92,7 @@ Semua data di `database/laphish.sql` **fiktif**: 116 laporan (Desember 2025 samp
 
 **Arthur Pendragon** ([@Kingarthuria](https://github.com/Kingarthuria))
 
-Proyek ini dikerjakan dengan bantuan asisten AI (Claude) untuk analisis, perancangan, penulisan kode, dan pengujian. Semua keputusan desain ditinjau dan disetujui oleh pembuat.
+Asisten AI dipakai sebagai alat bantu dalam menulis kode, dokumentasi, dan skrip uji. Ide, keputusan desain, dan pemeriksaan hasil dilakukan oleh pembuat.
 
 ## Atribusi pihak ketiga
 
