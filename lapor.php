@@ -81,10 +81,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
     } elseif ($date < $tanggalPalingAwal) {
         $errors['incident_date'] = 'Tanggal kejadian paling lama 1 tahun yang lalu (sejak ' . format_date($tanggalPalingAwal->format('Y-m-d')) . ').';
     }
-    $chronoLen = mb_strlen($old['chronology']);
-    if ($chronoLen < 10) {
+    // Batas minimal dihitung dari karakter yang terlihat: karakter tak terlihat (zero-width space dan sejenisnya) dan
+    // spasi NBSP di awal atau akhir tidak dihitung, agar kronologi tanpa isi terbaca ditolak seperti kronologi berisi spasi saja.
+    $chronoTerlihat = mb_strlen(preg_replace(['/\p{Cf}+/u', '/^[\p{Z}\s]+|[\p{Z}\s]+$/u'], '', $old['chronology']) ?? '');
+    if ($chronoTerlihat < 10) {
         $errors['chronology'] = 'Kronologi wajib diisi (minimal 10 karakter).';
-    } elseif ($chronoLen > 3000) {
+    } elseif (mb_strlen($old['chronology']) > 3000) {
         $errors['chronology'] = 'Kronologi terlalu panjang (maksimal 3.000 karakter).';
     }
 
@@ -121,6 +123,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
     $emailNorm = mb_strtolower($old['email']);
     if ($emailNorm !== '' && (!filter_var($emailNorm, FILTER_VALIDATE_EMAIL) || mb_strlen($emailNorm) > 150)) {
         $errors['email'] = 'Format email pelapor tidak valid.';
+    }
+
+    // ---------- Cegah laporan kembar ----------
+    // Setelah laporan terkirim, tombol Back peramban menampilkan lagi formulir yang masih terisi, dan Kirim untuk kedua
+    // kalinya dulu membuat laporan kembar. Sidik isi laporan (tanpa identitas pelapor) disimpan bersama kode tiket di
+    // session; kiriman berikutnya dari browser yang sama dengan isi yang sama diarahkan ke halaman kode tiket laporan itu.
+    $sidik = hash('sha256', json_encode([$channelId, $categoryId, $old['incident_date'], $old['chronology'], array_keys($cleanIndicators)], JSON_INVALID_UTF8_SUBSTITUTE));
+    $terakhir = $_SESSION['last_ticket'] ?? null;
+    if (!$errors && is_array($terakhir) && hash_equals((string) ($terakhir['sidik'] ?? ''), $sidik)) {
+        flash('info', 'Laporan dengan isi yang sama sudah terkirim dari browser ini, jadi tidak dikirim dua kali.');
+        redirect('terkirim.php');
     }
 
     // ---------- Simpan dalam satu transaksi ----------
@@ -180,7 +193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'kirim') {
             // Waktu kirim dicatat agar halaman tiket hanya bisa dibuka ulang sebentar (lihat terkirim.php)
             // Jumlah isian yang digabung karena sama dengan isian lain di form ini (misalnya 0812-... dan +62 812-...),
             // agar halaman tiket bisa menjelaskan kenapa indikator yang tersimpan lebih sedikit dari yang diisi.
-            $_SESSION['last_ticket'] = ['code' => $ticket, 'at' => time(), 'gabung' => count($filled) - count($cleanIndicators), 'indikator' => count($cleanIndicators)];
+            $_SESSION['last_ticket'] = ['code' => $ticket, 'at' => time(), 'gabung' => count($filled) - count($cleanIndicators), 'indikator' => count($cleanIndicators), 'sidik' => $sidik];
             redirect('terkirim.php');
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {

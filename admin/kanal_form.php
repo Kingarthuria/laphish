@@ -28,9 +28,13 @@ $namaAsli = $editing ? $item['name'] : '';
 $error = null;
 $errorSistem = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $item['name'] = trim(teks_input($_POST, 'name'));
+    $item['name'] = rapikan_nama(teks_input($_POST, 'name'));
     if ($item['name'] === '' || mb_strlen($item['name']) > 50) {
         $error = 'Nama kanal wajib diisi (maksimal 50 karakter).';
+    } elseif ($namaAsli === NAMA_LAINNYA && $item['name'] !== NAMA_LAINNYA) {
+        // Dulu hanya diperingatkan, dan nama "lainnya" (huruf kecil) membuat perlakuannya setengah-setengah
+        $error = 'Nama "Lainnya" tidak bisa diganti.';
+        $item['name'] = NAMA_LAINNYA;
     } else {
         try {
             if ($editing) {
@@ -60,12 +64,12 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <div class="page-head"><h1 class="h4 fw-bold mb-0"><?= $editing ? 'Edit Kanal' : 'Tambah Kanal' ?></h1></div>
 <div class="card p-4" style="max-width: 480px">
     <?php if ($errorSistem): ?><div class="alert alert-err small" role="alert"><?= e($errorSistem) ?></div><?php endif; ?>
-    <?php // Aplikasi mengenali "Lainnya" dari namanya (NAMA_LAINNYA), dan larangan menggantinya sebelumnya hanya ada di dokumen. ?>
-    <?php if ($namaAsli === NAMA_LAINNYA): ?><div class="alert alert-warn small" role="note">Ini kanal "Lainnya". Aplikasi mengenalinya dari namanya dan selalu menaruhnya paling bawah di setiap daftar. Jika namanya diganti, urutan itu tidak berlaku lagi.</div><?php endif; ?>
+    <?php // Aplikasi mengenali "Lainnya" dari namanya (NAMA_LAINNYA), jadi namanya dikunci di sini dan ditolak di server. ?>
+    <?php if ($namaAsli === NAMA_LAINNYA): ?><div class="alert alert-warn small" role="note">Ini kanal "Lainnya". Aplikasi mengenalinya dari namanya dan selalu menaruhnya paling bawah di setiap daftar, jadi namanya tidak bisa diganti.</div><?php endif; ?>
     <form method="post" action="<?= url('admin/kanal_form.php' . ($editing ? '?id=' . $id : '')) ?>" novalidate>
         <div class="mb-3">
             <label class="form-label" for="name">Nama <span class="req">*</span></label>
-            <input class="form-control<?= $error ? ' is-invalid' : '' ?>" id="name" name="name" maxlength="50" value="<?= e($item['name']) ?>" required<?= $error ? ' aria-invalid="true" aria-describedby="galat_name"' : '' ?>>
+            <input class="form-control<?= $error ? ' is-invalid' : '' ?>" id="name" name="name" maxlength="50" value="<?= e($item['name']) ?>" required<?= $namaAsli === NAMA_LAINNYA ? ' readonly' : '' ?><?= $error ? ' aria-invalid="true" aria-describedby="galat_name"' : '' ?>>
             <?php if ($error): ?><div class="invalid-feedback" id="galat_name"><?= e($error) ?></div><?php else: ?><div class="form-text">Harus unik.</div><?php endif; ?>
         </div>
         <div class="d-flex gap-2 justify-content-end">

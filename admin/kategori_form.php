@@ -27,11 +27,15 @@ $namaAsli = $editing ? $item['name'] : '';
 
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $item['name'] = trim(teks_input($_POST, 'name'));
+    $item['name'] = rapikan_nama(teks_input($_POST, 'name'));
     $item['description'] = trim(teks_input($_POST, 'description'));
 
     if ($item['name'] === '' || mb_strlen($item['name']) > 100) {
         $errors['name'] = 'Nama kategori wajib diisi (maksimal 100 karakter).';
+    } elseif ($namaAsli === NAMA_LAINNYA && $item['name'] !== NAMA_LAINNYA) {
+        // Dulu hanya diperingatkan, dan nama "lainnya" (huruf kecil) membuat perlakuannya setengah-setengah
+        $errors['name'] = 'Nama "Lainnya" tidak bisa diganti. Deskripsinya tetap bisa diubah.';
+        $item['name'] = NAMA_LAINNYA;
     }
     if (mb_strlen($item['description']) > 500) {
         $errors['description'] = 'Deskripsi terlalu panjang (maksimal 500 karakter).';
@@ -73,12 +77,12 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <div class="page-head"><h1 class="h4 fw-bold mb-0"><?= $editing ? 'Edit Kategori' : 'Tambah Kategori' ?></h1></div>
 <div class="card p-4" style="max-width: 560px">
     <?php if (isset($errors['sistem'])): ?><div class="alert alert-err small" role="alert"><?= e($errors['sistem']) ?></div><?php endif; ?>
-    <?php // Aplikasi mengenali "Lainnya" dari namanya (NAMA_LAINNYA), dan larangan menggantinya sebelumnya hanya ada di dokumen. ?>
-    <?php if ($namaAsli === NAMA_LAINNYA): ?><div class="alert alert-warn small" role="note">Ini kategori "Lainnya". Aplikasi mengenalinya dari namanya dan selalu menaruhnya paling bawah di setiap daftar. Jika namanya diganti, urutan itu tidak berlaku lagi.</div><?php endif; ?>
+    <?php // Aplikasi mengenali "Lainnya" dari namanya (NAMA_LAINNYA), jadi namanya dikunci di sini dan ditolak di server. ?>
+    <?php if ($namaAsli === NAMA_LAINNYA): ?><div class="alert alert-warn small" role="note">Ini kategori "Lainnya". Aplikasi mengenalinya dari namanya dan selalu menaruhnya paling bawah di setiap daftar, jadi namanya tidak bisa diganti. Deskripsinya tetap bisa diubah.</div><?php endif; ?>
     <form method="post" action="<?= url('admin/kategori_form.php' . ($editing ? '?id=' . $id : '')) ?>" novalidate>
         <div class="mb-3">
             <label class="form-label" for="name">Nama <span class="req">*</span></label>
-            <input class="form-control<?= $kelasGalat('name') ?>" id="name" name="name" maxlength="100" value="<?= e($item['name']) ?>" required<?= $ariaGalat('name') ?>>
+            <input class="form-control<?= $kelasGalat('name') ?>" id="name" name="name" maxlength="100" value="<?= e($item['name']) ?>" required<?= $namaAsli === NAMA_LAINNYA ? ' readonly' : '' ?><?= $ariaGalat('name') ?>>
             <?= $pesanGalat('name') ?><?php if (!isset($errors['name'])): ?><div class="form-text">Harus unik.</div><?php endif; ?>
         </div>
         <div class="mb-3">

@@ -91,9 +91,21 @@ function take_flashes(): array
 /**
  * Nama kategori dan kanal "Lainnya". Isinya campuran, jadi di setiap daftar (pilihan di form Lapor dan admin,
  * tabel kategori dan kanal, batang dashboard) selalu ditaruh paling bawah. Dashboard juga tidak pernah menyorotnya.
- * Dikenali dari namanya: jangan ganti nama "Lainnya" (lihat docs/05_deploy_pemeliharaan.md bagian 6).
+ * Dikenali dari namanya, jadi form Edit kategori dan kanal menolak penggantian nama "Lainnya" (lihat docs/05_deploy_pemeliharaan.md bagian 6).
  */
 const NAMA_LAINNYA = 'Lainnya';
+
+/**
+ * Nama kategori atau kanal dirapikan sebelum disimpan: karakter tak terlihat (zero-width space dan sejenisnya) dibuang,
+ * spasi beruntun (termasuk NBSP) menjadi satu spasi, dan ejaan lain dari "Lainnya" (lainnya, LAINNYA) dibakukan.
+ * Tanpa ini "Pencurian  akun" (dua spasi) tersimpan sebagai kategori kedua yang tampil sama persis di layar,
+ * karena peramban menampilkan spasi beruntun sebagai satu spasi.
+ */
+function rapikan_nama(string $nama): string
+{
+    $nama = trim(preg_replace('/[\p{Z}\s]+/u', ' ', preg_replace('/\p{Cf}+/u', '', $nama) ?? '') ?? '');
+    return mb_strtolower($nama) === mb_strtolower(NAMA_LAINNYA) ? NAMA_LAINNYA : $nama;
+}
 
 /**
  * Konfirmasi hapus (NFR-10). Dengan JavaScript, app.js menampilkan dialog lalu menambahkan konfirmasi=1 ke form.
