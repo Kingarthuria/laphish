@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146, TC-147 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -1611,6 +1611,52 @@ $hasil144 = [
 uji('TC-144', 'Tautan wa.me juga mencocokkan nomor WhatsApp tujuannya',
     $hasil144 === ['wa.me phishing' => true, 'api.whatsapp.com' => true, 'wa.me Belum' => true, 'nomor belum tercatat' => true, 'bukan tautan WA' => true],
     json_encode($hasil144));
+
+// TC-146 nomor yang ditulis bersama keterangan berhuruf ditolak dengan petunjuk. Dulu semua karakter selain angka dibuang,
+// sehingga "0812-3456-7890 (WA 2)" tersimpan 62812345678902 (angka 2 dari keterangan ikut masuk).
+// Karakter tak terlihat dari salinan WhatsApp (penanda arah teks U+202A dan U+202C) tetap diterima.
+// Data awal: 6281200001111 phishing.
+$pesan146 = 'Tulis nomornya saja, tanpa keterangan berhuruf. Contoh: 0812-3456-7890';
+$lap146 = $hitung('reports');
+$r146 = $anon->post('lapor.php', bentuk_lapor(['ind_type' => ['phone'], 'ind_value' => ['0812-3456-7890 (WA 2)']]));
+$f146 = $admin->post('admin/indikator_form.php', ['type' => 'phone', 'value' => '0812-1460-0000 a.n. Budi 2', 'verification_status' => 'belum', 'note' => '']);
+$hasil146 = [
+    'cek keterangan di belakang' => $pesan140($cek('phone', '0812-0000-1111 (WA 2)')['isi']),
+    'cek keterangan di depan' => $pesan140($cek('phone', 'WA: 0812-0000-1111')['isi']),
+    'cek salinan WhatsApp' => $judul($cek('phone', "\u{202A}+62 812-0000-1111\u{202C}")['isi']),
+    'lapor' => [ada($r146['isi'], 'Indikator 1: ' . $pesan146), $hitung('reports') - $lap146],
+    'admin' => ada($f146['isi'], $pesan146),
+];
+uji('TC-146', 'Nomor dengan keterangan berhuruf ditolak dengan petunjuk',
+    $hasil146 === [
+        'cek keterangan di belakang' => $pesan146,
+        'cek keterangan di depan' => $pesan146,
+        'cek salinan WhatsApp' => 'Terverifikasi phishing',
+        'lapor' => [true, 0],
+        'admin' => true,
+    ],
+    json_encode($hasil146));
+
+// TC-147 email menerima penyamaran [@], (.), dan {.}, sama dengan bentuk defanged URL (TC-137).
+// Dulu admin.sso[@]kampus-verify[.]example ditolak "Format email tidak valid", padahal alamatnya terverifikasi phishing.
+$r147 = $anon->post('lapor.php', bentuk_lapor(['ind_type' => ['email'], 'ind_value' => ['bb-uji[@]uji-147(.)example']]));
+$id147 = ($t = tiket_di($r147['isi'])[0] ?? '') ? $idLaporan($t) : 0;
+$hasil147 = [
+    'cek [@]' => $judul($cek('email', 'admin.sso[@]kampus-verify[.]example')['isi']),
+    'cek (.)' => $judul($cek('email', 'admin.sso@kampus-verify(.)example')['isi']),
+    'cek [@] berspasi dan {.}' => $judul($cek('email', 'admin.sso [@] kampus-verify{.}example')['isi']),
+    'jenis URL tetap ditolak' => $pesan140($cek('url', 'admin.sso[@]kampus-verify[.]example')['isi']),
+    'lapor tersimpan' => (string) $satu('SELECT i.value FROM report_indicators ri JOIN indicators i ON i.indicator_id = ri.indicator_id WHERE ri.report_id = ?', [$id147]),
+];
+uji('TC-147', 'Email menerima penyamaran [@], (.), dan {.}',
+    $hasil147 === [
+        'cek [@]' => 'Terverifikasi phishing',
+        'cek (.)' => 'Terverifikasi phishing',
+        'cek [@] berspasi dan {.}' => 'Terverifikasi phishing',
+        'jenis URL tetap ditolak' => 'Ini terlihat seperti alamat email. Jika ini email, pilih jenis Email. Jika ini tautan, tulis lengkap dengan https://.',
+        'lapor tersimpan' => 'bb-uji@uji-147.example',
+    ],
+    json_encode($hasil147));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
