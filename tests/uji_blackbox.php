@@ -4,12 +4,12 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
- * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74, TC-81, TC-98 sampai TC-100, TC-122, TC-139) tidak ada di sini. TC-126 diuji manual dengan folder bayangan (junction) bernama admin.
+ * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74, TC-81, TC-98 sampai TC-100, TC-122, TC-139, TC-145) tidak ada di sini. TC-126 diuji manual dengan folder bayangan (junction) bernama admin.
  *
  * Cara pakai (aplikasi sudah berjalan di XAMPP, database berisi data awal):
  *   php tests/uji_blackbox.php
@@ -1539,6 +1539,78 @@ uji('TC-140', 'Isian yang hanya berisi awalan diberi pesan format, bukan wajib d
         'admin WA' => true,
     ],
     json_encode($hasil140));
+
+// TC-141 nomor telepon yang ditempel saat jenis URL (pilihan bawaan) dipilih diberi petunjuk memilih jenis Nomor.
+// Dulu dijawab "Format URL tidak dikenali", tanpa petunjuk mengganti jenis. Alamat IP (ada titik) tetap dibaca sebagai URL,
+// dan angka yang terlalu pendek tetap mendapat pesan format URL.
+$pesanNomor = 'Ini terlihat seperti nomor telepon. Jika ini nomor, pilih jenis Nomor.';
+$lap141 = $hitung('reports');
+$r141 = $anon->post('lapor.php', bentuk_lapor(['ind_value' => ['0812-3456-7890']]));
+$f141 = $admin->post('admin/indikator_form.php', ['type' => 'url', 'value' => '+62 812 3456 7890', 'verification_status' => 'belum', 'note' => '']);
+$hasil141 = [
+    'cek 0812-' => $pesan140($cek('url', '0812-3456-7890')['isi']),
+    'cek +62 dengan titik di akhir' => $pesan140($cek('url', '+62 812 3456 7890.')['isi']),
+    'cek (021) 555-0143' => $pesan140($cek('url', '(021) 555-0143')['isi']),
+    'cek 12345' => $pesan140($cek('url', '12345')['isi']),
+    'cek IP' => $judul($cek('url', '192.168.1.1')['isi']),
+    'cek jenis Nomor' => $judul($cek('phone', '0812-3456-7890')['isi']),
+    'lapor' => [ada($r141['isi'], 'Indikator 1: ' . $pesanNomor), $hitung('reports') - $lap141],
+    'admin' => ada($f141['isi'], $pesanNomor),
+];
+uji('TC-141', 'Nomor telepon di jenis URL diberi petunjuk memilih jenis Nomor',
+    $hasil141 === [
+        'cek 0812-' => $pesanNomor,
+        'cek +62 dengan titik di akhir' => $pesanNomor,
+        'cek (021) 555-0143' => $pesanNomor,
+        'cek 12345' => 'Format URL tidak dikenali. Contoh: https://contoh.example/login',
+        'cek IP' => 'Belum ada data',
+        'cek jenis Nomor' => 'Belum ada data',
+        'lapor' => [true, 0],
+        'admin' => true,
+    ],
+    json_encode($hasil141));
+
+// TC-142 alamat IP di bedah alamat halaman Cek diberi label "alamat IP: tanpa nama domain", bukan "domain: pemilik situs".
+$ip142 = $cek('url', 'https://10.0.0.5:8080/login')['isi'];
+$hasil142 = [
+    'label IP' => ada($ip142, '<code>10[.]0[.]0[.]5</code><small>alamat IP: tanpa nama domain</small>'),
+    'bukan pemilik situs' => !ada($ip142, 'domain: pemilik situs'),
+    'situs biasa' => ada($cek('url', 'https://login.bb-uji-142.example/a')['isi'], '<code>bb-uji-142[.]example</code><small>domain: pemilik situs</small>'),
+];
+uji('TC-142', 'Alamat IP diberi label alamat IP, bukan pemilik situs',
+    $hasil142 === ['label IP' => true, 'bukan pemilik situs' => true, 'situs biasa' => true], json_encode($hasil142));
+
+// TC-143 isian indikator yang sama di satu form (0812-... dan +62 812-...) digabung; halaman tiket menyebutnya, sehingga
+// pelapor tahu kenapa Lacak menampilkan lebih sedikit indikator. Laporan tanpa isian kembar tidak diberi keterangan.
+$r143 = $anon->post('lapor.php', bentuk_lapor([
+    'ind_type' => ['phone', 'phone', 'url'],
+    'ind_value' => ['0812-0000-1431', '+62 812 0000 1431', 'bb-uji-143.example/a'],
+]));
+$id143 = ($t = tiket_di($r143['isi'])[0] ?? '') ? $idLaporan($t) : 0;
+$r143b = $anon->post('lapor.php', bentuk_lapor(['ind_value' => ['bb-uji-143.example/b']]));
+$hasil143 = [
+    'halaman tiket' => str_contains($r143['url'], 'terkirim.php'),
+    'keterangan' => ada(teks($r143['isi']), '1 isian indikator sama dengan isian lain') && ada(teks($r143['isi']), 'Tersimpan 2 indikator.'),
+    'tersimpan' => (int) $satu('SELECT COUNT(*) FROM report_indicators WHERE report_id = ?', [$id143]),
+    'tanpa kembar' => str_contains($r143b['url'], 'terkirim.php') && !ada($r143b['isi'], 'isian indikator sama'),
+];
+uji('TC-143', 'Isian indikator kembar disebut di halaman kode tiket',
+    $hasil143 === ['halaman tiket' => true, 'keterangan' => true, 'tersimpan' => 2, 'tanpa kembar' => true], json_encode($hasil143));
+
+// TC-144 tautan chat WhatsApp (wa.me/628..., api.whatsapp.com/send?phone=628...) juga mencocokkan nomor tujuannya.
+// Data awal: 6281200001111 phishing, 6285800009999 Belum (1 laporan). Dulu hasilnya hanya "Belum ada data" untuk tautannya.
+// teks() mengganti tag dengan spasi, jadi spasi sebelum koma dan titik dibuang agar kalimatnya bisa dicocokkan utuh.
+$wa144 = fn(string $url) => preg_replace('/\s+([,.])/', '$1', teks($cek('url', $url)['isi']));
+$hasil144 = [
+    'wa.me phishing' => ada($wa144('https://wa.me/6281200001111'), 'chat WhatsApp ke nomor 6281200001111, yang sudah terverifikasi phishing'),
+    'api.whatsapp.com' => ada($wa144('https://api.whatsapp.com/send?phone=6281200001111&text=halo'), 'nomor 6281200001111, yang sudah terverifikasi phishing'),
+    'wa.me Belum' => ada($wa144('wa.me/6285800009999?text=halo'), 'nomor 6285800009999, yang sudah tercatat dan belum diputuskan unit TI (1 laporan)'),
+    'nomor belum tercatat' => !ada($wa144('https://wa.me/6281299999999'), 'chat WhatsApp ke nomor'),
+    'bukan tautan WA' => !ada($wa144('https://contoh-lain.example/6281200001111'), 'chat WhatsApp ke nomor'),
+];
+uji('TC-144', 'Tautan wa.me juga mencocokkan nomor WhatsApp tujuannya',
+    $hasil144 === ['wa.me phishing' => true, 'api.whatsapp.com' => true, 'wa.me Belum' => true, 'nomor belum tercatat' => true, 'bukan tautan WA' => true],
+    json_encode($hasil144));
 
 /* ================================================================== konfigurasi dan keamanan file */
 foreach (['includes/config.php', 'includes/db.php', 'database/laphish.sql'] as $i => $f) {
