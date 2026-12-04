@@ -888,7 +888,8 @@ try {
       <tr><td>Tinjauan QA ketiga belas, TC-148 sampai TC-150 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
       <tr><td>Tinjauan QA keempat belas, TC-151 (bagian 5.5)</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
       <tr><td>Tinjauan QA kelima belas, TC-152 (bagian 5.5)</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>152</strong></td><td><strong>1</strong></td><td><strong>151</strong></td><td><strong>151</strong></td></tr>
+      <tr><td>Tinjauan QA keenam belas, TC-153 (bagian 5.5)</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>153</strong></td><td><strong>1</strong></td><td><strong>152</strong></td><td><strong>152</strong></td></tr>
     </tbody>
   </table>
   <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, setelah tinjauan QA ketiga, dan setelah tinjauan QA keempat. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
@@ -960,6 +961,7 @@ try {
       <tr><td>Tinjauan QA keempat belas 2026-12-04: nomor dari tautan <code>wa.me</code> yang sudah terverifikasi phishing dijawab "Belum ada data" saat dicek sebagai Nomor</td><td>Cek Nomor juga mencocokkan tautan WhatsApp yang tercatat Phishing atau Belum</td><td>TC-151 lulus</td></tr>
       <tr><td>Tinjauan QA kelima belas 2026-12-04: form Lapor tidak mengingatkan agar kronologi tidak berisi kata sandi atau OTP, padahal kronologi tampil lagi di Lacak</td><td>Teks bantuan di bawah kolom Kronologi</td><td>TC-152 lulus</td></tr>
       <tr><td>Tinjauan QA kelima belas 2026-12-04: tidak ada saluran bagi pelapor untuk meminta laporannya ditarik</td><td>Dicatat sebagai kekurangan di dokumen pemeliharaan; kontak unit TI ditambahkan saat dipakai sungguhan</td><td>Dokumen</td></tr>
+      <tr><td>Tinjauan QA keenam belas 2026-12-04: filter daftar Laporan dan Indikator hilang setelah membuka detail atau menyimpan</td><td>Daftar mengingat filter terakhir; tautan kembali dan arahan setelah Simpan memakainya</td><td>TC-153 lulus</td></tr>
     </tbody>
   </table>
   <h3>Batasan pengujian</h3>
@@ -1303,6 +1305,15 @@ try {
     </tbody>
   </table>
   <p><strong>Hasil: skrip 133 dari 133 lulus. Total 152 kasus tercatat, 1 dicabut, 151 berlaku, 151 lulus.</strong> Kode versi lama membuat tepat TC-152 gagal (132 dari 133).</p>
+  <h3>Tinjauan QA keenam belas: alur kerja admin</h3>
+  <p>Tinjauan ini mencocokkan skrip demo, isi slide, kamus data, dan tangkapan layar laporan dengan aplikasi; semuanya konsisten. Saat alur admin dicoba di peramban, filter daftar ternyata hilang setiap kali admin kembali dari detail atau menyimpan indikator. Padahal inti pekerjaan admin adalah memproses laporan Baru dan indikator Belum satu per satu. Kini daftar Laporan dan Indikator mengingat filter dan halaman terakhir.</p>
+  <table>
+    <thead><tr><th style="width:7%">ID</th><th style="width:8%">Kebutuhan</th><th style="width:14%">Skenario</th><th style="width:16%">Data uji</th><th style="width:20%">Hasil yang diharapkan</th><th>Hasil aktual</th><th style="width:7%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>TC-153</td><td>FR-08, FR-10</td><td>Daftar admin mengingat filter terakhir</td><td>Daftar Indikator berfilter Belum lalu Simpan di form Edit; daftar Laporan berfilter Baru lalu detail; daftar tanpa filter lalu detail</td><td>Tautan kembali dan arahan setelah Simpan memakai filter terakhir; setelah daftar dibuka tanpa filter, tautannya tanpa filter</td><td>Sesuai harapan</td><td>Lulus</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hasil: skrip 134 dari 134 lulus. Total 153 kasus tercatat, 1 dicabut, 152 berlaku, 152 lulus.</strong> Kode versi lama membuat tepat TC-153 gagal (133 dari 134).</p>
   <h3>Catatan dan batasan</h3>
   <ul>
     <li><strong>Bergantung pada <code>intl</code>:</strong> TC-79 dan TC-80 butuh ekstensi <code>intl</code> di PHP yang dipakai Apache. Tanpa <code>intl</code>, alamat berhuruf non-Latin ditolak dengan pesan format biasa, tanpa galat PHP (diperiksa lewat PHP CLI tanpa <code>intl</code>).</li>
@@ -1456,7 +1467,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 152 kasus uji, 1 dicabut, dan 151 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, tinjauan QA ketiga, tinjauan QA keempat, tinjauan QA kelima, tinjauan QA keenam, tinjauan QA ketujuh sampai kelima belas sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (133 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 153 kasus uji, 1 dicabut, dan 152 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, tinjauan QA ketiga, tinjauan QA keempat, tinjauan QA kelima, tinjauan QA keenam, tinjauan QA ketujuh sampai keenam belas sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (134 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 
