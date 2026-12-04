@@ -1024,3 +1024,4 @@ Tinjauan ini menjalankan skrip uji (126 dari 126 lulus), lalu memakai aplikasi s
 - **Data awal tidak terdampak:** kueri ke `report_indicators` mencari teks asli jenis Nomor yang memuat huruf. Hasilnya 0 baris.
 - **Akibat aturan baru:** awalan berhuruf seperti `WA: 0812-...` atau `Telp. 0812-...` kini ditolak dan pelapor diminta menulis nomornya saja. Pilihan menerima awalan tertentu tidak diambil agar aturannya tetap satu.
 - Perbaikan ini hanya di PHP. Bedah alamat beranda sudah menjawab `penipu[@]situs.example` dengan pesan email seperti TC-139 (dicoba di peramban), jadi `assets/js/bedah_alamat.js` tidak diubah.
+- Laporan (2.2, 3.2.7, 5.3, 5.5, 7.1) diperbarui dan PDF dicetak ulang (79 halaman). Slide `LaPhish_Presentasi_v16.pptx` (angka di slide 12); v15 dipindah ke `docs/presentasi/arsip/`.
