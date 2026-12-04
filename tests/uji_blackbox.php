@@ -4,12 +4,12 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-120 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-121 (TC-107 hanya markup; klik tombol Salin diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
  * agar batas 10 menit halaman tiket bisa diuji tanpa menunggu.
- * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74, TC-81, TC-98 sampai TC-100) tidak ada di sini.
+ * Kasus yang butuh peramban (TC-11, TC-12, TC-57, TC-58, TC-63 sampai TC-67, TC-74, TC-81, TC-98 sampai TC-100, TC-122) tidak ada di sini.
  *
  * Cara pakai (aplikasi sudah berjalan di XAMPP, database berisi data awal):
  *   php tests/uji_blackbox.php
@@ -1038,6 +1038,55 @@ $hasil120 = [
 uji('TC-120', 'Email dengan [dot] atau (dot) diterima seperti [at] atau (at)',
     $hasil120 === ['cek [dot]' => 'Terverifikasi phishing', 'cek (dot)' => 'Terverifikasi phishing', 'lapor memakai indikator yang ada' => ['admin.sso@kampus-verify.example', 0]],
     json_encode($hasil120));
+
+// TC-121 "Lainnya" selalu paling bawah di setiap daftar kategori dan kanal. Sebelum perbaikan, form Lapor urut menurut id,
+// sehingga kategori yang ditambah admin belakangan muncul setelah "Lainnya"; daftar admin urut abjad dengan "Lainnya" di tengah.
+$dom121 = function (string $html): DOMXPath {
+    $dom = new DOMDocument();
+    @$dom->loadHTML('<?xml encoding="UTF-8">' . $html);
+    return new DOMXPath($dom);
+};
+$pilihan121 = function (string $html, string $nama) use ($dom121): array {
+    $hasil = [];
+    // Tanpa pilihan kosong ("Pilih kategori") dan "Semua" (nilai 0) di filter daftar laporan
+    foreach ($dom121($html)->query('//select[@name="' . $nama . '"]/option[@value!="" and @value!="0"]') as $o) {
+        $hasil[] = trim($o->textContent);
+    }
+    return $hasil;
+};
+$barisNama121 = function (string $html) use ($dom121): array {
+    $hasil = [];
+    foreach ($dom121($html)->query('//table//tbody//td[contains(@class, "fw-semibold")]') as $td) {
+        $hasil[] = trim($td->textContent);
+    }
+    return $hasil;
+};
+// Benar jika "Lainnya" terakhir dan sisanya urut abjad (daftar admin) atau sesuai urutan yang diharapkan (form Lapor)
+$abjadLalu121 = function (array $d): bool {
+    $sisa = array_slice($d, 0, -1);
+    $urut = $sisa;
+    usort($urut, 'strcasecmp');
+    return count($d) > 1 && end($d) === 'Lainnya' && $sisa === $urut;
+};
+$admin->post('admin/kategori_form.php', ['name' => 'BB Kategori 121', 'description' => '']);
+$admin->post('admin/kanal_form.php', ['name' => 'BB Kanal 121']);
+$lapor121 = $anon->get('lapor.php')['isi'];
+$edit121 = $admin->get('admin/laporan_edit.php?id=1')['isi'];
+$hasil121 = [
+    'lapor kategori' => array_slice($pilihan121($lapor121, 'category_id'), -2),
+    'lapor kanal' => array_slice($pilihan121($lapor121, 'channel_id'), -2),
+    'filter daftar laporan' => $abjadLalu121($pilihan121($admin->get('admin/laporan.php')['isi'], 'category_id')),
+    'edit laporan kategori' => $abjadLalu121($pilihan121($edit121, 'category_id')),
+    'edit laporan kanal' => $abjadLalu121($pilihan121($edit121, 'channel_id')),
+    'tabel kategori' => $abjadLalu121($barisNama121($admin->get('admin/kategori.php')['isi'])),
+    'tabel kanal' => $abjadLalu121($barisNama121($admin->get('admin/kanal.php')['isi'])),
+];
+uji('TC-121', '"Lainnya" selalu paling bawah di daftar kategori dan kanal, juga setelah admin menambah data baru',
+    $hasil121 === [
+        'lapor kategori' => ['BB Kategori 121', 'Lainnya'], 'lapor kanal' => ['BB Kanal 121', 'Lainnya'],
+        'filter daftar laporan' => true, 'edit laporan kategori' => true, 'edit laporan kanal' => true, 'tabel kategori' => true, 'tabel kanal' => true,
+    ],
+    json_encode($hasil121));
 
 /* ================================================================== kiriman berbentuk array (TC-96 .. TC-97) */
 // Form yang diubah sendiri (DevTools, Burp) bisa mengirim name[]=a, bukan name=a.
