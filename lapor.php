@@ -250,6 +250,8 @@ require __DIR__ . '/includes/layout_publik_atas.php';
                     <label class="form-label" for="chronology">Kronologi <span class="req">*</span></label>
                     <textarea class="form-control<?= $kelasGalat('chronology') ?>" id="chronology" name="chronology" rows="3" maxlength="3000" required<?= $ariaGalat('chronology') ?> placeholder="Ceritakan singkat: pesan apa yang diterima, dari siapa, dan apa yang diminta."><?= e($old['chronology']) ?></textarea>
                     <?= $pesanGalat('chronology') ?>
+                    <?php // Kronologi tampil lagi di Lacak bagi siapa pun yang memegang kode tiket, dan korban pencurian akun wajar menulis kata sandinya ?>
+                    <div class="form-text">Minimal 10 karakter. Jangan tulis kata sandi, kode OTP, atau nomor identitas: kronologi bisa dibaca lagi oleh siapa pun yang memegang kode tiket.</div>
                 </div>
             </div>
         </div>
