@@ -133,7 +133,7 @@ Laporan yang salah atau tidak terbukti tidak dihapus, tetapi diberi status **Tid
 
 **Hati-hati menghapus indikator yang sudah diverifikasi.** Indikator berstatus Phishing yang dihapus tidak lagi diperingatkan di Cek, dan pengguna berikutnya melihat "Belum ada data" untuk nilai yang pernah terbukti berbahaya. Indikator yang salah sebaiknya diubah menjadi "Bukan phishing" dengan catatan, bukan dihapus.
 
-**Jangan mengganti nama kategori atau kanal "Lainnya".** Aplikasi mengenali kategori dan kanal "Lainnya" dari namanya (konstanta `NAMA_LAINNYA` di `includes/helpers.php`, sebelum 2026-12-04 di `admin/index.php`): di semua daftar (pilihan di form Lapor dan admin, tabel kategori dan kanal, batang dashboard) selalu ditaruh paling bawah, dan di dashboard tidak pernah disorot sebagai yang tertinggi, karena isinya campuran. Jika namanya diganti (misalnya menjadi "Lain-lain"), perlakuan ini hilang tanpa peringatan. Hanya urutan dan sorotan yang terpengaruh; data, Cek, dan laporan tetap benar.
+**Jangan mengganti nama kategori atau kanal "Lainnya".** Aplikasi mengenali kategori dan kanal "Lainnya" dari namanya (konstanta `NAMA_LAINNYA` di `includes/helpers.php`, sebelum 2026-12-04 di `admin/index.php`): di semua daftar (pilihan di form Lapor dan admin, tabel kategori dan kanal, batang dashboard) selalu ditaruh paling bawah, dan di dashboard tidak pernah disorot sebagai yang tertinggi, karena isinya campuran. Jika namanya diganti (misalnya menjadi "Lain-lain"), perlakuan ini hilang. Sejak 2026-12-04 (TC-150), form Edit kategori dan kanal "Lainnya" menampilkan peringatan tentang hal ini, tetapi namanya tetap bisa diganti. Hanya urutan dan sorotan yang terpengaruh; data, Cek, dan laporan tetap benar.
 
 ## 7. Rencana pengembangan
 
