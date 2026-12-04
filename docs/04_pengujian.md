@@ -337,7 +337,7 @@ Perbaikan: fungsi `teks_input()` di `includes/helpers.php` mengambil nilai teks 
 
 ## 12. Perubahan tampilan dari simulasi penguji (2026-12-03)
 
-Simulasi tanya jawab penguji menghasilkan daftar permintaan perubahan di `docs/permintaan_perubahan.md`. Perubahan PP-01, PP-02, PP-04, dan PP-05 tidak menambah kasus uji. PP-03 (grafik dashboard) menambah TC-101 sampai TC-103, dan putaran ketiga PP-04 memperluas TC-44 dan TC-45:
+Simulasi tanya jawab penguji menghasilkan lima permintaan perubahan (PP-01 sampai PP-05). Perubahan PP-01, PP-02, PP-04, dan PP-05 tidak menambah kasus uji. PP-03 (grafik dashboard) menambah TC-101 sampai TC-103, dan putaran ketiga PP-04 memperluas TC-44 dan TC-45:
 
 | ID | Perubahan | Berkas |
 |---|---|---|

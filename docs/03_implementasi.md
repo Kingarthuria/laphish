@@ -59,7 +59,6 @@ Proyek_Akhir/
 ├── docs/                  Dokumen SDLC, mockup, laporan (laporan/), dan slide (presentasi/)
 ├── .htaccess              Matikan daftar isi folder; includes/ dan database/ punya .htaccess sendiri yang menolak akses
 ├── README.md
-├── PROJECT_GUIDE.md
 └── .gitignore
 ```
 

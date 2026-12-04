@@ -14,7 +14,7 @@ Durasi sasaran sekitar 15 menit: bagian 1 (2 menit), bagian 2 (5 menit), bagian 
    - Laporan PDF (untuk bagian 2)
 5. Perbesar zoom browser (Ctrl + plus) agar terbaca dari belakang kelas, **maksimal 150%**. Di zoom 200% pada laptop 1366 px, lebar efektif turun di bawah 768 px dan sidebar admin berubah menjadi laci dengan tombol menu (fitur layar kecil, TC-74).
 6. Muat ulang tiap tab sekali dengan **Ctrl + F5** agar browser memakai CSS dan JS terbaru.
-7. Data contoh berakhir November 2026, dan grafik dashboard menampilkan 12 bulan penuh terakhir. Jika demo berlangsung setelah Desember 2026, bulan di ujung kanan grafik akan kosong. Tanggal di `database/laphish.sql` perlu digeser lebih dulu (lihat PROJECT_GUIDE, keputusan data contoh).
+7. Data contoh berakhir November 2026, dan grafik dashboard menampilkan 12 bulan penuh terakhir. Jika demo berlangsung setelah Desember 2026, bulan di ujung kanan grafik akan kosong. Tanggal di `database/laphish.sql` perlu digeser lebih dulu, misalnya semua tanggal dimajukan dengan selisih bulan yang sama.
 8. Cadangan jika demo gagal: tangkapan layar di Bab 4.5 laporan dan skrip `tests/uji_blackbox.php`.
 
 ## Bagian 1: Pengenalan dan nilai manfaat (2 menit)
