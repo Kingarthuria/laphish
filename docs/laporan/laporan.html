@@ -1217,6 +1217,7 @@ try {
   <li>Pembatasan percobaan di halaman Lacak: kode tiket adalah satu-satunya "kunci" dan kini membuka kronologi serta indikator laporan. Kode berbentuk <code>LP-</code> dan 8 karakter dari 32 pilihan (sekitar 1,1 triliun kemungkinan) sehingga sulit ditebak, tetapi belum ada batas jumlah percobaan. Rencananya: hitung kode salah per sesi dan tolak pencarian sementara. Untuk server kampus, hitungan per alamat IP lebih kuat. Pembatasan ini tidak mencegah kebocoran kode lewat screenshot atau grup chat.</li>
     <li>Jika demo ingin tetap gratis: mengganti view <code>v_report_status</code> dengan subquery di kode PHP, lalu mengulang uji Black-Box yang terdampak dan uji U1–U6 di hosting gratis.</li>
     <li>Fitur yang ditunda dari fase ini: halaman kelola akun admin (termasuk ganti password lewat aplikasi) dan status "Selesai".</li>
+    <li>Pencarian laporan berdasarkan indikator: kolom cari di daftar laporan admin kini mencari kode tiket dan kronologi saja. Admin yang menerima peringatan tentang satu alamat belum bisa langsung menemukan semua laporan yang memuatnya, dan halaman edit indikator hanya menulis "Dipakai N laporan" tanpa tautan ke laporan-laporan itu. Rencananya: pencarian ikut mencocokkan nilai indikator (lewat <code>report_indicators</code>), dan angka "Dipakai N laporan" menjadi tautan ke daftar laporan yang sudah tersaring.</li>
   </ul>
   <h3>Fase 2: klasifikasi URL phishing</h3>
   <ul>
