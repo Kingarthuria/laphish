@@ -41,27 +41,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $item['verification_status'] = $vs;
     $item['note'] = $note;
     if (!isset(VERIFICATION_STATUSES[$vs])) {
-        $errors[] = 'Pilih status verifikasi.';
+        $errors['verification_status'] = 'Pilih status verifikasi.';
     }
     if (mb_strlen($note) > 255) {
-        $errors[] = 'Catatan terlalu panjang (maksimal 255 karakter).';
+        $errors['note'] = 'Catatan terlalu panjang (maksimal 255 karakter).';
     }
 
     if (!$editing) {
         $item['type'] = teks_input($_POST, 'type');
         $item['value'] = trim(teks_input($_POST, 'value'));
         if (!isset(INDICATOR_TYPES[$item['type']])) {
-            $errors[] = 'Pilih jenis indikator.';
+            $errors['type'] = 'Pilih jenis indikator.';
         } else {
             $normalized = normalize_indicator($item['type'], $item['value']);
             if ($msg = validate_indicator($item['type'], $normalized)) {
-                $errors[] = $msg;
+                $errors['value'] = $msg;
             } else {
                 $check = $pdo->prepare('SELECT indicator_id FROM indicators WHERE type = ? AND value = ?');
                 $check->execute([$item['type'], $normalized]);
                 $existingId = $check->fetchColumn() ?: null;
                 if ($existingId) {
-                    $errors[] = 'Indikator ini sudah tercatat.';
+                    $errors['value'] = 'Indikator ini sudah tercatat.';
                 }
             }
         }
@@ -92,10 +92,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('admin/indikator.php');
         } catch (PDOException $e) {
             error_log('[LaPhish] Simpan indikator gagal: ' . $e->getMessage());
-            $errors[] = 'Indikator gagal disimpan karena gangguan sistem.';
+            $errors['sistem'] = 'Indikator gagal disimpan karena gangguan sistem.';
         }
     }
 }
+
+// Galat disimpan per kolom dan ditampilkan di bawah kolomnya, sama seperti form Lapor dan form kategori.
+// Galat sistem tidak menunjuk kolom mana pun, jadi tampil sebagai kotak di atas form.
+$kelasGalat = fn(string $kolom): string => isset($errors[$kolom]) ? ' is-invalid' : '';
+$ariaGalat = fn(string $kolom): string => isset($errors[$kolom]) ? ' aria-invalid="true" aria-describedby="galat_' . $kolom . '"' : '';
+$pesanGalat = fn(string $kolom): string => isset($errors[$kolom]) ? '<div class="invalid-feedback" id="galat_' . $kolom . '">' . e($errors[$kolom]) . '</div>' : '';
 
 $pageTitle = $editing ? 'Edit indikator' : 'Tambah indikator';
 $activeMenu = 'indikator';
@@ -105,25 +111,22 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <div class="page-head"><h1 class="h4 fw-bold mb-0"><?= $editing ? 'Edit Indikator' : 'Tambah Indikator' ?></h1></div>
 
 <div class="card p-4" style="max-width: 640px">
-    <?php if ($errors): ?>
-        <div class="alert alert-err small" role="alert">
-            <?php foreach ($errors as $err): ?><div><?= e($err) ?></div><?php endforeach; ?>
-            <?php if ($existingId): ?><div class="mt-1"><a href="<?= url('admin/indikator_form.php?id=' . (int) $existingId) ?>">Lihat data yang sudah ada</a></div><?php endif; ?>
-        </div>
-    <?php endif; ?>
+    <?php if (isset($errors['sistem'])): ?><div class="alert alert-err small" role="alert"><?= e($errors['sistem']) ?></div><?php endif; ?>
     <form method="post" action="<?= url('admin/indikator_form.php' . ($editing ? '?id=' . $id : '')) ?>" novalidate>
         <div class="row g-3">
             <div class="col-6">
                 <label class="form-label" for="type">Jenis<?= $editing ? '' : ' <span class="req">*</span>' ?></label>
-                <select class="form-select" id="type" name="type"<?= $editing ? ' disabled' : '' ?>>
+                <select class="form-select<?= $kelasGalat('type') ?>" id="type" name="type"<?= $editing ? ' disabled' : '' ?><?= $ariaGalat('type') ?>>
                     <?php foreach (INDICATOR_TYPES as $k => $l): ?><option value="<?= $k ?>"<?= $item['type'] === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach; ?>
                 </select>
+                <?= $pesanGalat('type') ?>
             </div>
             <div class="col-6">
                 <label class="form-label" for="verification_status">Verifikasi <span class="req">*</span></label>
-                <select class="form-select" id="verification_status" name="verification_status">
+                <select class="form-select<?= $kelasGalat('verification_status') ?>" id="verification_status" name="verification_status"<?= $ariaGalat('verification_status') ?>>
                     <?php foreach (VERIFICATION_STATUSES as $k => $v): ?><option value="<?= $k ?>"<?= $item['verification_status'] === $k ? ' selected' : '' ?>><?= e($v['label']) ?></option><?php endforeach; ?>
                 </select>
+                <?= $pesanGalat('verification_status') ?>
             </div>
             <div class="col-12">
                 <label class="form-label" for="value">Nilai<?= $editing ? '' : ' <span class="req">*</span>' ?></label>
@@ -131,13 +134,16 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
                     <input class="form-control font-monospace" id="value" value="<?= e(defang($item['value'])) ?>" disabled>
                     <div class="form-text">Jenis dan nilai tidak bisa diubah. Jika salah, tambahkan indikator baru.</div>
                 <?php else: ?>
-                    <input class="form-control" id="value" name="value" maxlength="500" value="<?= e($item['value']) ?>" placeholder="https://contoh.example/login">
-                    <div class="form-text">Nilai otomatis dinormalisasi (huruf kecil, tanpa http/https dan www).</div>
+                    <input class="form-control<?= $kelasGalat('value') ?>" id="value" name="value" maxlength="500" value="<?= e($item['value']) ?>" placeholder="https://contoh.example/login"<?= $ariaGalat('value') ?>>
+                    <?= $pesanGalat('value') ?>
+                    <?php if ($existingId): ?><div class="small mt-1"><a href="<?= url('admin/indikator_form.php?id=' . (int) $existingId) ?>">Lihat data yang sudah ada</a></div><?php endif; ?>
+                    <div class="form-text">Nilai otomatis dinormalisasi sesuai jenisnya, misalnya http/https dan www dibuang, nama domain dan email menjadi huruf kecil. Jalur alamat tetap dibedakan huruf besar-kecilnya.</div>
                 <?php endif; ?>
             </div>
             <div class="col-12">
                 <label class="form-label" for="note">Catatan / sumber</label>
-                <input class="form-control" id="note" name="note" maxlength="255" value="<?= e((string) $item['note']) ?>" placeholder="Contoh: peringatan resmi unit TI">
+                <input class="form-control<?= $kelasGalat('note') ?>" id="note" name="note" maxlength="255" value="<?= e((string) $item['note']) ?>" placeholder="Contoh: peringatan resmi unit TI"<?= $ariaGalat('note') ?>>
+                <?= $pesanGalat('note') ?>
             </div>
         </div>
         <?php if ($editing && $item['verified_at']): ?>
@@ -160,6 +166,7 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
                     <form method="post" action="<?= url('admin/indikator.php') ?>" data-confirm="Hapus indikator ini? Tindakan ini tidak bisa dibatalkan.">
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="id" value="<?= $id ?>">
+                        <?= kolom_konfirmasi_hapus() ?>
                         <button class="btn btn-sm btn-outline-danger" type="submit">Hapus indikator</button>
                     </form>
                 </div>

@@ -3,10 +3,22 @@
 
 // Dialog konfirmasi untuk form hapus (NFR-10).
 // Pemakaian: <form method="post" data-confirm="Hapus kategori ini?">
+// Setelah disetujui, form diberi konfirmasi=1: server hanya menghapus jika tanda ini ada (hapus_dikonfirmasi() di
+// includes/helpers.php). Tanpa JavaScript, tanda yang sama datang dari kotak centang "Ya, hapus" di <noscript>.
 document.addEventListener('submit', function (event) {
-  var message = event.target.getAttribute('data-confirm');
-  if (message && !window.confirm(message)) {
+  var form = event.target;
+  var message = form.getAttribute('data-confirm');
+  if (!message) return;
+  if (!window.confirm(message)) {
     event.preventDefault();
+    return;
+  }
+  if (!form.querySelector('input[name="konfirmasi"]')) {
+    var tanda = document.createElement('input');
+    tanda.type = 'hidden';
+    tanda.name = 'konfirmasi';
+    tanda.value = '1';
+    form.appendChild(tanda);
   }
 });
 

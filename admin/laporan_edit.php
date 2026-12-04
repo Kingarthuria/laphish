@@ -33,10 +33,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $old['channel_id'] = id_input($_POST, 'channel_id');
 
     if (!in_array($old['category_id'], array_map('intval', array_column($categories, 'category_id')), true)) {
-        $errors[] = 'Pilih kategori.';
+        $errors['category_id'] = 'Pilih kategori.';
     }
     if (!in_array($old['channel_id'], array_map('intval', array_column($channels, 'channel_id')), true)) {
-        $errors[] = 'Pilih kanal.';
+        $errors['channel_id'] = 'Pilih kanal.';
     }
 
     if (!$errors) {
@@ -47,10 +47,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('admin/laporan_detail.php?id=' . $id);
         } catch (PDOException $e) {
             error_log('[LaPhish] Edit laporan gagal: ' . $e->getMessage());
-            $errors[] = 'Perubahan gagal disimpan karena gangguan sistem.';
+            $errors['sistem'] = 'Perubahan gagal disimpan karena gangguan sistem.';
         }
     }
 }
+
+// Galat disimpan per kolom dan ditampilkan di bawah kolomnya, sama seperti form Lapor dan form kategori.
+// Galat sistem tidak menunjuk kolom mana pun, jadi tampil sebagai kotak di atas form.
+$kelasGalat = fn(string $kolom): string => isset($errors[$kolom]) ? ' is-invalid' : '';
+$ariaGalat = fn(string $kolom): string => isset($errors[$kolom]) ? ' aria-invalid="true" aria-describedby="galat_' . $kolom . '"' : '';
+$pesanGalat = fn(string $kolom): string => isset($errors[$kolom]) ? '<div class="invalid-feedback" id="galat_' . $kolom . '">' . e($errors[$kolom]) . '</div>' : '';
 
 $pageTitle = 'Ubah kategori dan kanal ' . $report['ticket_code'];
 $activeMenu = 'laporan';
@@ -60,23 +66,23 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
 <div class="page-head"><h1 class="h4 fw-bold mb-0">Ubah Kategori dan Kanal <span class="font-monospace"><?= e($report['ticket_code']) ?></span></h1></div>
 
 <div class="card p-4" style="max-width: 800px">
-    <?php if ($errors): ?>
-        <div class="alert alert-err small" role="alert"><ul class="mb-0 ps-3"><?php foreach ($errors as $err): ?><li><?= e($err) ?></li><?php endforeach; ?></ul></div>
-    <?php endif; ?>
+    <?php if (isset($errors['sistem'])): ?><div class="alert alert-err small" role="alert"><?= e($errors['sistem']) ?></div><?php endif; ?>
     <div class="alert alert-info-lp small py-2">Petugas hanya mengoreksi kategori dan kanal. Tanggal kejadian dan kronologi adalah keterangan pelapor dan tidak bisa diubah. Status diubah di halaman detail, indikator di menu Indikator.</div>
     <form method="post" action="<?= url('admin/laporan_edit.php?id=' . $id) ?>" novalidate>
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label" for="category_id">Kategori <span class="req">*</span></label>
-                <select class="form-select" id="category_id" name="category_id">
+                <select class="form-select<?= $kelasGalat('category_id') ?>" id="category_id" name="category_id"<?= $ariaGalat('category_id') ?>>
                     <?php foreach ($categories as $c): ?><option value="<?= (int) $c['category_id'] ?>"<?= (int) $old['category_id'] === (int) $c['category_id'] ? ' selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?>
                 </select>
+                <?= $pesanGalat('category_id') ?>
             </div>
             <div class="col-md-6">
                 <label class="form-label" for="channel_id">Kanal <span class="req">*</span></label>
-                <select class="form-select" id="channel_id" name="channel_id">
+                <select class="form-select<?= $kelasGalat('channel_id') ?>" id="channel_id" name="channel_id"<?= $ariaGalat('channel_id') ?>>
                     <?php foreach ($channels as $c): ?><option value="<?= (int) $c['channel_id'] ?>"<?= (int) $old['channel_id'] === (int) $c['channel_id'] ? ' selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?>
                 </select>
+                <?= $pesanGalat('channel_id') ?>
             </div>
             <div class="col-12">
                 <div class="text-muted-lp small">Tanggal kejadian</div>

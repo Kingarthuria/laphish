@@ -97,8 +97,8 @@ require __DIR__ . '/includes/layout_publik_atas.php';
                 </div>
                 <div class="col-md">
                     <label class="form-label" for="value">Nilai <span class="req">*</span></label>
-                    <input class="form-control<?= $error ? ' is-invalid' : '' ?>" id="value" name="value" maxlength="500" value="<?= e($value) ?>" placeholder="<?= e(($cekPetunjuk[$type] ?? $cekPetunjuk['url'])['placeholder']) ?>" required>
-                    <?php if ($error): ?><div class="invalid-feedback"><?= e($error) ?></div><?php endif; ?>
+                    <input class="form-control<?= $error ? ' is-invalid' : '' ?>" id="value" name="value" maxlength="500" value="<?= e($value) ?>" placeholder="<?= e(($cekPetunjuk[$type] ?? $cekPetunjuk['url'])['placeholder']) ?>" required<?= $error ? ' aria-invalid="true" aria-describedby="galat_value"' : '' ?>>
+                    <?php if ($error): ?><div class="invalid-feedback" id="galat_value"><?= e($error) ?></div><?php endif; ?>
                 </div>
                 <div class="col-md-auto"><span class="form-label d-none d-md-block invisible" aria-hidden="true">&nbsp;</span><button class="btn btn-primary w-100" type="submit">Cek</button></div>
             </div>

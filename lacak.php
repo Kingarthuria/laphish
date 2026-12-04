@@ -64,8 +64,8 @@ require __DIR__ . '/includes/layout_publik_atas.php';
             <div class="row g-2 align-items-start">
                 <div class="col-md">
                     <label class="form-label" for="ticket">Kode tiket <span class="req">*</span></label>
-                    <input class="form-control font-monospace<?= $error ? ' is-invalid' : '' ?>" id="ticket" name="ticket" maxlength="20" value="<?= e($ticket) ?>" placeholder="LP-XXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ticketHint" required>
-                    <?php if ($error): ?><div class="invalid-feedback"><?= e($error) ?></div><?php endif; ?>
+                    <input class="form-control font-monospace<?= $error ? ' is-invalid' : '' ?>" id="ticket" name="ticket" maxlength="20" value="<?= e($ticket) ?>" placeholder="LP-XXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="<?= $error ? 'galat_ticket ' : '' ?>ticketHint" required<?= $error ? ' aria-invalid="true"' : '' ?>>
+                    <?php if ($error): ?><div class="invalid-feedback" id="galat_ticket"><?= e($error) ?></div><?php endif; ?>
                     <div class="form-text" id="ticketHint">Bentuknya LP- diikuti 8 huruf atau angka.</div>
                 </div>
                 <div class="col-md-auto"><span class="form-label d-none d-md-block invisible" aria-hidden="true">&nbsp;</span><button class="btn btn-primary w-100" type="submit">Lacak</button></div>

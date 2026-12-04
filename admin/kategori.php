@@ -10,6 +10,10 @@ require_admin();
 $pdo = db();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
+    if (!hapus_dikonfirmasi()) {
+        flash('galat', 'Belum dihapus: centang "Ya, hapus" lalu tekan Hapus lagi.');
+        redirect('admin/kategori.php');
+    }
     $id = id_input($_POST, 'id');
     $name = $pdo->prepare('SELECT name FROM categories WHERE category_id = ?');
     $name->execute([$id]);
@@ -60,6 +64,7 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
                         <form method="post" action="<?= url('admin/kategori.php') ?>" class="d-inline" data-confirm="Hapus kategori &quot;<?= e($r['name']) ?>&quot;?">
                             <input type="hidden" name="action" value="delete">
                             <input type="hidden" name="id" value="<?= (int) $r['category_id'] ?>">
+                            <?= kolom_konfirmasi_hapus() ?>
                             <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
                         </form>
                     </td>

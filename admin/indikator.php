@@ -12,6 +12,10 @@ require_admin();
 $pdo = db();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
+    if (!hapus_dikonfirmasi()) {
+        flash('galat', 'Belum dihapus: centang "Ya, hapus" lalu tekan Hapus lagi.');
+        redirect('admin/indikator.php');
+    }
     $id = id_input($_POST, 'id');
     try {
         $stmt = $pdo->prepare('DELETE FROM indicators WHERE indicator_id = ?');

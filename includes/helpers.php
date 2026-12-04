@@ -95,6 +95,22 @@ function take_flashes(): array
  */
 const NAMA_LAINNYA = 'Lainnya';
 
+/**
+ * Konfirmasi hapus (NFR-10). Dengan JavaScript, app.js menampilkan dialog lalu menambahkan konfirmasi=1 ke form.
+ * Tanpa JavaScript, kolom_konfirmasi_hapus() memunculkan kotak centang wajib "Ya, hapus". Server hanya menghapus
+ * jika konfirmasi=1 ikut terkirim, jadi satu klik tanpa JavaScript tidak langsung menghapus data.
+ */
+function hapus_dikonfirmasi(): bool
+{
+    return teks_input($_POST, 'konfirmasi') === '1';
+}
+
+/** Kotak centang konfirmasi di form hapus, hanya tampil jika JavaScript mati (<noscript>). */
+function kolom_konfirmasi_hapus(): string
+{
+    return '<noscript><label class="small me-2 text-nowrap"><input class="form-check-input me-1" type="checkbox" name="konfirmasi" value="1" required>Ya, hapus</label></noscript>';
+}
+
 /* ---------------- Indikator ---------------- */
 
 const INDICATOR_TYPES = ['url' => 'URL', 'email' => 'Email', 'phone' => 'Nomor'];

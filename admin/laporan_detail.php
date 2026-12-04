@@ -102,6 +102,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ? 'Status verifikasi indikator diperbarui menjadi "' . $label . '".'
                     : 'Status verifikasi indikator tetap "' . $label . '".');
             }
+        } elseif ($action === 'delete' && !hapus_dikonfirmasi()) {
+            flash('galat', 'Belum dihapus: centang "Ya, hapus" lalu tekan Hapus lagi.');
         } elseif ($action === 'delete') {
             // Nama dan email pelapor tidak disimpan lebih lama dari yang diperlukan: setelah laporannya dihapus,
             // baris pelapor ikut dihapus jika tidak dipakai laporan lain (satu email bisa punya beberapa laporan).
@@ -177,6 +179,7 @@ require __DIR__ . '/../includes/layout_admin_atas.php';
         <a class="btn btn-outline-primary" href="<?= url('admin/laporan_edit.php?id=' . $id) ?>">Ubah kategori dan kanal</a>
         <form method="post" action="<?= url($self) ?>" data-confirm="Hapus laporan <?= e($report['ticket_code']) ?>? Riwayat status ikut terhapus, begitu juga data pelapor jika tidak punya laporan lain. Indikator tetap tersimpan.">
             <input type="hidden" name="action" value="delete">
+            <?= kolom_konfirmasi_hapus() ?>
             <button class="btn btn-outline-danger" type="submit">Hapus</button>
         </form>
     </div>
