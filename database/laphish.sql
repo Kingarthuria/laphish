@@ -1,7 +1,7 @@
 -- =============================================================
 -- LaPhish: Lapor dan Cek Phishing di Kampus
 -- Struktur database (8 tabel + 1 view) dan data contoh (dummy).
--- Kompatibel: MariaDB 10.4 (XAMPP) dan MySQL 8 (Laragon).
+-- Diuji di MariaDB 10.4 (XAMPP). Ditulis agar juga bisa dipakai di MySQL 8, tetapi belum diuji di sana.
 -- Cara pakai: impor file ini lewat phpMyAdmin (tab Import) atau
 --   mysql -u root < database/laphish.sql
 --
@@ -9,7 +9,8 @@
 -- (.example, dicadangkan RFC 2606), dan nomor telepon (pola 08xx-0000-xxxx).
 -- Pengecualian: 9 indikator kanal resmi Universitas Gunadarma (bagian paling bawah) asli.
 -- Data contoh: 124 laporan, Desember 2025 sampai November 2026. 42 laporan pertama
---   (Juni sampai November 2026) ditulis tangan; sisanya dibuat skrip berseed tetap.
+--   (Juni sampai November 2026) ditulis tangan; 74 berikutnya dibuat skrip berseed tetap;
+--   8 laporan kanal resmi ada di bagian paling bawah.
 -- Akun admin demo: username `admin`, password `LaPhish#Demo2026`
 --   (hanya untuk demo lokal; tersimpan sebagai hash bcrypt).
 -- =============================================================
