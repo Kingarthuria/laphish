@@ -4,7 +4,7 @@
  *
  * Mencakup kasus di docs/04_pengujian.md yang bisa dijalankan tanpa peramban:
  * TC-01 sampai TC-10, TC-13 sampai TC-35, TC-37 sampai TC-56, TC-59 sampai TC-62, TC-68 sampai TC-73, TC-75 sampai TC-80, TC-82 sampai TC-97,
- * TC-101 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-160 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
+ * TC-101 sampai TC-121, TC-123 sampai TC-125, TC-127 sampai TC-138, TC-140 sampai TC-144, TC-146 sampai TC-160 (TC-107 dan TC-148 hanya markup; klik tombol Salin dan pergantian jenis di form indikator diuji di peramban. TC-114 hanya bagian PHP;
  * alat bedah alamat di beranda diuji di peramban).
  * TC-79 dan TC-80 butuh ekstensi intl aktif di PHP yang dipakai Apache.
  * TC-84 memundurkan waktu kirim laporan di berkas session (session.save_path dari php.ini yang sama dengan Apache)
@@ -20,7 +20,7 @@
  * - Skrip ini MENULIS data uji ke database (laporan, indikator, kategori, kanal). Pulihkan setelahnya
  *   dengan mengimpor ulang database/laphish.sql.
  * - TC-54 dan TC-55 mengubah includes/config.php sebentar lalu mengembalikannya. Jangan hentikan skrip di tengah.
- * - Akun admin demo diambil dari README.md. Hanya untuk dipakai di komputer sendiri (localhost).
+ * - Akun admin demo ditulis di bawah ($ADMIN) dan harus sama dengan yang ada di README.md. Hanya untuk dipakai di komputer sendiri (localhost).
  *
  * Kode keluar: 0 jika semua kasus lulus, 1 jika ada yang gagal.
  */
