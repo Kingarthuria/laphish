@@ -5,7 +5,7 @@ includes/config.php
 Deskripsi_Tugas_*.pdf
 Penjelasan Tambahan.txt
 
-# Bahan pembanding desain (prototipe arah A, B, C) dan cadangan berkas sebelum perubahan tampilan.
+# Bahan pembanding desain (prototipe arah A, B, C).
 # Bukan bagian aplikasi; keputusan desainnya dicatat di docs/02b_mockup.md.
 eksperimen_desain/
 
