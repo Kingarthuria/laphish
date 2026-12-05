@@ -48,7 +48,7 @@ Halaman admin: `http://localhost/laphish/admin/`
 
 ## Data contoh
 
-Isi `database/laphish.sql`: 124 laporan (Desember 2025 sampai November 2026), 86 indikator, 38 pelapor, 6 kategori, dan 6 kanal. 42 laporan pertama ditulis tangan; 74 berikutnya dibuat dengan skrip berseed tetap agar grafik dashboard punya data 12 bulan. Skrip pembuatnya tidak disimpan di repo; acuannya adalah `database/laphish.sql`. Jumlah laporan per bulan sengaja dibuat naik untuk demo, jadi bukan temuan.
+Isi `database/laphish.sql`: 124 laporan (Desember 2025 sampai November 2026), 86 indikator, 38 pelapor, 6 kategori, dan 6 kanal. 42 laporan pertama ditulis tangan; 74 berikutnya dibuat dengan skrip berseed tetap agar grafik dashboard punya data 12 bulan; 8 sisanya memuat kanal resmi kampus (lihat pengecualian di bawah). Skrip pembuatnya tidak disimpan di repo; acuannya adalah `database/laphish.sql`. Jumlah laporan per bulan sengaja dibuat naik untuk demo, jadi bukan temuan.
 
 Data itu **fiktif**: domain memakai akhiran `.example` yang memang dicadangkan untuk contoh (RFC 2606), nomor telepon memakai pola `08xx-0000-xxxx`, dan tidak ada nama, email, atau nomor milik orang sungguhan.
 
