@@ -16,7 +16,6 @@ return [
         'charset' => 'utf8mb4',
     ],
     'app' => [
-        'name'     => 'LaPhish',
         'timezone' => 'Asia/Jakarta',
         // true hanya saat pengembangan: menampilkan pesan galat teknis di layar
         'debug'    => false,
