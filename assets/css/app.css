@@ -18,7 +18,7 @@
   --lp-primary-hover: #533280;
   --lp-primary-tint: #EFE9F7;
   --lp-dark: #231F40;           /* navbar, sidebar, judul, teks */
-  --lp-accent: #E5BD36;         /* kuning api logo: HANYA dekorasi */
+  --lp-accent: #E5BD36;         /* kuning api logo: dekorasi dan penanda (menu aktif, sorotan domain, garis fokus tombol laci), tidak untuk status */
   --lp-bg: #F7F5FB;
   --lp-muted: #6F6B80;
   --lp-border: #E5E1EE;
@@ -65,7 +65,7 @@
 }
 /* Batas kolom isian lebih gelap: bawaan Bootstrap (#DEE2E6) hanya 1,3:1 terhadap putih, bentuk kolom hampir tak terlihat. #8A839C = 3,6:1.
    Status is-invalid (merah) dan :focus (ungu) tetap menimpa warna ini karena selektornya lebih spesifik. */
-.form-control, .form-select, .input-group-text, .input-group > .btn-outline-secondary { border-color: #8A839C; }
+.form-control, .form-select, .input-group > .btn-outline-secondary { border-color: #8A839C; }
 .input-group > .btn-outline-secondary { color: var(--lp-dark); }
 .input-group > .btn-outline-secondary:hover { background: #EFE9F7; color: var(--lp-dark); border-color: #8A839C; }
 .form-control:focus, .form-select:focus { border-color: var(--lp-primary); box-shadow: 0 0 0 .2rem rgba(101, 63, 153, .2); }
