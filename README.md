@@ -31,7 +31,7 @@ Peringatan phishing di kampus biasanya hanya beredar di grup chat, cepat tenggel
 1. **Salin proyek** ke folder `htdocs` XAMPP, misalnya `htdocs/laphish`. Nama folder bebas.
 2. **Nyalakan** Apache dan MySQL lewat XAMPP Control Panel.
 3. **Impor database**: buka phpMyAdmin (`http://localhost/phpmyadmin`), pilih tab **Import**, lalu pilih file `database/laphish.sql`. File ini otomatis membuat database `laphish` beserta data contohnya.
-   Alternatif lewat terminal: `mysql -u root < database/laphish.sql`
+   Alternatif lewat terminal: `mysql -u root < database/laphish.sql` (`mysql.exe` ada di folder `mysql\bin` pada folder instalasi XAMPP; jika perintah `mysql` tidak dikenali, tulis path lengkapnya)
 4. **Buat file konfigurasi**: salin `includes/config.example.php` menjadi `includes/config.php`. Nilai bawaannya sudah sesuai XAMPP (user `root` tanpa password). Jika file ini belum dibuat, aplikasi akan menampilkan petunjuk.
 5. **Aktifkan ekstensi `intl`** (dianjurkan): buka `php.ini` lewat tombol **Config** di baris Apache pada XAMPP Control Panel, ubah baris `;extension=intl` menjadi `extension=intl`, lalu **Stop** dan **Start** Apache. Ekstensi ini mengubah domain berhuruf non-Latin (misalnya `kаmpus.ac.id` dengan huruf "а" Kiril yang mirip "a") ke bentuk punycode `xn--...` agar alamat tiruan bisa dicek dan dilaporkan. Tanpa `intl`, aplikasi tetap berjalan, tetapi alamat seperti itu ditolak.
 6. **Buka aplikasi** di `http://localhost/laphish/`.
@@ -105,3 +105,7 @@ Asisten AI dipakai sebagai alat bantu dalam menulis kode, dokumentasi, dan skrip
 - [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), lisensi SIL Open Font License 1.1
 
 Salinan lisensinya ada di folder `assets/vendor/` masing-masing.
+
+## Lisensi
+
+Kode dan dokumentasi proyek ini memakai [lisensi MIT](LICENSE). Pustaka pihak ketiga di `assets/vendor/` tetap memakai lisensinya masing-masing (lihat di atas). Logo Universitas Gunadarma di sampul laporan adalah milik universitas dan tidak termasuk dalam lisensi ini.
