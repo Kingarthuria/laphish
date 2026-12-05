@@ -22,7 +22,7 @@ Peringatan phishing di kampus biasanya hanya beredar di grup chat, cepat tenggel
 | Bagian | Teknologi |
 |---|---|
 | Server | PHP 8.2 native dengan PDO (prepared statement) |
-| Database | MariaDB 10.4 / MySQL, 8 tabel InnoDB + 1 view, 3NF |
+| Database | MariaDB 10.4 (diuji); ditulis agar cocok dengan MySQL 8, tetapi belum diuji. 8 tabel InnoDB + 1 view, 3NF |
 | Web server | Apache (XAMPP) |
 | Tampilan | Bootstrap 5.3, Bootstrap Icons, font Plus Jakarta Sans. Semua disimpan lokal, sehingga aplikasi tetap berjalan tanpa internet |
 
