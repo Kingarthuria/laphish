@@ -104,7 +104,7 @@ Status: **Lulus** jika hasil aktual sama dengan hasil yang diharapkan.
 | Uji lanjutan setelah tinjauan QA, TC-75 sampai TC-160 (bagian 9) | 86 | 0 | 86 | 86 |
 | **Total** | **160** | **1** | **159** | **159** |
 
-Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8 dan 9. Sebelum 2026-12-03 baris bagian 8 di tabel ini tertulis 15 kasus (TC-59 sampai TC-73) dan belum menghitung TC-74, sehingga totalnya tidak sama dengan keterangan di awal dokumen. Angkanya sudah dibetulkan.
+Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, dan hasilnya dicatat di bagian 8 dan 9.
 
 Semua FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 punya minimal satu kasus uji.
 
