@@ -119,7 +119,7 @@ Perbandingan cara manual saat ini (peringatan lewat grup chat) dengan LaPhish:
 | NFR-06 | Penanganan galat | Galat database ditangkap dengan `try/catch`. Pengguna melihat pesan umum, bukan pesan teknis. |
 | NFR-07 | Validasi input | Input divalidasi di sisi server (wajib isi, format email, format URL, panjang maksimum, dan harus berupa teks, bukan array). |
 | NFR-08 | Kemudahan pakai | Tampilan responsif (Bootstrap). Label dan pesan galat ditulis dalam Bahasa Indonesia. |
-| NFR-09 | Privasi | Identitas pelapor bersifat opsional dan tidak tampil di halaman publik. Seluruh data contoh adalah dummy. |
+| NFR-09 | Privasi | Identitas pelapor bersifat opsional dan tidak tampil di halaman publik. Data contoh fiktif dan tidak memuat data pribadi; satu-satunya data asli adalah 9 kanal resmi kampus yang bersifat publik. |
 | NFR-10 | Keamanan aksi hapus | Penghapusan data hanya lewat form POST dengan dialog konfirmasi, tidak lewat link GET. |
 
 ## 8. Asumsi dan batasan

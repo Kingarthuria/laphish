@@ -57,7 +57,8 @@ Proyek_Akhir/
 ├── tests/
 │   └── uji_blackbox.php   Uji Black-Box otomatis lewat HTTP
 ├── docs/                  Dokumen SDLC, mockup, laporan (laporan/), dan slide (presentasi/)
-├── .htaccess              Matikan daftar isi folder; includes/ dan database/ punya .htaccess sendiri yang menolak akses
+├── .htaccess              Matikan daftar isi folder dan sembunyikan folder serta file berawalan titik (misalnya .git); includes/ dan database/ punya .htaccess sendiri yang menolak akses
+├── LICENSE                Lisensi MIT
 ├── README.md
 └── .gitignore
 ```

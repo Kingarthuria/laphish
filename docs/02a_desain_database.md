@@ -4,7 +4,7 @@ Proyek: **LaPhish: Lapor dan Cek Phishing di Kampus**
 Dasar: kebutuhan di `01_analisis_kebutuhan.md`.
 
 Nama tabel dan kolom memakai bahasa Inggris (`snake_case`). Label di antarmuka tetap berbahasa Indonesia.
-Semua contoh domain memakai akhiran `.example`, yang memang dicadangkan untuk contoh (RFC 2606), sehingga tidak mengarah ke situs sungguhan.
+Semua contoh domain memakai akhiran `.example`, yang memang dicadangkan untuk contoh (RFC 2606), sehingga tidak mengarah ke situs sungguhan. Pengecualiannya `kampus.ac.id`, yang hanya nama rekaan untuk menggambarkan domain kampus pada contoh trik alamat palsu.
 
 ## 1. Daftar tabel
 
