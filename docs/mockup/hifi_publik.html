@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mockup Hi-Fi LaPhish: Halaman Publik (P1–P5)</title>
-<!-- Mockup memakai aset lokal yang sama dengan aplikasi (stylesheet, font, dan ikon di folder assets/). -->
+<!-- Bootstrap, ikon, dan font diambil dari assets/vendor/ aplikasi. CSS dan JS aplikasi memakai salinan beku per 2026-11-22 di aset/, agar mockup tidak ikut berubah saat tampilan aplikasi diubah. -->
 <link rel="stylesheet" href="../../assets/vendor/bootstrap/bootstrap.min.css">
 <link rel="stylesheet" href="../../assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
-<link rel="stylesheet" href="../../assets/css/app.css">
+<link rel="stylesheet" href="aset/app.css">
 <style>
   /* Bingkai presentasi mockup (bukan bagian aplikasi) */
   body { background: #d9d6e2; }
@@ -23,7 +23,7 @@
 
 <div class="mock-title px-2">
   <h1 class="h4 fw-bold mb-1">Mockup Hi-Fi LaPhish: Halaman Publik (P1–P5)</h1>
-  <p class="mb-0" style="color: var(--lp-muted)">Mengikuti panduan visual di <code>docs/02b_mockup.md</code> bagian 0 (arah desain A, tampilan akhir). Semua data adalah contoh fiktif (domain <code>.example</code>).</p>
+  <p class="mb-0" style="color: var(--lp-muted)">Mengikuti panduan visual di <code>docs/02b_mockup.md</code> bagian 0 (arah desain A), dengan tampilan per 22 November 2026. Ini rancangan tahap desain, bukan tampilan akhir; perbedaannya dengan aplikasi ada di tabel di awal dokumen itu. Semua data adalah contoh fiktif (domain <code>.example</code>).</p>
 </div>
 
 <div class="mock-frame " data-f="P1">
@@ -417,8 +417,8 @@
 </div>
 
 <script src="../../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/bedah_alamat.js"></script>
-<script src="../../assets/js/app.js"></script>
+<script src="aset/bedah_alamat.js"></script>
+<script src="aset/app.js"></script>
 <script>
   /* Mode satu bingkai (?f=ID): dipakai untuk mengambil gambar mockup di laporan. */
   (function () {

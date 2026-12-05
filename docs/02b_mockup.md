@@ -12,8 +12,9 @@ Rancangan dibuat dua tingkat, keduanya sebagai file HTML statis di folder `docs/
 |---|---|---|
 | `docs/mockup/publik.html` | Wireframe 5 halaman publik (P1–P5) | Final |
 | `docs/mockup/admin.html` | Wireframe 11 halaman admin (A1–A11) | Final |
-| `docs/mockup/hifi_publik.html` | Mockup hi-fi halaman publik (P1–P5) | Rancangan tahap desain. Dibangun ulang 2026-11-21 mengikuti tampilan saat itu (arah desain A), memakai aset yang sama dengan aplikasi. Tidak diubah setelah itu; perbedaannya di tabel di bawah |
+| `docs/mockup/hifi_publik.html` | Mockup hi-fi halaman publik (P1–P5) | Rancangan tahap desain. Dibangun ulang 2026-11-21 mengikuti tampilan saat itu (arah desain A). Tidak diubah setelah itu; perbedaannya di tabel di bawah |
 | `docs/mockup/hifi_admin.html` | Mockup hi-fi halaman admin (A1–A11) | Rancangan tahap desain. Dibangun ulang 2026-11-21 mengikuti tampilan saat itu (arah desain A). Tidak diubah setelah itu; perbedaannya di tabel di bawah |
+| `docs/mockup/aset/` | Salinan beku `app.css`, `app.js`, dan `bedah_alamat.js` per 2026-11-22 | Dipakai kedua mockup hi-fi, agar tampilannya tetap sama dengan gambar mockup di laporan walaupun CSS dan JS aplikasi berubah. Bootstrap, ikon, dan font tetap diambil dari `assets/vendor/` |
 
 ### Perbedaan mockup hi-fi dan aplikasi akhir
 
@@ -135,7 +136,7 @@ Hasil kritik desain sebelum pengumpulan: lencana status berbentuk kapsul berwarn
 | Penanda "terkini" di riwayat Lacak | Kapsul bergaris gelap | Teks tebal kecil tanpa bingkai | Kapsul bergaris lebih menonjol dari lencana status dan mirip tombol |
 | Ikon di lencana | Tidak ada | Tetap tidak ada | Keputusan 2026-11-21 (ikon dekoratif dihapus) dipertahankan. Teks di lencana sudah menyampaikan artinya, sama seperti tag GOV.UK |
 
-Mockup hi-fi di `docs/mockup/` masih menampilkan lencana kapsul (rancangan 2026-11-21) dan tidak diubah. Perbedaan lain antara mockup dan aplikasi ada di tabel "Perbedaan mockup hi-fi dan aplikasi akhir" di awal dokumen ini.
+Mockup hi-fi di `docs/mockup/` masih menampilkan lencana kapsul (rancangan 2026-11-21) dan tidak diubah, karena memakai salinan CSS beku di `docs/mockup/aset/`. Perbedaan lain antara mockup dan aplikasi ada di tabel "Perbedaan mockup hi-fi dan aplikasi akhir" di awal dokumen ini.
 
 ## 1. Peta halaman
 

@@ -1,0 +1,263 @@
+/* Salinan beku assets/css/app.css per commit 41aa122 (2026-11-22), dipakai mockup hi-fi agar tampilannya tetap sama dengan gambar mockup di laporan.
+   Jangan disunting; aplikasi memakai assets/css/app.css. Satu-satunya perubahan dari aslinya: path font di @font-face. */
+/* =====================================================================
+   LaPhish: gaya aplikasi
+   Mengikuti panduan visual di docs/02b_mockup.md bagian 0
+   (warna logo Universitas Gunadarma, font Plus Jakarta Sans).
+   ===================================================================== */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../../../assets/vendor/plus-jakarta-sans/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Warna merek */
+  --lp-primary: #653F99;        /* ungu logo UG: tombol, link, elemen aktif */
+  --lp-primary-hover: #533280;
+  --lp-primary-tint: #EFE9F7;
+  --lp-dark: #231F40;           /* navbar, sidebar, judul, teks */
+  --lp-accent: #E5BD36;         /* kuning api logo: HANYA dekorasi */
+  --lp-bg: #F7F5FB;
+  --lp-muted: #6F6B80;
+  --lp-border: #E5E1EE;
+  /* Warna status */
+  --lp-red: #DC2626;    --lp-red-bg: #FEF2F2;    --lp-red-text: #991B1B;
+  --lp-orange: #B45309; --lp-orange-bg: #FFF7ED; --lp-orange-text: #92400E;
+  --lp-green: #15803D;  --lp-green-bg: #F0FDF4;  --lp-green-text: #166534;  /* #15803D: teks putih di lencana naik dari 3,3:1 ke 5,0:1 */
+  --lp-grey: #6B7280;   --lp-grey-bg: #F3F4F6;   --lp-grey-text: #374151;
+  --lp-blue: #1D4ED8;   /* status Baru: sengaja bukan ungu agar tidak mirip tombol */
+
+  /* Sambungan ke variabel Bootstrap */
+  --bs-body-font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-color: var(--lp-dark);
+  --bs-body-bg: var(--lp-bg);
+  --bs-border-radius: .5rem;
+  --bs-link-color-rgb: 101, 63, 153;
+  --bs-link-hover-color-rgb: 83, 50, 128;
+}
+
+.text-muted-lp { color: var(--lp-muted) !important; }
+.lp-defang { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; word-break: break-all; }
+/* Daftar master (Kategori, Kanal): kolom jumlah dan kolom aksi berlebar tetap, supaya tabel penuh selebar halaman tetap rapi di layar lebar */
+.lp-kol-angka { width: 9rem; }
+.lp-kol-aksi { width: 13rem; }
+/* Kolom nilai di tabel: lebar minimum agar tidak menyusut jadi beberapa huruf per baris (break-all membuat lebar minimumnya sangat kecil). Di layar sempit tabel bisa digeser. */
+.lp-nilai { min-width: 13rem; }
+
+/* ---------- Tombol dan form ---------- */
+.btn-primary {
+  --bs-btn-bg: var(--lp-primary); --bs-btn-border-color: var(--lp-primary);
+  --bs-btn-hover-bg: var(--lp-primary-hover); --bs-btn-hover-border-color: var(--lp-primary-hover);
+  --bs-btn-active-bg: var(--lp-primary-hover); --bs-btn-active-border-color: var(--lp-primary-hover);
+  --bs-btn-disabled-bg: var(--lp-primary); --bs-btn-disabled-border-color: var(--lp-primary);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--lp-primary); --bs-btn-border-color: var(--lp-primary);
+  --bs-btn-hover-bg: var(--lp-primary); --bs-btn-hover-border-color: var(--lp-primary);
+  --bs-btn-active-bg: var(--lp-primary); --bs-btn-active-border-color: var(--lp-primary);
+}
+/* Batas kolom isian lebih gelap: bawaan Bootstrap (#DEE2E6) hanya 1,3:1 terhadap putih, bentuk kolom hampir tak terlihat. #8A839C = 3,6:1.
+   Status is-invalid (merah) dan :focus (ungu) tetap menimpa warna ini karena selektornya lebih spesifik. */
+.form-control, .form-select, .input-group-text, .input-group > .btn-outline-secondary { border-color: #8A839C; }
+.input-group > .btn-outline-secondary { color: var(--lp-dark); }
+.input-group > .btn-outline-secondary:hover { background: #EFE9F7; color: var(--lp-dark); border-color: #8A839C; }
+.form-control:focus, .form-select:focus { border-color: var(--lp-primary); box-shadow: 0 0 0 .2rem rgba(101, 63, 153, .2); }
+.form-label { font-weight: 600; }
+.req { color: var(--lp-red); }
+
+/* ---------- Kartu dan tabel ---------- */
+/* Kartu (arah desain A): bertepi tinta tipis tanpa bayangan; berlaku di halaman publik dan admin. */
+.card { border: 1.5px solid var(--lp-dark); border-radius: 1rem; box-shadow: none; overflow: hidden; }
+.table { --bs-table-color: var(--lp-dark); margin-bottom: 0; }
+.table thead th { font-size: .85rem; color: var(--lp-muted); font-weight: 600; background: #F3F0F9; border-top: 1px solid var(--lp-border); }
+
+/* ---------- Badge status (pemetaan warna: 02b bagian 0) ---------- */
+.st { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; padding: .22rem .6rem; border-radius: 999px; color: #fff; white-space: nowrap; }
+.st-red { background: var(--lp-red); }
+.st-orange { background: var(--lp-orange); }
+.st-green { background: var(--lp-green); }
+.st-grey { background: var(--lp-grey); }
+.st-blue { background: var(--lp-blue); }
+
+/* ---------- Pesan (alert) ---------- */
+.alert-ok, .alert-err, .alert-info-lp, .alert-warn { border: 1.5px solid; }
+.alert-ok { background: var(--lp-green-bg); border-color: var(--lp-green); color: var(--lp-green-text); }
+.alert-err { background: var(--lp-red-bg); border-color: var(--lp-red); color: var(--lp-red-text); }
+.alert-info-lp { background: var(--lp-primary-tint); border-color: var(--lp-primary); color: var(--lp-dark); }
+.alert-warn { background: var(--lp-orange-bg); border-color: var(--lp-orange); color: var(--lp-orange-text); }
+
+/* ---------- Kotak hasil Cek ---------- */
+.res { border: 1.5px solid; border-radius: .6rem; padding: 1rem 1.25rem; }
+.res-red { background: var(--lp-red-bg); border-color: var(--lp-red); }       .res-red .t { color: var(--lp-red-text); }
+.res-orange { background: var(--lp-orange-bg); border-color: var(--lp-orange); } .res-orange .t { color: var(--lp-orange-text); }
+.res-green { background: var(--lp-green-bg); border-color: var(--lp-green); }   .res-green .t { color: var(--lp-green-text); }
+.res-grey { background: var(--lp-grey-bg); border-color: var(--lp-grey); }      .res-grey .t { color: var(--lp-grey-text); }
+
+/* ---------- Linimasa riwayat status ---------- */
+.timeline { border-left: 3px solid #DDD6EA; margin-left: .5rem; padding-left: 1.25rem; }
+.timeline .item { position: relative; margin-bottom: 1rem; }
+.timeline .item:last-child { margin-bottom: 0; }
+.timeline .item::before { content: ""; position: absolute; left: -1.62rem; top: .35rem; width: .8rem; height: .8rem; border-radius: 50%; background: var(--c, var(--lp-primary)); border: 2px solid #fff; }
+/* Titik riwayat mengikuti warna status (selalu disertai lencana bertulisan) */
+.timeline .item-baru { --c: var(--lp-blue); }
+.timeline .item-ditinjau { --c: var(--lp-orange); }
+.timeline .item-valid { --c: var(--lp-red); }
+.timeline .item-tidak_valid { --c: var(--lp-grey); }
+.lp-tag { font-size: .75rem; font-weight: 700; padding: .1rem .55rem; border: 1.5px solid var(--lp-dark); border-radius: 999px; color: var(--lp-dark); white-space: nowrap; }
+
+/* =====================================================================
+   HALAMAN PUBLIK
+   ===================================================================== */
+body.lp-public { min-height: 100vh; display: flex; flex-direction: column; }
+/* Header dan footer terang (arah desain A): garis tipis, bukan blok gelap. Kuning hanya garis bawah menu aktif. */
+.lp-nav { background: var(--lp-bg); border-bottom: 1px solid var(--lp-border); padding-block: .6rem; }
+.lp-nav .navbar-brand { font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; color: var(--lp-dark); }
+.lp-nav .navbar-brand i { color: var(--lp-dark); font-size: 1.4rem; }
+.lp-nav .nav-link { color: var(--lp-muted); font-weight: 500; padding-block: .25rem; }
+.lp-nav .nav-link:hover { color: var(--lp-dark); }
+.lp-nav .nav-link.active { color: var(--lp-dark); font-weight: 700; box-shadow: inset 0 -3px 0 var(--lp-accent); }
+.lp-nav .nav-link:focus-visible, .lp-nav .navbar-brand:focus-visible { outline: 3px solid var(--lp-primary); outline-offset: 3px; border-radius: 4px; }
+.lp-nav .navbar-toggler { border-color: #8A839C; }
+@media (max-width: 767.98px) { .lp-nav .nav-link { padding-inline: .25rem; width: fit-content; } }
+.lp-footer { background: var(--lp-bg); border-top: 1px solid var(--lp-border); color: var(--lp-muted); font-size: .9rem; }
+.lp-footer a { color: var(--lp-dark); text-underline-offset: 3px; }
+.lp-page { background: var(--lp-bg); }
+
+/* ---------- Beranda (arah desain A "Lensa") ---------- */
+.lp-display { font-weight: 800; font-size: clamp(2.3rem, 4.6vw, 3.4rem); line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
+.lp-mono { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; }
+
+/* Alat bedah alamat */
+.lp-lens { background: #fff; border: 1.5px solid var(--lp-dark); border-radius: 1rem; padding: clamp(1.1rem, 2.4vw, 1.7rem); box-shadow: 6px 6px 0 var(--lp-primary); }
+.lp-chip { font-size: .85rem; font-weight: 600; padding: .3rem .8rem; border-radius: 999px; border: 1.5px solid #8A839C; background: #fff; color: var(--lp-dark); cursor: pointer; }
+.lp-chip:hover, .lp-chip[aria-pressed="true"] { border-color: var(--lp-primary); background: var(--lp-primary-tint); }
+.lp-chip:focus-visible, .lp-path:focus-visible { outline: 3px solid var(--lp-primary); outline-offset: 2px; }
+.lp-anatomy { margin-top: 1.5rem; padding-top: 1.4rem; border-top: 1.5px dashed var(--lp-border); }
+.lp-url { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; row-gap: 1rem; font: 600 clamp(1rem, 2.2vw, 1.4rem)/1.3 Consolas, "Cascadia Mono", ui-monospace, monospace; }
+.lp-seg { display: flex; flex-direction: column; align-items: flex-start; flex: 0 0 auto; max-width: 100%; }
+.lp-seg code { font: inherit; color: inherit; padding: .1rem .15rem; word-break: break-all; }
+.lp-seg small { font: 600 .8rem/1.3 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--lp-muted); border-top: 2px solid var(--lp-border); margin-top: .35rem; padding: .3rem .6rem 0 0; align-self: stretch; min-width: 4.5rem; }
+.lp-seg.dim code { color: #6B6680; }
+.lp-seg.key code { background: linear-gradient(var(--lp-accent), var(--lp-accent)) no-repeat left center / 100% 100%; color: var(--lp-dark); }
+.lp-seg.key small { border-top-color: var(--lp-dark); color: var(--lp-dark); font-weight: 800; }
+.lp-vonis { margin: 1.2rem 0 0; font-weight: 600; }
+.lp-vonis:empty { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .lp-seg.key code { animation: lp-sorot .9s .35s cubic-bezier(.3, .7, .2, 1) both; }
+  @keyframes lp-sorot { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+}
+/* Layar sempit: alamat tetap satu baris yang bisa digeser, bukan tertumpuk */
+@media (max-width: 575.98px) {
+  .lp-url { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .5rem; }
+  .lp-seg code { word-break: normal; white-space: nowrap; }
+}
+
+/* Judul halaman publik (Lapor, Cek, Lacak, tiket) */
+.lp-page h1.h3 { letter-spacing: -.035em; font-size: clamp(2rem, 4.2vw, 2.8rem); line-height: 1.08; }
+
+/* Judul bagian di formulir Lapor: nomor berbulatan ungu (memang urutan) */
+.lp-sec { display: flex; align-items: center; gap: .6rem; font-size: 1.1rem; font-weight: 800; letter-spacing: -.015em; }
+.lp-no { width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--lp-primary); color: #fff; display: grid; place-items: center; font-size: .95rem; font-weight: 700; flex-shrink: 0; }
+
+/* Hasil Cek: nilai yang diperiksa berada di panel putih di dalam kotak berwarna, agar sorotan kuning tidak berdempetan dengan oranye */
+.res .lp-defang, .res .lp-url { background: #fff; border: 1px solid rgba(35, 31, 64, .15); border-radius: .4rem; padding: .7rem .9rem; }
+.res .lp-url { font-size: clamp(.95rem, 2vw, 1.2rem); }
+
+/* Legenda arti hasil Cek */
+.lp-keys { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--lp-dark); }
+.lp-keys li { display: grid; grid-template-columns: minmax(15rem, 21rem) 1fr; gap: 1.2rem; align-items: center; padding-block: .9rem; border-bottom: 1px solid var(--lp-border); }
+.lp-keys .st { justify-self: start; font-size: .85rem; }
+@media (max-width: 767.98px) { .lp-keys li { grid-template-columns: 1fr; gap: .3rem; } }
+
+/* Tiga jalur masuk sebagai baris besar */
+.lp-paths { border-top: 1.5px solid var(--lp-dark); }
+.lp-path { display: grid; grid-template-columns: 11rem 1fr auto; gap: 1.5rem; align-items: center; padding: 1.5rem .5rem; border-bottom: 1px solid var(--lp-border); text-decoration: none; color: inherit; }
+.lp-path:hover { background: #F1ECF8; color: inherit; }
+.lp-path:focus-visible { outline-offset: -3px; }
+.lp-path .word { font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -.03em; line-height: 1; padding-left: .25rem; }
+.lp-path .go { font-weight: 700; color: var(--lp-primary); white-space: nowrap; padding-right: .5rem; }
+@media (max-width: 767.98px) { .lp-path { grid-template-columns: 1fr; gap: .4rem; } }
+
+/* Cara kerja: memang urutan. Nomor sedang dan berwarna gelap (bukan angka besar berwarna), dengan garis tipis gelap di atas
+   yang sama dengan garis daftar Cek, Lapor, Lacak di atasnya, supaya urutannya terbaca sekilas. */
+.lp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; counter-reset: lp-langkah; }
+.lp-steps li { counter-increment: lp-langkah; border-top: 1.5px solid var(--lp-dark); padding-top: .9rem; }
+.lp-steps li::before { content: counter(lp-langkah); display: block; font-weight: 700; font-size: 1.5rem; line-height: 1; color: var(--lp-dark); margin-bottom: .5rem; }
+@media (max-width: 767.98px) { .lp-steps { grid-template-columns: 1fr; gap: 1.25rem; } }
+.lp-ticket { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; font-size: 2rem; font-weight: 700; letter-spacing: .2em; color: var(--lp-primary); border: 2px dashed var(--lp-primary); border-radius: .5rem; padding: .75rem 1.5rem; display: inline-block; background: #fff; }
+.lp-ticket-sm { font-size: 1.35rem; letter-spacing: .14em; padding: .3rem .9rem; }
+
+/* =====================================================================
+   HALAMAN ADMIN (sidebar kiri)
+   ===================================================================== */
+.lp-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.lp-side { background: var(--lp-dark); display: flex; flex-direction: column; padding: 1rem .75rem; position: sticky; top: 0; height: 100vh; }
+/* Baris judul sidebar: tulisan merek dan (di layar kecil) tombol tutup sejajar di tengah, garis pemisah ada di barisnya */
+.lp-side-kepala { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .25rem .75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, .12); margin-bottom: .75rem; }
+.lp-side .brand { color: #fff; font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; text-decoration: none; }
+.lp-side .brand i { color: #fff; font-size: 1.4rem; }
+.lp-side a:not(.brand) { display: flex; align-items: center; gap: .6rem; color: rgba(255, 255, 255, .75); text-decoration: none; padding: .55rem .75rem; border-radius: .5rem; margin-bottom: .15rem; font-weight: 500; }
+.lp-side a:not(.brand):hover { background: rgba(255, 255, 255, .06); color: #fff; }
+.lp-side a.active { background: rgba(255, 255, 255, .12); color: #fff; font-weight: 700; }
+.lp-side .bottom { margin-top: auto; border-top: 1px solid rgba(255, 255, 255, .12); padding-top: .75rem; }
+.lp-side .who { font-size: .8rem; color: rgba(255, 255, 255, .6); padding: 0 .75rem .5rem; }
+.lp-main { background: var(--lp-bg); padding: 1.75rem 2rem; min-width: 0; }
+.page-head { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+
+.page-head h1 { font-weight: 800; letter-spacing: -.035em; font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.1; }
+
+/* Kartu status dashboard: lencana status (atau teks "Total laporan") di atas, angka besar di bawah */
+.stat .lab { display: flex; align-items: center; font-weight: 600; font-size: .92rem; color: var(--lp-dark); min-height: 1.6rem; }
+.stat .num { font-size: 2.6rem; font-weight: 800; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--lp-dark); margin-top: .3rem; }
+a:hover > .stat { background: #F7F3FC; }
+/* Blok isi laporan yang bisa dibuka di halaman Lacak */
+.lp-detail > summary { list-style: none; cursor: pointer; display: inline-block; }
+.lp-detail > summary::-webkit-details-marker { display: none; }
+/* Pembagian halaman di daftar admin */
+.lp-pager { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; margin-top: 1rem; }
+.lp-pager .info { color: var(--lp-muted); font-size: .9rem; }
+.lp-pager ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.lp-pager a, .lp-pager .sekarang, .lp-pager .mati { display: inline-flex; align-items: center; justify-content: center; min-width: 2.3rem; height: 2.3rem; padding: 0 .75rem; border-radius: .5rem; font-weight: 600; font-size: .92rem; text-decoration: none; }
+.lp-pager a { border: 1.5px solid #8A839C; color: var(--lp-dark); background: #fff; }
+.lp-pager a:hover { background: #EFE9F7; color: var(--lp-dark); }
+.lp-pager a:focus-visible { outline: 3px solid var(--lp-primary); outline-offset: 2px; }
+.lp-pager .sekarang { background: var(--lp-dark); color: #fff; border: 1.5px solid var(--lp-dark); }
+.lp-pager .mati { color: var(--lp-muted); border: 1.5px solid transparent; }
+/* Penanda jumlah terbanyak di tabel rekap (selalu disertai teks "terbanyak" untuk pembaca layar) */
+.lp-top { background: var(--lp-accent); padding: .05rem .5rem; border-radius: .25rem; }
+
+/* Layar besar: bar atas, tombol menu, dan latar laci disembunyikan */
+.lp-topbar, .lp-backdrop, .lp-side-tutup { display: none; }
+
+/* Layar kecil: sidebar menjadi laci yang digeser dari kiri. Tanpa JavaScript ia tetap tampil biasa di atas isi. */
+@media (max-width: 767.98px) {
+  .lp-shell { grid-template-columns: 1fr; }
+  .lp-side { position: static; height: auto; }
+  .lp-main { padding: 1.25rem 1rem; }
+
+  .js .lp-topbar { display: flex; align-items: center; justify-content: space-between; background: var(--lp-dark); padding: .55rem 1rem; position: sticky; top: 0; z-index: 1030; }
+  .lp-topbar .brand { color: #fff; font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; text-decoration: none; }
+  .lp-topbar .brand i { color: #fff; font-size: 1.4rem; }
+  .lp-burger, .lp-side-tutup { background: none; border: 1.5px solid rgba(255, 255, 255, .45); color: #fff; border-radius: .5rem; padding: .2rem .5rem; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+  .lp-burger:hover, .lp-side-tutup:hover { background: rgba(255, 255, 255, .12); }
+  .lp-burger:focus-visible, .lp-side-tutup:focus-visible { outline: 3px solid var(--lp-accent); outline-offset: 2px; }
+
+  .js .lp-side { position: fixed; top: 0; bottom: 0; left: 0; width: 17rem; max-width: 85vw; height: 100%; z-index: 1040; overflow-y: auto; transform: translateX(-100%); visibility: hidden; }
+  .js .lp-side-tutup { display: block; margin: 0; }
+  .js .lp-backdrop { display: block; position: fixed; inset: 0; z-index: 1035; background: rgba(35, 31, 64, .55); opacity: 0; pointer-events: none; }
+  .js.lp-menu-buka .lp-side { transform: none; visibility: visible; }
+  .js.lp-menu-buka .lp-backdrop { opacity: 1; pointer-events: auto; }
+  .js.lp-menu-buka { overflow: hidden; }
+}
+@media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
+  .js .lp-side { transition: transform .25s ease, visibility 0s .25s; }
+  .js.lp-menu-buka .lp-side { transition: transform .25s ease; }
+  .js .lp-backdrop { transition: opacity .25s ease; }
+}
+
+/* Halaman login admin */
+.lp-login { min-height: 100vh; background: var(--lp-dark); display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
