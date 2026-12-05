@@ -918,7 +918,7 @@ try {
       <tr><td>Perbaikan hasil tinjauan QA, TC-75 sampai TC-88 (bagian 5.5)</td><td>14</td><td>0</td><td>14</td><td>14</td></tr>
       <tr><td>Perbaikan sebelum pengumpulan, TC-89 sampai TC-95 (bagian 5.5)</td><td>7</td><td>0</td><td>7</td><td>7</td></tr>
       <tr><td>Tinjauan QA kedua, TC-96 sampai TC-100 (bagian 5.5)</td><td>5</td><td>0</td><td>5</td><td>5</td></tr>
-      <tr><td>Simulasi penguji, TC-101 sampai TC-103 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
+      <tr><td>Pemeriksaan angka dashboard, TC-101 sampai TC-103 (bagian 5.5)</td><td>3</td><td>0</td><td>3</td><td>3</td></tr>
       <tr><td>Tinjauan QA ketiga, TC-104 sampai TC-113 (bagian 5.5)</td><td>10</td><td>0</td><td>10</td><td>10</td></tr>
       <tr><td>Tinjauan QA keempat, TC-114 sampai TC-126 (bagian 5.5)</td><td>13</td><td>0</td><td>13</td><td>13</td></tr>
       <tr><td>Tinjauan QA kelima, TC-127 dan TC-128 (bagian 5.5)</td><td>2</td><td>0</td><td>2</td><td>2</td></tr>
@@ -937,7 +937,7 @@ try {
       <tr><td><strong>Total</strong></td><td><strong>160</strong></td><td><strong>1</strong></td><td><strong>159</strong></td><td><strong>159</strong></td></tr>
     </tbody>
   </table>
-  <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah simulasi penguji, setelah tinjauan QA ketiga, dan setelah tinjauan QA keempat. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
+  <p>Tiga baris pertama adalah 58 kasus awal (TC-01 sampai TC-58). Kasus tambahan dibuat setelah perubahan tampilan dan fitur, setelah tinjauan QA, sebelum pengumpulan, setelah tinjauan QA kedua, setelah pemeriksaan angka dashboard, setelah tinjauan QA ketiga, dan setelah tinjauan QA keempat. Versi laporan sebelumnya menulis baris bagian 5.4 sebagai 15 kasus tanpa TC-74, sehingga totalnya (73) tidak sama dengan teks 5.4 (74). Angkanya sudah dibetulkan.</p>
   <p>Semua kebutuhan FR-01 s.d. FR-13 dan NFR-01 s.d. NFR-10 punya minimal satu kasus uji.</p>
   <h3>Temuan dan perbaikan</h3>
   <p class="judul-tabel">Tabel 5.6 Temuan dan perbaikan</p>
@@ -1048,7 +1048,7 @@ try {
 
   <div class="lanskap">
   <h2>5.5 Uji lanjutan setelah tinjauan QA</h2>
-  <p>Setelah 74 kasus di 5.2 dan 5.4, aplikasi ditinjau berulang kali pada 3 dan 4 Desember 2026 seperti yang dilakukan seorang QA dan calon pengguna. Ada enam belas putaran tinjauan QA, perbaikan sebelum pengumpulan, simulasi tanya jawab penguji, uji perilaku pengguna sembarangan, dan uji keamanan terarah (XSS, CSRF, clickjacking). Setiap temuan diperbaiki lalu dijadikan kasus uji baru, sehingga tercatat 86 kasus tambahan (TC-75 sampai TC-160). Temuan dan perbaikannya ada di tabel temuan 5.3, dan jumlah kasus per putaran ada di tabel ringkasan 5.3. Lingkungan sama seperti 5.1, dengan ekstensi PHP <code>intl</code> diaktifkan. Setiap putaran diakhiri dengan menjalankan seluruh skrip uji, lalu database dikembalikan dengan mengimpor ulang <code>database/laphish.sql</code>.</p>
+  <p>Setelah 74 kasus di 5.2 dan 5.4, aplikasi ditinjau berulang kali pada 3 dan 4 Desember 2026 seperti yang dilakukan seorang QA dan calon pengguna. Ada enam belas putaran tinjauan QA, perbaikan sebelum pengumpulan, pemeriksaan ulang angka dashboard terhadap database, uji perilaku pengguna sembarangan, dan uji keamanan terarah (XSS, CSRF, clickjacking). Setiap temuan diperbaiki lalu dijadikan kasus uji baru, sehingga tercatat 86 kasus tambahan (TC-75 sampai TC-160). Temuan dan perbaikannya ada di tabel temuan 5.3, dan jumlah kasus per putaran ada di tabel ringkasan 5.3. Lingkungan sama seperti 5.1, dengan ekstensi PHP <code>intl</code> diaktifkan. Setiap putaran diakhiri dengan menjalankan seluruh skrip uji, lalu database dikembalikan dengan mengimpor ulang <code>database/laphish.sql</code>.</p>
   <p>Tabel berikut meringkas setiap kasus. Data uji dan hasil aktual tiap kasus dicatat lengkap di <code>docs/04_pengujian.md</code> bagian 9 di repositori.</p>
   <p class="judul-tabel">Tabel 5.8 Uji lanjutan TC-75 sampai TC-160</p>
   <table class="kecil uji">
@@ -1296,7 +1296,7 @@ try {
     <li><strong>Fungsi CRUD lengkap dan terhubung ke database relasional.</strong> Laporan dibuat pengunjung lalu dibaca, dihapus, dan dikoreksi kategori serta kanalnya oleh admin (tanggal kejadian dan kronologi sengaja tidak bisa diubah karena keterangan pelapor), sedangkan indikator, kategori, dan kanal punya CRUD penuh di panel admin.</li>
     <li><strong>Database terdiri dari 8 tabel dalam bentuk normal ketiga (3NF) dan 1 view.</strong> Relasinya dijaga oleh 8 foreign key dengan aturan RESTRICT, CASCADE, dan SET NULL sesuai makna datanya, sehingga data induk yang masih dipakai tidak bisa terhapus.</li>
     <li><strong>Koneksi database dipisah ke file konfigurasi tersendiri</strong> yang tidak ikut di-commit, dengan penanganan galat lewat <code>try/catch</code> dan semua kueri berinput memakai prepared statement.</li>
-    <li><strong>Pengujian Black-Box mencatat 160 kasus uji, 1 dicabut, dan 159 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, simulasi penguji, tinjauan QA ketiga, tinjauan QA keempat, tinjauan QA kelima, tinjauan QA keenam, tinjauan QA ketujuh sampai keenam belas, uji perilaku pengguna sembarangan, serta uji keamanan terarah sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (141 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
+    <li><strong>Pengujian Black-Box mencatat 160 kasus uji, 1 dicabut, dan 159 kasus yang berlaku semuanya lulus</strong>, mencakup seluruh 13 kebutuhan fungsional dan 10 kebutuhan non-fungsional. Temuan dari uji awal, tinjauan QA, peninjauan sebelum pengumpulan, tinjauan QA kedua, pemeriksaan angka dashboard, tinjauan QA ketiga, tinjauan QA keempat, tinjauan QA kelima, tinjauan QA keenam, tinjauan QA ketujuh sampai keenam belas, uji perilaku pengguna sembarangan, serta uji keamanan terarah sudah diperbaiki dan diuji ulang (lihat 5.3 dan 5.5). Skrip uji otomatis (141 kasus HTTP) lulus seluruhnya setelah perubahan terakhir. Hasil ini berlaku untuk lingkungan uji lokal yang dijelaskan di Bab 5.</li>
     <li><strong>Rencana deploy disusun berdasarkan uji langsung.</strong> Hosting gratis yang diuji menolak pembuatan view, sehingga skema deploy ditetapkan ke shared hosting berbayar dengan uji kelayakan U1–U6 sebelum aplikasi diunggah.</li>
   </ol>
 

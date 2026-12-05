@@ -202,7 +202,7 @@ Kasus baru untuk perilaku yang ditambahkan setelah pengujian awal. Data uji: dat
 
 ## 9. Uji lanjutan setelah tinjauan QA (2026-12-03 dan 2026-12-04)
 
-Setelah bagian 8, aplikasi ditinjau berulang kali seperti yang dilakukan QA dan calon pengguna: enam belas putaran tinjauan QA, perbaikan sebelum pengumpulan, simulasi tanya jawab penguji, uji perilaku pengguna sembarangan, dan uji keamanan terarah (XSS, CSRF, clickjacking). Setiap temuan diperbaiki lalu dijadikan kasus uji baru. Lingkungan sama seperti bagian 1, dengan ekstensi PHP `intl` diaktifkan. Sejak simulasi penguji, data awal diperbesar menjadi 116 laporan dan 77 indikator, lalu 124 laporan dan 86 indikator setelah 9 kanal resmi Universitas Gunadarma ditambahkan; TC-59 sampai TC-62 diubah agar angka harapannya dihitung dari database, lalu lulus pada data baru. Setiap putaran diakhiri dengan menjalankan seluruh skrip uji, lalu database dikembalikan dengan mengimpor ulang `database/laphish.sql`.
+Setelah bagian 8, aplikasi ditinjau berulang kali seperti yang dilakukan QA dan calon pengguna: enam belas putaran tinjauan QA, perbaikan sebelum pengumpulan, pemeriksaan ulang angka dashboard terhadap database, uji perilaku pengguna sembarangan, dan uji keamanan terarah (XSS, CSRF, clickjacking). Setiap temuan diperbaiki lalu dijadikan kasus uji baru. Lingkungan sama seperti bagian 1, dengan ekstensi PHP `intl` diaktifkan. Sejak pemeriksaan angka dashboard, data awal diperbesar menjadi 116 laporan dan 77 indikator, lalu 124 laporan dan 86 indikator setelah 9 kanal resmi Universitas Gunadarma ditambahkan; TC-59 sampai TC-62 diubah agar angka harapannya dihitung dari database, lalu lulus pada data baru. Setiap putaran diakhiri dengan menjalankan seluruh skrip uji, lalu database dikembalikan dengan mengimpor ulang `database/laphish.sql`.
 
 ### Putaran pengujian
 
@@ -211,7 +211,7 @@ Setelah bagian 8, aplikasi ditinjau berulang kali seperti yang dilakukan QA dan 
 | Perbaikan hasil tinjauan QA | TC-75 sampai TC-88 | 14 |
 | Perbaikan sebelum pengumpulan | TC-89 sampai TC-95 | 7 |
 | Tinjauan QA kedua | TC-96 sampai TC-100 | 5 |
-| Simulasi penguji | TC-101 sampai TC-103 | 3 |
+| Pemeriksaan angka dashboard | TC-101 sampai TC-103 | 3 |
 | Kolom kode tiket Lacak | TC-104 | 1 |
 | Pencocokan path URL | TC-105 | 1 |
 | Pengingat laporan Tidak valid | TC-106 | 1 |

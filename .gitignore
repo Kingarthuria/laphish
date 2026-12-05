@@ -17,3 +17,5 @@ Desktop.ini
 *.log
 # File kunci sementara Office (muncul saat slide atau dokumen sedang dibuka)
 ~$*
+# Cadangan sebelum perubahan besar (bisa berisi kredensial, misalnya config.php.bak)
+*.bak
