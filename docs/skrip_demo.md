@@ -7,17 +7,17 @@ Durasi sasaran sekitar 15 menit: bagian 1 (2 menit), bagian 2 (5 menit), bagian 
 1. Nyalakan **Apache** dan **MySQL** di XAMPP Control Panel.
 2. Impor ulang `database/laphish.sql` lewat phpMyAdmin (tab Import) agar data bersih: 124 laporan, 86 indikator.
 3. Pastikan `includes/config.php` ada, lalu buka `http://localhost/laphish/`.
-4. Siapkan empat tab browser:
+4. Buka slide `docs/presentasi/LaPhish_Presentasi_v23.pptx` (dipakai di bagian 1, bagian 2, dan pembuka bagian 3), lalu siapkan empat tab browser:
    - Aplikasi publik: `http://localhost/laphish/`
    - Admin: `http://localhost/laphish/admin/` (akun demo ada di README)
    - phpMyAdmin, database `laphish`
-   - Laporan PDF (untuk bagian 2)
+   - Laporan PDF (untuk bagian 2, jika ada tabel yang perlu ditunjukkan lebih rinci)
 5. Perbesar zoom browser (Ctrl + plus) agar terbaca dari belakang kelas, **maksimal 150%**. Di zoom 200% pada laptop 1366 px, lebar efektif turun di bawah 768 px dan sidebar admin berubah menjadi laci dengan tombol menu (fitur layar kecil, TC-74).
 6. Muat ulang tiap tab sekali dengan **Ctrl + F5** agar browser memakai CSS dan JS terbaru.
 7. Data contoh berakhir November 2026, dan grafik dashboard menampilkan 12 bulan penuh terakhir. Jika demo berlangsung setelah Desember 2026, bulan di ujung kanan grafik akan kosong. Tanggal di `database/laphish.sql` perlu digeser lebih dulu, misalnya semua tanggal dimajukan dengan selisih bulan yang sama.
-8. Cadangan jika demo gagal: tangkapan layar di Bab 4.5 laporan dan skrip `tests/uji_blackbox.php`.
+8. Cadangan jika demo gagal: slide 11, tangkapan layar di Bab 4.5 laporan, dan skrip `tests/uji_blackbox.php`.
 
-## Bagian 1: Pengenalan dan nilai manfaat (2 menit)
+## Bagian 1: Pengenalan dan nilai manfaat (2 menit, slide 1 sampai 4)
 
 - **Latar belakang:** peringatan phishing di kampus hanya beredar di grup chat, cepat tenggelam, tidak bisa dicari ulang, dan pelapor tidak tahu laporannya ditangani atau tidak.
 - **Tujuan dan pengguna:** pengunjung (mahasiswa, dosen, staf) melapor, mengecek, dan melacak. Admin unit TI mengelola dan memantau.
@@ -25,15 +25,17 @@ Durasi sasaran sekitar 15 menit: bagian 1 (2 menit), bagian 2 (5 menit), bagian 
 
 ## Bagian 2: Tahapan SDLC (5 menit, sekitar 1 menit per tahap)
 
-| Tahap | Yang disampaikan | Rujukan laporan |
-|---|---|---|
-| 1. Planning dan analisis kebutuhan | Ruang lingkup, 13 kebutuhan fungsional, 10 non-fungsional | Bab 2 |
-| 2. System dan database design | Mockup, ERD 8 tabel, relasi PK/FK, normalisasi sampai 3NF | Bab 3 |
-| 3. Implementation | Struktur folder, PHP native + PDO, koneksi di `includes/db.php`, kredensial di `config.php` | Bab 4 |
-| 4. Testing | Tabel Black-Box: 160 kasus tercatat, 1 dicabut, 159 berlaku, 159 lulus. Skrip otomatis 141 kasus HTTP, 141 lulus. Termasuk perbaikan hasil tinjauan QA (Bab 5.5) | Bab 5 |
-| 5. Deployment dan maintenance | Rencana shared hosting berbayar. Hosting gratis diuji dan gagal karena hak CREATE VIEW ditolak | Bab 6 |
+| Tahap | Yang disampaikan | Slide | Rujukan laporan |
+|---|---|---|---|
+| 1. Planning dan analisis kebutuhan | Ruang lingkup, 13 kebutuhan fungsional, 10 non-fungsional | 5 | Bab 2 |
+| 2. System dan database design | Mockup, ERD 8 tabel, relasi PK/FK, normalisasi sampai 3NF | 6 sampai 8 | Bab 3 |
+| 3. Implementation | Struktur folder, PHP native + PDO, koneksi di `includes/db.php`, kredensial di `config.php` | 9 sampai 11 | Bab 4 |
+| 4. Testing | Tabel Black-Box: 160 kasus tercatat, 1 dicabut, 159 berlaku, 159 lulus. Skrip otomatis 141 kasus HTTP, 141 lulus. Termasuk perbaikan hasil tinjauan QA (Bab 5.5) | 12 | Bab 5 |
+| 5. Deployment dan maintenance | Rencana shared hosting berbayar. Hosting gratis diuji dan gagal karena hak CREATE VIEW ditolak | 13 dan 14 | Bab 6 |
 
 ## Bagian 3: Live demo (8 menit)
+
+Tampilkan slide 15 sebentar sebagai urutan demo (A sampai F), lalu pindah ke browser.
 
 ### A. Read: fitur Cek (publik, buka halaman Cek)
 
@@ -106,6 +108,10 @@ Buka Dashboard, lalu tunjukkan lonjakan di bulan Maret 2026: 14 laporan masuk, t
 SELECT status, COUNT(*) FROM v_report_status GROUP BY status;
 ```
 
+## Penutup
+
+Kembali ke slide 16: tautan repo, laporan PDF, dan file SQL.
+
 ## Setelah tampil
 
 Impor ulang `database/laphish.sql` untuk mengembalikan data awal.
@@ -121,6 +127,6 @@ Impor ulang `database/laphish.sql` untuk mengembalikan data awal.
 | Apakah hasil "Belum ada data" berarti aman? | Tidak. Pencocokan persis setelah normalisasi. Jika alamat lain di domain yang sama sudah terverifikasi phishing, hasilnya diberi peringatan, kecuali layanan bersama seperti pemendek tautan. Domain tiruan yang hanya mirip tetap tidak terdeteksi. |
 | Kenapa pengunjung tidak perlu login, padahal untuk kampus? | "Kampus" menjelaskan target pengguna, bukan pembatasan akses. Cek harus cepat saat orang ragu sebelum mengklik, korban yang akunnya baru dicuri tetap bisa melapor, dan lapor tanpa identitas mendorong orang melapor. Yang mengubah data (admin) wajib login, dan setiap laporan diverifikasi admin. Risikonya laporan sampah, dan pembatasan kiriman sudah direncanakan (Bab 6.3, P4). |
 | Kenapa admin tidak bisa mengubah kronologi? | Itu keterangan pelapor. Admin hanya mengoreksi klasifikasi, dan laporan yang tidak layak dihapus atau diberi status Tidak valid. |
-| Apa kelemahan aplikasinya? | Belum ada batas percobaan login dan Lacak, serta jejak audit perubahan. Kiriman form dari alamat lain sudah ditolak (cek `Origin`); token CSRF per formulir masih rencana lapisan tambahan. Semuanya ada di rencana pengembangan (Bab 6.5). |
+| Apa kelemahan aplikasinya? | Belum ada batas percobaan login dan Lacak, serta jejak audit perubahan. Kiriman form dari alamat lain sudah ditolak (cek `Origin`); token CSRF per formulir masih rencana lapisan tambahan. Semuanya sudah direncanakan: token CSRF dan batas percobaan di Bab 6.3 (Tabel 6.4), jejak audit di Bab 6.5. |
 | Bagaimana tampilannya di layar ponsel? | Di bawah 768 px sidebar admin menjadi laci geser yang dibuka lewat tombol menu, dan ditutup lewat tombol silang, klik di luar laci, atau Escape. Halaman tidak melebar ke samping. Diuji di TC-58 dan TC-74. |
 | Kenapa tidak di-deploy gratis? | Diuji di hosting gratis dan gagal karena hak CREATE VIEW ditolak. Desain database tidak diubah demi hosting. |
