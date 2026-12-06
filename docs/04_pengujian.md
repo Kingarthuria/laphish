@@ -230,6 +230,7 @@ Setelah bagian 8, aplikasi ditinjau berulang kali seperti yang dilakukan QA dan 
 | Tinjauan QA keenam | TC-129 sampai TC-131 | 3 |
 | Tinjauan QA ketujuh | TC-132 sampai TC-134 | 3 |
 | Tinjauan QA kedelapan | TC-135 sampai TC-139 | 5 |
+| Tinjauan QA kesembilan | Tidak ada (tidak ditemukan cacat di aplikasi) | 0 |
 | Tinjauan QA kesepuluh | TC-140 | 1 |
 | Tinjauan QA kesebelas | TC-141 sampai TC-145 | 5 |
 | Tinjauan QA kedua belas | TC-146 dan TC-147 | 2 |
@@ -240,7 +241,7 @@ Setelah bagian 8, aplikasi ditinjau berulang kali seperti yang dilakukan QA dan 
 | Uji perilaku pengguna sembarangan | TC-154 sampai TC-157 | 4 |
 | Uji keamanan terarah | TC-158 sampai TC-160 | 3 |
 
-Temuan yang tidak menambah kasus uji, misalnya perbaikan dokumen atau keputusan di luar cakupan, dicatat di bagian 6 dan di laporan (5.3).
+Temuan yang tidak menambah kasus uji, misalnya perbaikan dokumen atau keputusan di luar cakupan, dicatat di bagian 6 dan di laporan (5.3). Tinjauan QA kesembilan termasuk di sini: tidak ada cacat di aplikasi, hanya dokumen yang dibetulkan, dan dua usulan masuk rencana pengembangan (lapor ulang dari hasil "tidak terbukti phishing", serta judul dan legenda Cek untuk indikator Belum tanpa laporan; `05_deploy_pemeliharaan.md` bagian 7 dan laporan 6.5).
 
 ### Kasus uji TC-75 sampai TC-160
 
