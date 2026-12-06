@@ -89,7 +89,7 @@ Data itu **fiktif**: domain memakai akhiran `.example` yang memang dicadangkan u
 | [tests/uji_blackbox.php](tests/uji_blackbox.php) | Skrip uji otomatis lewat HTTP (141 kasus). Jalankan dengan `php tests/uji_blackbox.php`, lalu impor ulang `database/laphish.sql`. `php.exe` ada di folder `php` pada folder instalasi XAMPP; jika perintah `php` tidak dikenali, tulis path lengkapnya. Alamat bawaannya `http://127.0.0.1/laphish/`; jika folder proyek bernama lain, beri alamatnya sebagai argumen, misalnya `php tests/uji_blackbox.php http://127.0.0.1/nama-folder/` |
 | [docs/05_deploy_pemeliharaan.md](docs/05_deploy_pemeliharaan.md) | Rencana deploy online, pemeliharaan, dan pengembangan |
 | [docs/laporan/laporan.pdf](docs/laporan/laporan.pdf) | Laporan proyek akhir lengkap (PDF). Sumbernya `docs/laporan/laporan.html` |
-| [docs/presentasi/](docs/presentasi/) | Slide presentasi (`LaPhish_Presentasi_v23.pptx`) |
+| [docs/presentasi/](docs/presentasi/) | Slide presentasi (`LaPhish_Presentasi_v24.pptx`) |
 
 ## Pembuat
 
