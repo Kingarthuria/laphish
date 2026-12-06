@@ -88,6 +88,11 @@ figcaption { font-size: 10pt; font-style: italic; margin-top: 4px; }
 .daftar-isi > ol > li { margin: .2cm 0 0; font-weight: bold; }
 .daftar-isi ol ol { padding-left: .8cm; font-weight: normal; }
 .daftar-isi ol ol li { margin: 0; }
+/* Baris daftar isi: judul, titik-titik sampai tepi kanan, lalu nomor halaman */
+.daftar-isi .baris { display: flex; align-items: baseline; }
+.daftar-isi .judul { flex: 1; display: flex; align-items: baseline; }
+.daftar-isi .judul::after { content: ""; flex: 1; min-width: .5cm; margin: 0 .15cm; border-bottom: 1.5px dotted currentColor; transform: translateY(-.25em); }
+.daftar-isi .hlm { flex: none; min-width: .7cm; text-align: right; }
 
 /* Penanda isi yang belum ditulis (dihapus saat bab selesai) */
 .belum { border: 1px dashed var(--redup); color: var(--redup); padding: 6px 10px; font-size: 11pt; }
