@@ -10,8 +10,8 @@ Rancangan dibuat dua tingkat, keduanya sebagai file HTML statis di folder `docs/
 
 | File | Isi | Status |
 |---|---|---|
-| `docs/mockup/publik.html` | Wireframe 5 halaman publik (P1–P5) | Final |
-| `docs/mockup/admin.html` | Wireframe 11 halaman admin (A1–A11) | Final |
+| `docs/mockup/publik.html` | Wireframe 5 halaman publik (P1–P5) | Rancangan tahap desain (2026-11-20). Catatan yang sudah tidak berlaku ada di bawah tabel perbedaan |
+| `docs/mockup/admin.html` | Wireframe 11 halaman admin (A1–A11) | Rancangan tahap desain (2026-11-20). Catatan yang sudah tidak berlaku ada di bawah tabel perbedaan |
 | `docs/mockup/hifi_publik.html` | Mockup hi-fi halaman publik (P1–P5) | Rancangan tahap desain. Dibangun ulang 2026-11-21 mengikuti tampilan saat itu (arah desain A). Tidak diubah setelah itu; perbedaannya di tabel di bawah |
 | `docs/mockup/hifi_admin.html` | Mockup hi-fi halaman admin (A1–A11) | Rancangan tahap desain. Dibangun ulang 2026-11-21 mengikuti tampilan saat itu (arah desain A). Tidak diubah setelah itu; perbedaannya di tabel di bawah |
 | `docs/mockup/aset/` | Salinan beku `app.css`, `app.js`, dan `bedah_alamat.js` per 2026-11-22 | Dipakai kedua mockup hi-fi, agar tampilannya tetap sama dengan gambar mockup di laporan walaupun CSS dan JS aplikasi berubah. Bootstrap, ikon, dan font tetap diambil dari `assets/vendor/` |
@@ -29,6 +29,8 @@ Gambar mockup di laporan (`docs/laporan/img/mockup_*.png`) diambil pada 2026-11-
 | A4 Detail laporan | Tabel keterangan di atas indikator (termasuk "Belum pernah diedit"), tombol Simpan indikator ungu penuh | Baris data ringkas di bawah judul, kronologi di atas indikator, tombol Simpan indikator bergaris. Ditambah pengingat (indikator "Belum", dan laporan Tidak valid berindikator Phishing), kotak centang "Tandai juga indikator", dan baris "Ditulis pelapor" | TC-87, TC-88, TC-106, TC-108 |
 | A6 dan A7 Indikator | Tombol Edit dan Hapus di setiap baris daftar (Hapus nonaktif untuk indikator yang dipakai laporan) | Daftar hanya berisi tombol Edit. Hapus ada di bawah form Edit (A7), atau diganti kalimat "Dipakai N laporan" | TC-44 dan TC-45 |
 | Data contoh | 42 laporan (Juni sampai November 2026) | 124 laporan (Desember 2025 sampai November 2026) | README bagian Data contoh |
+
+Wireframe (`publik.html` dan `admin.html`) juga tidak diubah. Empat catatan di kotak kuningnya sudah tidak berlaku: P5 "tidak menampilkan indikator" (kini blok "Lihat laporan saya" membuka kronologi dan indikator, TC-70), A2 "tanpa grafik" (kini grafik garis dan batang, TC-101 sampai TC-103), A3 "tanpa paginasi" (kini 10 baris per halaman), dan tombol Hapus di daftar indikator A6 (kini di form Edit A7, TC-45).
 
 ## 0. Panduan visual (disetujui 2026-11-20, diperbarui 2026-11-21)
 
