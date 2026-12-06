@@ -99,7 +99,7 @@ Perbandingan cara manual saat ini (peringatan lewat grup chat) dengan LaPhish:
 | Pengelola database | phpMyAdmin (bawaan XAMPP) |
 | Front-end | Bootstrap 5 |
 | Browser | Google Chrome atau Microsoft Edge versi terbaru |
-| Alat bantu | Visual Studio Code, Mermaid untuk ERD (draw.io opsional), wireframe HTML statis untuk mockup (`docs/mockup/`), Git dan GitHub |
+| Alat bantu | Visual Studio Code, Mermaid untuk ERD, wireframe HTML statis untuk mockup (`docs/mockup/`), Git dan GitHub |
 
 ### Perangkat keras (minimal)
 | Komponen | Spesifikasi |
